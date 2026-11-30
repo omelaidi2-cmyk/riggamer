@@ -1,0 +1,1 @@
+UPDATE articles SET date='2026-11-11', game='Arknights: Endfield' WHERE id=48;

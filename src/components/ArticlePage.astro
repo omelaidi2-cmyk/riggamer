@@ -25,6 +25,7 @@ const GAME_SLUGS: Record<string, string> = {
   'War Thunder':              'war-thunder',
   'Where Winds Meet':         'where-winds-meet',
   'Star Trek':                'star-trek-fleet-command',
+  'Star Trek Fleet Command':  'star-trek-fleet-command',
 };
 
 type BannerSet = { wide?: string; box?: string; sky?: string };
@@ -167,6 +168,7 @@ const schemaArticle = isReview ? {
           <span class="rg-sep">·</span>
           <span>{readtime} min read</span>
         </div>
+        <p class="rg-affiliate-note">Some links on this page may be affiliate links. RigGamer may earn a commission if you use them; this does not affect our editorial coverage or scores. <a href="/disclosure/">Read our Affiliate Disclosure.</a></p>
       </div>
 
       <!-- Grid : contenu (gauche) + sidebar sticky 2 banners (droite) -->
@@ -308,7 +310,7 @@ const schemaArticle = isReview ? {
             <div class="rg-author-end-info">
               <div class="rg-author-end-name">{authorName}</div>
               <div class="rg-author-end-role">Editor — RigGamer</div>
-              <p class="rg-author-end-bio">Gaming writer at RigGamer. We play, we test — every guide and review is grounded in hands-on time with the game.</p>
+              <p class="rg-author-end-bio">RigGamer contributor. Article details and any available testing context appear in the article body.</p>
             </div>
           </div>
 

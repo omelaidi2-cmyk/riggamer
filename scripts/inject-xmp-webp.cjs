@@ -9,7 +9,7 @@ const path = require('path');
 
 const mediaDir = path.join(__dirname, '../public/media');
 
-function buildXMP(keywords, description, copyright) {
+function buildXMP(keywords, description, copyright, creator = 'RigGamer') {
   const kw = keywords.map(k => `      <rdf:li>${k}</rdf:li>`).join('\n');
   return `<?xpacket begin="\xef\xbb\xbf" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/">
@@ -19,7 +19,7 @@ function buildXMP(keywords, description, copyright) {
       xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/">
       <dc:description><rdf:Alt><rdf:li xml:lang="x-default">${description}</rdf:li></rdf:Alt></dc:description>
       <dc:rights><rdf:Alt><rdf:li xml:lang="x-default">${copyright}</rdf:li></rdf:Alt></dc:rights>
-      <dc:creator><rdf:Seq><rdf:li>RigGamer</rdf:li></rdf:Seq></dc:creator>
+      <dc:creator><rdf:Seq><rdf:li>${creator}</rdf:li></rdf:Seq></dc:creator>
       <dc:subject>
         <rdf:Bag>
 ${kw}
@@ -208,6 +208,16 @@ const images = [
   { file: 'star-trek-fleet-command-worth-playing-progression.webp',
     alt: 'Star Trek Fleet Command progression system 2026 — tier 4-8 ladder PC',
     keywords: ['star trek fleet command progression 2026','star trek fleet command tier system','star trek fleet command tier 8 progression','star trek fleet command tier ladder','star trek fleet command rank up guide'] },
+  { file: 'star-trek-fleet-command-worth-playing.webp',
+    alt: 'Star Trek Fleet Command worth playing in 2026 — player fit and F2P progression review cover',
+    copyright: 'RigGamer.com 2026 — All Rights Reserved',
+    creator: 'RigGamer Editorial',
+    keywords: ['star trek fleet command worth playing 2026','is star trek fleet command worth playing','star trek fleet command f2p progression','star trek fleet command player fit','star trek fleet command ops 15 35','riggamer star trek fleet command review'] },
+  { file: 'star-trek-fleet-command-w.webp',
+    alt: 'Star Trek Fleet Command free-to-play CTA graphic for the RigGamer 2026 guide',
+    copyright: 'RigGamer.com 2026 — All Rights Reserved',
+    creator: 'RigGamer Editorial',
+    keywords: ['star trek fleet command play free','star trek fleet command f2p 2026','star trek fleet command game CTA','star trek fleet command ops 15 35','riggamer star trek fleet command'] },
 
   { file: 'star-trek-fleet-command-f2p-daily-missions.webp',
     alt: 'Star Trek Fleet Command F2P daily missions 2026 — free core loop PC',
@@ -229,6 +239,52 @@ const images = [
     alt: 'Star Trek Fleet Command alliance strategy 2026 — join by Day 3 beginners PC',
     keywords: ['star trek fleet command alliance beginners','star trek fleet command join alliance day 3','star trek fleet command alliance guide 2026','star trek fleet command new player alliance','star trek fleet command alliance strategy beginners'] },
 
+  { file: 'star-trek-fleet-command-beginners-guide.webp',
+    alt: 'Star Trek Fleet Command F2P guide for players at Operations level 15 to 35 — RigGamer editorial cover',
+    copyright: 'RigGamer.com 2026 — All Rights Reserved',
+    creator: 'RigGamer Editorial',
+    keywords: ['star trek fleet command f2p guide','star trek fleet command operations level 15 35','star trek fleet command ops 15 35','star trek fleet command free to play progression','star trek fleet command resource efficiency','star trek fleet command alliance play','star trek fleet command in app purchases','riggamer star trek fleet command guide'] },
+  { file: 'star-trek-fleet-command-beginners-guide-gameplay-worlds.webp',
+    alt: 'Star Trek Fleet Command promotional image showing a ship exploring new worlds — F2P guide for Operations level 15 to 35',
+    copyright: 'Scopely / Star Trek official promotional image; source: Google Play listing',
+    creator: 'Scopely / Star Trek official listing',
+    keywords: ['star trek fleet command f2p guide','star trek fleet command ops 15 35','star trek fleet command gameplay promotional image','star trek fleet command exploration','star trek fleet command starship','star trek fleet command new worlds'] },
+  { file: 'star-trek-fleet-command-beginners-guide-fleet-battle.webp',
+    alt: 'Star Trek Fleet Command promotional image showing a fleet battle — F2P guide for Operations level 15 to 35',
+    copyright: 'Scopely / Star Trek official promotional image; source: Google Play listing',
+    creator: 'Scopely / Star Trek official listing',
+    keywords: ['star trek fleet command f2p guide','star trek fleet command ops 15 35','star trek fleet command fleet battle','star trek fleet command combat','star trek fleet command multiplayer','star trek fleet command player fit'] },
+  { file: 'star-trek-fleet-command-beginners-guide-station-base.webp',
+    alt: 'Star Trek Fleet Command promotional image showing its station and base — F2P guide for Operations level 15 to 35',
+    copyright: 'Scopely / Star Trek official promotional image; source: Google Play listing',
+    creator: 'Scopely / Star Trek official listing',
+    keywords: ['star trek fleet command f2p guide','star trek fleet command ops 15 35','star trek fleet command station upgrade','star trek fleet command base building','star trek fleet command progression','star trek fleet command resource efficiency'] },
+  { file: 'star-trek-fleet-command-s2-galaxy-map.webp',
+    alt: 'Star Trek Fleet Command gameplay screenshot of the galaxy map with faction regions, system levels, resources and navigation controls',
+    copyright: '© Scopely. Source: https://startrekfleetcommand.com/academy/academy-game-overview/ (published May 2, 2023).',
+    creator: 'Scopely',
+    keywords: ['star trek fleet command gameplay screenshot','star trek fleet command galaxy map','star trek fleet command faction regions','star trek fleet command ops 15 35','star trek fleet command navigation','star trek fleet command f2p progression'] },
+  { file: 'star-trek-fleet-command-s2-ship-construction.webp',
+    alt: 'Star Trek Fleet Command gameplay screenshot of the Ship Construction screen with ship rarity, strength and build controls',
+    copyright: '© Scopely. Source: https://startrekfleetcommand.com/academy/academy-game-overview/ (published May 2, 2023).',
+    creator: 'Scopely',
+    keywords: ['star trek fleet command gameplay screenshot','star trek fleet command ship construction','star trek fleet command shipyard','star trek fleet command ship progression','star trek fleet command f2p ships','star trek fleet command ops 15 35'] },
+  { file: 'star-trek-fleet-command-s2-station-interior.webp',
+    alt: 'Star Trek Fleet Command gameplay screenshot of the Home Station interior with buildings, resources and navigation controls',
+    copyright: '© Scopely. Source: https://startrekfleetcommand.com/academy/academy-game-overview/ (published May 2, 2023).',
+    creator: 'Scopely',
+    keywords: ['star trek fleet command gameplay screenshot','star trek fleet command home station','star trek fleet command station interior','star trek fleet command base progression','star trek fleet command ops 15 35'] },
+  { file: 'star-trek-fleet-command-s2-combat-screen.webp',
+    alt: 'Star Trek Fleet Command gameplay screenshot of the combat matchup screen showing ship strength, crews and attack timer',
+    copyright: '© Scopely. Source: https://startrekfleetcommand.com/academy/academy-game-overview/ (published May 2, 2023).',
+    creator: 'Scopely',
+    keywords: ['star trek fleet command gameplay screenshot','star trek fleet command combat screen','star trek fleet command ship strength','star trek fleet command pvp combat','star trek fleet command crew strategy','star trek fleet command ops 15 35'] },
+  { file: 'star-trek-fleet-command-play-cta.webp',
+    alt: 'Star Trek Fleet Command free-to-play CTA graphic for the RigGamer 2026 guide',
+    copyright: 'RigGamer.com 2026 — All Rights Reserved',
+    creator: 'RigGamer Editorial',
+    keywords: ['star trek fleet command play free','star trek fleet command f2p 2026','star trek fleet command game CTA','star trek fleet command ops 15 35','riggamer star trek fleet command'] },
+
   // --- Where Winds Meet ---
   { file: 'where-winds-meet-reviews.webp',
     alt: 'Where Winds Meet review 2026 — open world RPG PC wuxia action combat',
@@ -236,12 +292,14 @@ const images = [
 ];
 
 console.log('\n=== Injection XMP Keywords dans WebP ===');
+const requestedFiles = new Set(process.argv.slice(2));
+const targetImages = requestedFiles.size ? images.filter(img => requestedFiles.has(img.file)) : images;
 let ok = 0, err = 0;
-for (const img of images) {
+for (const img of targetImages) {
   const filePath = path.join(mediaDir, img.file);
   if (!fs.existsSync(filePath)) { console.log('ABSENT —', img.file); continue; }
   try {
-    const xmpStr = buildXMP(img.keywords, img.alt, COPYRIGHT);
+    const xmpStr = buildXMP(img.keywords, img.alt, img.copyright ?? COPYRIGHT, img.creator ?? 'RigGamer');
     injectXMPintoWebP(filePath, xmpStr);
     console.log('OK', img.file, '—', img.keywords.length, 'keywords');
     ok++;

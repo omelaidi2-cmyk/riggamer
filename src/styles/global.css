@@ -163,6 +163,8 @@ h1, h2, h3, h4, h5, h6 {
 .rg-who { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.7); }
 .rg-mini-av { display: grid; place-items: center; width: 26px; height: 26px; flex: none; background: linear-gradient(120deg,#ff7733,#ff5500 55%,#e04b00); font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: #0c0e12; }
 .rg-article-body { display: grid; grid-template-columns: minmax(0,1fr) 300px; gap: 48px; align-items: start; }
+.rg-affiliate-note { margin: 12px 0 0; padding: 9px 12px; border: 1px solid #252a35; background: #101319; color: #a6afbd; font-size: 12px; line-height: 1.55; }
+.rg-affiliate-note a { color: #ff8a4d; text-underline-offset: 2px; }
 .rg-article-main { min-width: 0; }
 .rg-article-side { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 20px; }
 .rg-article-related { margin-top: 48px; }
