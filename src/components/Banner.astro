@@ -6,9 +6,16 @@ export interface Props {
   imgW?: number;
   imgH?: number;
   alt?: string;
+  gameName?: string;
+  overlay?: boolean;
+  ctaText?: string;
+  href?: string;
+  videoVariants?: boolean;
 }
 
-const { slug, size = 'wide', img, imgW, imgH, alt = '' } = Astro.props;
+const { slug, size = 'wide', img, imgW, imgH, alt = '', gameName = '', overlay = false, ctaText = 'GET STARTED FOR FREE', href, videoVariants = false } = Astro.props;
+const destination = href ?? `/play/${slug}`;
+const isAffiliateLink = destination.startsWith('/play/');
 
 const cls = {
   wide: 'blassa-wide',
@@ -18,25 +25,38 @@ const cls = {
 }[size];
 
 const isGif = img?.endsWith('.gif');
+const useVideo = isGif && videoVariants;
 const aspectStyle = imgW && imgH ? `display:block;width:100%;aspect-ratio:${imgW}/${imgH};` : 'display:block;width:100%;';
+const slotAspect = size === 'wide' ? '728 / 146' : size === 'box' ? '6 / 5' : size === 'sky' ? '160 / 600' : '16 / 9';
 const webm = isGif ? img!.replace('.gif', '.webm') : '';
 const mp4  = isGif ? img!.replace('.gif', '.mp4')  : '';
 ---
 
 <div class={`blassa ${cls}${img ? ' filled' : ''}`}>
   {img ? (
-    <a href={`/play/${slug}`} target="_blank" rel="noopener noreferrer" style="display:block;line-height:0;">
-      {isGif ? (
+    <a href={destination} target={isAffiliateLink ? '_blank' : undefined} rel={isAffiliateLink ? 'nofollow sponsored noopener noreferrer' : undefined} aria-label={`${gameName || slug} — ${ctaText}`} style="display:block;line-height:0;">
+      {useVideo ? (
         /* Placeholder div — vidéo injectée par JS pour éviter l'indexation Google */
         <div
           class="blassa-vid"
           data-webm={webm}
           data-mp4={mp4}
+          data-gif={img}
           data-w={imgW}
           data-h={imgH}
           style={aspectStyle}
           aria-label={alt}
         ></div>
+      ) : !isGif && overlay && gameName ? (
+        <span class={`blassa-art blassa-art--${size}`} style={`aspect-ratio:${slotAspect};`}>
+          <img src={img} alt={alt} title={`${gameName} banner — ${ctaText}`} width={imgW ?? 1200} height={imgH ?? 630}
+            class="blassa-art__image" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
+          <span class="blassa-art__shade" aria-hidden="true"></span>
+          <span class="blassa-art__content">
+            <span class="blassa-art__game">{gameName}</span>
+            <span class="blassa-art__button">{ctaText} <span aria-hidden="true">↗</span></span>
+          </span>
+        </span>
       ) : (
         <img src={img} alt={alt} width={imgW} height={imgH}
           style={aspectStyle}
@@ -48,12 +68,133 @@ const mp4  = isGif ? img!.replace('.gif', '.mp4')  : '';
   )}
 </div>
 
+<style>
+  .blassa-art {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    isolation: isolate;
+    background: #111318;
+    color: #fff;
+    line-height: normal;
+  }
+
+  .blassa-art__image,
+  .blassa-art__shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .blassa-art__image {
+    z-index: -2;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .blassa-art__shade {
+    z-index: -1;
+    background: linear-gradient(90deg, rgb(5 8 10 / 0%) 20%, rgb(5 8 10 / 24%) 55%, rgb(5 8 10 / 78%) 100%);
+  }
+
+  .blassa-art__content {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    display: flex;
+    transform: translateY(-50%);
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .blassa-art__game {
+    max-width: 100%;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    line-height: 1.2;
+    text-align: right;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 75%);
+    text-transform: uppercase;
+  }
+
+  .blassa-art__button {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 5px;
+    background: #ff5500;
+    padding: 0 13px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .blassa-art:hover .blassa-art__button {
+    background: #e04a00;
+  }
+
+  .blassa a:focus-visible .blassa-art {
+    outline: 3px solid #ff8a4d;
+    outline-offset: -3px;
+  }
+
+  .blassa-art--box .blassa-art__shade {
+    background: linear-gradient(0deg, rgb(5 8 10 / 88%) 0%, rgb(5 8 10 / 38%) 50%, rgb(5 8 10 / 0%) 100%);
+  }
+
+  .blassa-art--box .blassa-art__content {
+    top: auto;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    transform: none;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .blassa-art--box .blassa-art__game {
+    font-size: 12px;
+    text-align: left;
+  }
+
+  .blassa-art--sky .blassa-art__content {
+    right: 8px;
+    left: 8px;
+    align-items: center;
+  }
+</style>
+
 <script>
   function mountBannerVideos() {
     document.querySelectorAll<HTMLElement>('.blassa-vid:not([data-mounted])').forEach(el => {
       const webm = el.dataset.webm;
       const mp4  = el.dataset.mp4;
-      if (!webm && !mp4) return;
+        const gif  = el.dataset.gif;
+        if (!webm && !mp4) {
+          if (!gif) return;
+          const image = document.createElement('img');
+          image.src = gif;
+          image.alt = el.getAttribute('aria-label') ?? '';
+          image.referrerPolicy = 'no-referrer';
+          image.loading = 'lazy';
+          image.decoding = 'async';
+          if (el.dataset.w) image.width = parseInt(el.dataset.w);
+          if (el.dataset.h) image.height = parseInt(el.dataset.h);
+          image.style.cssText = el.style.cssText;
+          el.replaceWith(image);
+          return;
+        }
       const v = document.createElement('video');
       v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
       if (el.dataset.w) v.width  = parseInt(el.dataset.w);

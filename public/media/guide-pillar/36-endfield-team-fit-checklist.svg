@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Arknights: Endfield operator fit checklist</title>
+  <desc id="desc">An illustrative four-step planning checklist: identify the encounter need, check role fit, review the upgrade cost, and test one change. Verify labels and requirements in the current game client.</desc>
+  <rect width="1200" height="630" fill="#f5f7f2"/>
+  <rect width="1200" height="8" fill="#b4ff29"/>
+  <circle cx="1110" cy="73" r="130" fill="#e9f4d5"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17202a">
+    <text x="66" y="66" font-size="16" letter-spacing="2.2" fill="#5e6a73">ARKNIGHTS: ENDFIELD</text>
+    <text x="66" y="126" font-size="38" font-weight="700">Check operator fit before investing</text>
+    <text x="66" y="162" font-size="18" fill="#66727c">A planning aid — verify skills and costs in the current game client.</text>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <g transform="translate(66 226)">
+      <rect width="250" height="230" rx="18" fill="#fff" stroke="#d5ddd4" stroke-width="2"/>
+      <path d="M0 18 Q0 0 18 0 H232 Q250 0 250 18" fill="none" stroke="#b4ff29" stroke-width="8"/>
+      <text x="24" y="51" font-size="15" letter-spacing="1.5" fill="#8ca629">STEP 01</text>
+      <text x="24" y="94" font-size="23" font-weight="700" fill="#17202a">Name the blocker</text>
+      <text x="24" y="135" font-size="17" fill="#53606b">What is preventing</text>
+      <text x="24" y="160" font-size="17" fill="#53606b">progress in this</text>
+      <text x="24" y="185" font-size="17" fill="#53606b">encounter?</text>
+    </g>
+    <g transform="translate(350 226)">
+      <rect width="250" height="230" rx="18" fill="#fff" stroke="#d5ddd4" stroke-width="2"/>
+      <path d="M0 18 Q0 0 18 0 H232 Q250 0 250 18" fill="none" stroke="#59732a" stroke-width="8"/>
+      <text x="24" y="51" font-size="15" letter-spacing="1.5" fill="#8ca629">STEP 02</text>
+      <text x="24" y="94" font-size="23" font-weight="700" fill="#17202a">Check role fit</text>
+      <text x="24" y="135" font-size="17" fill="#53606b">Read the current</text>
+      <text x="24" y="160" font-size="17" fill="#53606b">skill description and</text>
+      <text x="24" y="185" font-size="17" fill="#53606b">team need.</text>
+    </g>
+    <g transform="translate(634 226)">
+      <rect width="250" height="230" rx="18" fill="#fff" stroke="#d5ddd4" stroke-width="2"/>
+      <path d="M0 18 Q0 0 18 0 H232 Q250 0 250 18" fill="none" stroke="#59732a" stroke-width="8"/>
+      <text x="24" y="51" font-size="15" letter-spacing="1.5" fill="#8ca629">STEP 03</text>
+      <text x="24" y="94" font-size="23" font-weight="700" fill="#17202a">Review the cost</text>
+      <text x="24" y="135" font-size="17" fill="#53606b">Confirm the required</text>
+      <text x="24" y="160" font-size="17" fill="#53606b">materials and current</text>
+      <text x="24" y="185" font-size="17" fill="#53606b">upgrade values.</text>
+    </g>
+    <g transform="translate(918 226)">
+      <rect width="216" height="230" rx="18" fill="#fff" stroke="#d5ddd4" stroke-width="2"/>
+      <path d="M0 18 Q0 0 18 0 H198 Q216 0 216 18" fill="none" stroke="#59732a" stroke-width="8"/>
+      <text x="22" y="51" font-size="15" letter-spacing="1.5" fill="#8ca629">STEP 04</text>
+      <text x="22" y="94" font-size="23" font-weight="700" fill="#17202a">Test one change</text>
+      <text x="22" y="135" font-size="17" fill="#53606b">Retry the stage and</text>
+      <text x="22" y="160" font-size="17" fill="#53606b">check whether the</text>
+      <text x="22" y="185" font-size="17" fill="#53606b">blocker changed.</text>
+    </g>
+    <path d="M321 341h23m256 0h23m256 0h23" stroke="#b4ff29" stroke-width="5"/>
+    <path d="m338 333 10 8-10 8m256-16 10 8-10 8m256-16 10 8-10 8" fill="none" stroke="#8ca629" stroke-width="4"/>
+    <text x="68" y="535" font-size="13" letter-spacing="1" fill="#6a747b">ILLUSTRATIVE PLANNING AID · NOT AN IN-GAME SCREENSHOT</text>
+  </g>
+</svg>

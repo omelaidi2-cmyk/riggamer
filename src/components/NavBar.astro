@@ -19,37 +19,44 @@ const isActive = (href: string) => path.startsWith(href);
       </span>
     </a>
 
-    <nav class="hidden md:flex items-center gap-8 font-mono text-[12px] tracking-[0.2em] uppercase">
-      <a href="/guides/"  class={`inline-block py-2 px-1 transition-colors duration-150 ${isActive('/guides/')  ? 'text-[#ff5500]' : 'text-[#8b949e] hover:text-[#ff5500]'}`}>GUIDES</a>
-      <a href="/news/"    class={`inline-block py-2 px-1 transition-colors duration-150 ${isActive('/news/')    ? 'text-[#ff5500]' : 'text-[#8b949e] hover:text-[#ff5500]'}`}>NEWS</a>
-      <a href="/reviews/" class={`inline-block py-2 px-1 transition-colors duration-150 ${isActive('/reviews/') ? 'text-[#ff5500]' : 'text-[#8b949e] hover:text-[#ff5500]'}`}>REVIEWS</a>
-      <a href="/setup/"   class={`inline-block py-2 px-1 transition-colors duration-150 ${isActive('/setup/')   ? 'text-[#ff5500]' : 'text-[#8b949e] hover:text-[#ff5500]'}`}>SETUP</a>
+    <nav aria-label="Main navigation" class="hidden lg:flex items-center gap-6 font-mono text-[12px] tracking-[0.16em] uppercase">
+      <a href="/games/"   aria-current={isActive('/games/') ? 'page' : undefined} class={`inline-block py-2 px-1 transition-colors duration-150 ${isActive('/games/')   ? 'text-[#ff5500]' : 'text-[#8b949e] hover:text-[#ff5500]'}`}>GAMES</a>
+      <a href="/guides/"  aria-current={isActive('/guides/') ? 'page' : undefined} class={`inline-block py-2 px-1 transition-colors duration-150 ${isActive('/guides/')  ? 'text-[#ff5500]' : 'text-[#8b949e] hover:text-[#ff5500]'}`}>GUIDES</a>
+      <a href="/news/"    aria-current={isActive('/news/') ? 'page' : undefined} class={`inline-block py-2 px-1 transition-colors duration-150 ${isActive('/news/')    ? 'text-[#ff5500]' : 'text-[#8b949e] hover:text-[#ff5500]'}`}>NEWS</a>
+      <a href="/reviews/" aria-current={isActive('/reviews/') ? 'page' : undefined} class={`inline-block py-2 px-1 transition-colors duration-150 ${isActive('/reviews/') ? 'text-[#ff5500]' : 'text-[#8b949e] hover:text-[#ff5500]'}`}>REVIEWS</a>
+      <a href="/setup/"   aria-current={isActive('/setup/') ? 'page' : undefined} class={`inline-block py-2 px-1 transition-colors duration-150 ${isActive('/setup/')   ? 'text-[#ff5500]' : 'text-[#8b949e] hover:text-[#ff5500]'}`}>SETUP</a>
     </nav>
 
     <div class="flex items-center gap-3 shrink-0">
-      <div class="relative hidden sm:flex items-center">
-        <div class="absolute left-0 pointer-events-none flex items-center justify-center w-8 h-full" style="background:#ff5500;border-radius:3px 0 0 3px;">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M2 12l10 5 10-5" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M2 17l10 5 10-5" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
-          </svg>
-        </div>
+      <form action="/search/" method="get" role="search" class="relative hidden sm:flex items-center">
+        <label class="sr-only" for="rg-search-desktop">Search RigGamer articles</label>
         <input
-          type="text"
-          placeholder="SEARCH"
-          class="bg-[#12151c]/90 border border-[#232733] focus:border-[#ff5500] text-white text-[11px] font-mono tracking-wider pl-10 pr-3 py-1.5 w-36 lg:w-44 focus:outline-none transition-colors placeholder:text-[#717684] uppercase clip-search-box"
+          id="rg-search-desktop"
+          type="search"
+          name="q"
+          minlength="2"
+          required
+          placeholder="SEARCH GUIDES & NEWS"
+          class="bg-[#12151c]/90 border border-[#232733] focus:border-[#ff5500] text-white text-[11px] font-mono tracking-wider pl-3 pr-10 py-2 w-40 lg:w-52 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7133] transition-colors placeholder:text-[#717684] uppercase clip-search-box"
         />
-      </div>
+        <button type="submit" aria-label="Search" class="absolute right-0 top-0 flex h-full w-9 items-center justify-center text-[#9ca3af] transition hover:text-[#ff7133] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff7133]">
+          <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none">
+            <circle cx="10.8" cy="10.8" r="6.4" stroke="currentColor" stroke-width="1.8" />
+            <path d="m15.5 15.5 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </form>
       <a
         href="/guides/"
         class="inline-flex items-center justify-center bg-[#c94400] hover:bg-[#a83800] text-white font-mono font-black text-xs uppercase tracking-wider px-4 py-2 transition-all duration-150"
         style="clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))"
-      >SUBSCRIBE</a>
+      >EXPLORE GUIDES</a>
       <button
-        class="md:hidden flex items-center justify-center p-2 text-gray-300 hover:text-white hover:bg-white/5 border border-white/10 rounded transition"
-        onclick="const m=document.getElementById('rg-mobile-nav');if(m)m.classList.toggle('hidden');"
+        class="lg:hidden flex items-center justify-center p-2 text-gray-300 hover:text-white hover:bg-white/5 border border-white/10 rounded transition"
+        onclick="const m=document.getElementById('rg-mobile-nav');if(m){const hidden=m.classList.toggle('hidden');this.setAttribute('aria-expanded',String(!hidden));}"
         aria-label="Toggle menu"
+        aria-expanded="false"
+        aria-controls="rg-mobile-nav"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
@@ -58,13 +65,19 @@ const isActive = (href: string) => path.startsWith(href);
     </div>
   </div>
 
-  <div id="rg-mobile-nav" class="hidden md:hidden border-t border-[#161a22] bg-[#08090b] px-4 py-4 space-y-3 font-mono text-xs uppercase tracking-wider">
-    <a href="/guides/"  class={`block py-1.5 transition-colors ${isActive('/guides/')  ? 'text-[#ff5500]' : 'text-gray-200 hover:text-[#ff5500]'}`}>GUIDES</a>
-    <a href="/news/"    class={`block py-1.5 transition-colors ${isActive('/news/')    ? 'text-[#ff5500]' : 'text-gray-200 hover:text-[#ff5500]'}`}>NEWS</a>
-    <a href="/reviews/" class={`block py-1.5 transition-colors ${isActive('/reviews/') ? 'text-[#ff5500]' : 'text-gray-200 hover:text-[#ff5500]'}`}>REVIEWS</a>
-    <a href="/setup/"   class={`block py-1.5 transition-colors ${isActive('/setup/')   ? 'text-[#ff5500]' : 'text-gray-200 hover:text-[#ff5500]'}`}>SETUP</a>
+  <nav id="rg-mobile-nav" aria-label="Mobile navigation" class="hidden lg:hidden border-t border-[#161a22] bg-[#08090b] px-4 py-4 space-y-3 font-mono text-xs uppercase tracking-wider">
+    <a href="/games/"   aria-current={isActive('/games/') ? 'page' : undefined} class={`block py-1.5 transition-colors ${isActive('/games/')   ? 'text-[#ff5500]' : 'text-gray-200 hover:text-[#ff5500]'}`}>GAMES</a>
+    <a href="/guides/"  aria-current={isActive('/guides/') ? 'page' : undefined} class={`block py-1.5 transition-colors ${isActive('/guides/')  ? 'text-[#ff5500]' : 'text-gray-200 hover:text-[#ff5500]'}`}>GUIDES</a>
+    <a href="/news/"    aria-current={isActive('/news/') ? 'page' : undefined} class={`block py-1.5 transition-colors ${isActive('/news/')    ? 'text-[#ff5500]' : 'text-gray-200 hover:text-[#ff5500]'}`}>NEWS</a>
+    <a href="/reviews/" aria-current={isActive('/reviews/') ? 'page' : undefined} class={`block py-1.5 transition-colors ${isActive('/reviews/') ? 'text-[#ff5500]' : 'text-gray-200 hover:text-[#ff5500]'}`}>REVIEWS</a>
+    <a href="/setup/"   aria-current={isActive('/setup/') ? 'page' : undefined} class={`block py-1.5 transition-colors ${isActive('/setup/')   ? 'text-[#ff5500]' : 'text-gray-200 hover:text-[#ff5500]'}`}>SETUP</a>
+    <form action="/search/" method="get" role="search" class="flex gap-2 border-t border-white/10 pt-3">
+      <label class="sr-only" for="rg-search-mobile">Search RigGamer articles</label>
+      <input id="rg-search-mobile" type="search" name="q" minlength="2" required placeholder="SEARCH GUIDES & NEWS" class="min-w-0 flex-1 rounded border border-white/15 bg-[#111318] px-3 py-2.5 text-xs text-white placeholder:text-white/40 focus:border-[#ff7133] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7133]" />
+      <button type="submit" class="min-h-11 rounded bg-[#ff5500] px-4 font-bold text-white transition hover:bg-[#e84d00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Search</button>
+    </form>
     <div class="pt-2 border-t border-white/10">
-      <a href="/guides/" class="flex items-center justify-center bg-[#ff5500] hover:bg-[#e04a00] text-white font-mono font-bold text-xs uppercase px-3.5 py-2.5 transition">SUBSCRIBE</a>
+      <a href="/guides/" class="flex min-h-11 items-center justify-center bg-[#ff5500] hover:bg-[#e04a00] text-white font-mono font-bold text-xs uppercase px-3.5 py-2.5 transition">EXPLORE GUIDES</a>
     </div>
-  </div>
+  </nav>
 </header>

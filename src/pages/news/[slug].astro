@@ -1,6 +1,6 @@
 ---
 export const prerender = false;
-import ArticlePage from '../../components/ArticlePage.astro';
+import NewsReferenceArticlePage from '../../components/NewsReferenceArticlePage.astro';
 import { getArticleBySlug, getArticlesByCategory, getRelatedByGame } from '../../lib/db';
 
 Astro.response.headers.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
@@ -19,4 +19,4 @@ const crossLinks = article.game
   ? await getRelatedByGame(db, article.game, slug!)
   : [];
 ---
-<ArticlePage article={article} readNext={readNext} crossLinks={crossLinks} />
+<NewsReferenceArticlePage article={article} readNext={readNext} crossLinks={crossLinks} />

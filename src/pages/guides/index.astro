@@ -7,268 +7,303 @@ import { getArticlesByCategory } from '../../lib/db';
 Astro.response.headers.set('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
 
 const db = Astro.locals.runtime?.env?.DB;
-const articles = db ? await getArticlesByCategory(db, 'guides') : [];
-const featured  = articles[0];
+const allArticles = db ? await getArticlesByCategory(db, 'guides') : [];
+const games = [...new Set(
+  allArticles
+    .map((article) => article.game?.trim())
+    .filter((game): game is string => Boolean(game))
+)].sort((a, b) => a.localeCompare(b));
 
-const PER_PAGE = 8;
-const page = Math.max(1, parseInt(Astro.url.searchParams.get('page') ?? '1'));
-const totalPages = Math.max(1, Math.ceil((articles.length - 1) / PER_PAGE));
+const requestedGame = Astro.url.searchParams.get('game');
+const selectedGame = games.find((game) => game.toLowerCase() === requestedGame?.toLowerCase()) ?? '';
+const articles = selectedGame
+  ? allArticles.filter((article) => article.game === selectedGame)
+  : allArticles;
+
+const PER_PAGE = 9;
+const requestedPage = Number.parseInt(Astro.url.searchParams.get('page') ?? '1', 10);
+const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+const featured = page === 1 ? articles[0] : undefined;
 const rest = articles.slice(1).slice((page - 1) * PER_PAGE, page * PER_PAGE);
+const totalPages = Math.max(1, Math.ceil(Math.max(0, articles.length - 1) / PER_PAGE));
+const pageHref = (pageNumber: number) => {
+  const params = new URLSearchParams();
+  if (selectedGame) params.set('game', selectedGame);
+  if (pageNumber > 1) params.set('page', String(pageNumber));
+  const query = params.toString();
+  return '/guides/' + (query ? '?' + query : '');
+};
 
-const schemaBreadcrumb = { '@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
-  {'@type':'ListItem',position:1,name:'Home',item:'https://riggamer.com/'},
-  {'@type':'ListItem',position:2,name:'Guides',item:'https://riggamer.com/guides/'},
-]};
+const schemaBreadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://riggamer.com/' },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: 'https://riggamer.com/guides/' },
+  ],
+};
 ---
 
-<Base title="PC Gaming Guides & Tier Lists — RigGamer" schema={schemaBreadcrumb} description="Practical PC gaming guides, beginner roadmaps, tier lists, and strategy articles from RigGamer." image="/media/arknights-endfield-guides.jpg">
-
-  <div class="max-w-7xl mx-auto px-4 py-8 space-y-10">
-
-    <!-- HERO BANNER HEADER -->
-    <section class="border border-white/10 rounded-lg overflow-hidden mb-2">
-      <div class="relative min-h-[200px] flex items-end">
-        <img src="/media/arknights-endfield-guides.webp" alt="" class="absolute inset-0 w-full h-full object-cover object-center" loading="eager" />
+<Base
+  title="PC Gaming Guides & Tier Lists — RigGamer"
+  schema={schemaBreadcrumb}
+  description="Browse practical PC gaming guides, beginner routes, strategies, progression tips, and tier lists from RigGamer."
+  image="/media/guides-hero-professional.webp"
+>
+  <div class="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
+    <header class="overflow-hidden rounded-lg border border-white/10 bg-[#111318]">
+      <div class="relative flex min-h-[200px] items-center">
+        <img
+          src="/media/guides-hero-professional.webp"
+          alt=""
+          class="absolute inset-0 h-full w-full object-cover object-center"
+          loading="eager"
+        />
         <div class="absolute inset-0" style="background:linear-gradient(to right, rgba(8,9,11,0.92) 0%, rgba(8,9,11,0.75) 55%, rgba(8,9,11,0.35) 100%)"></div>
-        <div class="relative z-10 p-6 md:p-8 w-full">
-          <span class="inline-block bg-[#ff5500] text-white text-[10px] font-mono font-bold px-2.5 py-1 rounded mb-3 tracking-widest">CATEGORY</span>
-          <h1 class="text-3xl md:text-4xl font-bold text-white tracking-tight">
-            PC GAMING <span class="text-[#ff5500]">GUIDES</span> &amp; STRATEGIES
-          </h1>
-          <p class="text-sm text-white/60 mt-2 max-w-xl leading-relaxed">
-            Deep, peer-verified breakdowns: weapon recoil compensation, industrial AIC pipelines, rotation DPS thresholds, and tuned graphic driver presets for competitive advantage.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Filter tabs -->
-    <section class="border-b border-white/10 pb-6">
-      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
-        <span class="text-white/40 mr-2 flex items-center gap-1">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
-          </svg>
-          FILTER:
-        </span>
-        <a href="/guides/" class="bg-[#ff5500] text-white px-3 py-1.5 rounded font-bold">ALL GAMES</a>
-        <a href="/guides/arknights-endfield-tier-list/" class="bg-[#111318] hover:bg-[#1a1c20] border border-white/10 text-white/60 hover:text-white px-3 py-1.5 rounded transition-colors">ARKNIGHTS: ENDFIELD</a>
-        <a href="/guides/war-thunder-best-nation/" class="bg-[#111318] hover:bg-[#1a1c20] border border-white/10 text-white/60 hover:text-white px-3 py-1.5 rounded transition-colors">WAR THUNDER</a>
-        <a href="/reviews/neverness-to-everness-review-2026/" class="bg-[#111318] hover:bg-[#1a1c20] border border-white/10 text-white/60 hover:text-white px-3 py-1.5 rounded transition-colors">NEVERNESS TO EVERNESS</a>
-        <a href="/guides/" class="bg-[#111318] hover:bg-[#1a1c20] border border-white/10 text-white/60 hover:text-white px-3 py-1.5 rounded transition-colors">WUTHERING WAVES</a>
-        <a href="/guides/enlisted-beginner-squad-guide/" class="bg-[#111318] hover:bg-[#1a1c20] border border-white/10 text-white/60 hover:text-white px-3 py-1.5 rounded transition-colors">ENLISTED</a>
-        <a href="/setup/" class="bg-[#111318] hover:bg-[#1a1c20] border border-white/10 text-white/60 hover:text-white px-3 py-1.5 rounded transition-colors">FPS &amp; RIG BENCHMARKS</a>
-      </div>
-    </section>
-
-    <!-- Top Banner -->
-    <div class="text-center border-y border-white/5 py-4">
-      <Banner slug="nte" size="wide" img="/media/nte-w.gif" imgW={728} imgH={146} alt="NTE — Play Free" />
-    </div>
-
-    <!-- FEATURED BLUEPRINT DOSSIER -->
-    {featured && (
-      <section class="space-y-4">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 bg-[#ff5500]"></span>
-          <h2 class="text-sm font-bold font-mono tracking-wider uppercase text-white">FEATURED BLUEPRINT DOSSIER</h2>
-        </div>
-
-        <div class="bg-[#111318] border border-white/10 rounded-lg overflow-hidden grid lg:grid-cols-12 relative group">
-          <div class="lg:col-span-7 relative min-h-[280px] bg-slate-900 overflow-hidden">
-            {featured.img ? (
-              <img src={featured.img} alt={featured.title} class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-700 absolute inset-0" loading="eager" />
-            ) : (
-              <div class="w-full h-full bg-[#0c0e12] absolute inset-0"></div>
-            )}
-            <div class="absolute inset-0 bg-gradient-to-t from-[#111318] via-[#111318]/40 to-transparent"></div>
+        <div class="relative z-10 flex w-full flex-col gap-5 p-6 md:p-8 lg:flex-row lg:items-center lg:justify-between">
+          <div class="max-w-3xl">
+            <h1 class="text-3xl font-bold tracking-tight text-white md:text-4xl">
+              PC GAMING <span class="text-[#ff5500]">GUIDES</span> &amp; TIER LISTS
+            </h1>
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-white/70 sm:text-base">
+              Find a clear starting route, learn a game’s systems, plan your progression, or compare characters and builds with our tier lists.
+            </p>
           </div>
+        </div>
+      </div>
+    </header>
 
-          <div class="lg:col-span-5 p-6 lg:p-8 flex flex-col justify-between">
+    <nav aria-label="Filter guides by game" class="space-y-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-sm font-bold text-white">Browse by game</h2>
+        <span class="text-xs text-white/45">Choose a game to narrow the guide list</span>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a
+          href="/guides/"
+          aria-current={selectedGame ? undefined : 'page'}
+          class:list={[
+            'max-w-full rounded-full border px-4 py-2 text-left text-xs font-semibold leading-4 whitespace-normal break-words transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+            selectedGame
+              ? 'border-white/15 bg-[#111318] text-white/70 hover:border-white/40 hover:text-white'
+              : 'border-[#ff5500] bg-[#ff5500] text-white',
+          ]}
+        >
+          All guides
+        </a>
+        {games.map((game) => (
+          <a
+            href={'/guides/?game=' + encodeURIComponent(game)}
+            aria-current={selectedGame === game ? 'page' : undefined}
+            class:list={[
+              'max-w-full rounded-full border px-4 py-2 text-left text-xs font-semibold leading-4 whitespace-normal break-words transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+              selectedGame === game
+                ? 'border-[#ff5500] bg-[#ff5500] text-white'
+                : 'border-white/15 bg-[#111318] text-white/70 hover:border-white/40 hover:text-white',
+            ]}
+          >
+            {game}
+          </a>
+        ))}
+      </div>
+    </nav>
+    {articles.length > 0 && (
+      <div class="border-t border-white/5 pt-6 text-center">
+        <Banner slug="nte" size="wide" img="/media/nte-professional.gif" imgW={728} imgH={146} gameName="Neverness to Everness" ctaText="PLAY FREE NOW" alt="Illustrative Neverness to Everness banner with a neon coastal city, sports car and two adventurers — Play Free Now" />
+      </div>
+    )}
+
+    {featured && (
+      <section aria-labelledby="featured-guide-title" class="space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="h-2 w-2 rounded-full bg-[#ff5500]"></span>
+          <h2 class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-white/75">
+            Featured guide
+          </h2>
+        </div>
+
+        <article class="grid overflow-hidden rounded-xl border border-white/10 bg-[#111318] lg:grid-cols-2">
+          <a href={'/guides/' + featured.slug + '/'} class="group relative block min-h-56 overflow-hidden bg-[#0c0e12] sm:min-h-72">
+            {featured.img ? (
+              <img
+                src={featured.img}
+                alt={featured.title}
+                class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                loading="eager"
+              />
+            ) : (
+              <div class="absolute inset-0 bg-gradient-to-br from-[#20232b] to-[#0c0e12]"></div>
+            )}
+            <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
+          </a>
+
+          <div class="flex flex-col justify-between p-6 sm:p-8">
             <div>
-              <div class="font-mono text-xs text-[#ff5500] mb-2 tracking-wide uppercase">
-                {featured.game ?? 'RIGGAMER'} · MASTER GUIDE
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="rounded-full bg-[#ff5500]/15 px-3 py-1 font-semibold text-[#ff7133]">Guide</span>
+                {featured.game && <span class="text-white/55">{featured.game}</span>}
               </div>
-
-              <h3 class="text-xl lg:text-2xl font-bold text-white tracking-tight mb-3">
-                <a href={`/guides/${featured.slug}/`} class="hover:text-[#ff5500] transition-colors">
+              <h3 id="featured-guide-title" class="mt-4 text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl">
+                <a href={'/guides/' + featured.slug + '/'} class="transition hover:text-[#ff7133]">
                   {featured.title}
                 </a>
               </h3>
-
               {featured.excerpt && (
-                <p class="text-white/60 text-xs leading-relaxed mb-6">
+                <p class="mt-4 max-w-xl text-sm leading-6 text-white/65">
                   {featured.excerpt}
                 </p>
               )}
             </div>
-
-            <div class="flex items-center justify-end pt-4 border-t border-white/10">
-              <a href={`/guides/${featured.slug}/`} class="bg-[#ff5500] hover:bg-[#e04b00] text-white px-5 py-2.5 rounded font-mono text-xs font-bold tracking-wider transition-colors flex items-center gap-1.5" style="box-shadow:0 0 14px rgba(255,85,0,0.35)">
-                OPEN BLUEPRINT →
+            <div class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+              <span class="text-xs text-white/50">{featured.readtime} min read · {featured.date}</span>
+              <a
+                href={'/guides/' + featured.slug + '/'}
+                class="inline-flex min-h-10 items-center rounded-md bg-[#ff5500] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wide text-white transition hover:bg-[#e84d00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                Read the guide <span aria-hidden="true" class="ml-2">→</span>
               </a>
             </div>
           </div>
-        </div>
+        </article>
       </section>
     )}
 
-    <!-- FIELD TACTICS & META GUIDES -->
-    <section class="space-y-6">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 bg-[#ff5500]"></span>
-          <h2 class="text-sm font-bold font-mono tracking-wider uppercase text-white">FIELD TACTICS &amp; META GUIDES</h2>
+    <section id="guide-library" aria-labelledby="guide-library-title" class="scroll-mt-6 space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-4">
+        <div>
+          <p class="mb-1 font-mono text-[11px] uppercase tracking-[0.16em] text-[#ff7133]">
+            {selectedGame ? selectedGame : 'Explore and learn'}
+          </p>
+          <h2 id="guide-library-title" class="text-2xl font-bold tracking-tight text-white">
+            {selectedGame ? selectedGame + ' guides' : 'All game guides'}
+          </h2>
         </div>
-        <span class="text-xs font-mono text-white/40 hidden sm:block">
-          {rest.length} VERIFIED DOSSIERS
-        </span>
+        <span class="text-sm text-white/50">{articles.length} {articles.length === 1 ? 'guide' : 'guides'}</span>
       </div>
 
-      <div class="grid sm:grid-cols-2 gap-6">
-        {rest.map((a) => (
-          <article class="bg-[#111318] border border-white/10 rounded-lg overflow-hidden flex flex-col justify-between group hover:border-[#ff5500]/60 transition-colors">
-            <div>
-              <a href={`/guides/${a.slug}/`} class="relative h-44 bg-slate-900 overflow-hidden block">
-                {a.img ? (
-                  <img src={a.img} alt={a.title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85" loading="lazy" />
+      {rest.length > 0 ? (
+        <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {rest.map((article) => (
+            <article class="group flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#111318] transition hover:-translate-y-0.5 hover:border-[#ff5500]/60">
+              <a href={'/guides/' + article.slug + '/'} class="relative block aspect-[16/9] overflow-hidden bg-[#0c0e12]">
+                {article.img ? (
+                  <img
+                    src={article.img}
+                    alt={article.title}
+                    class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                    loading="lazy"
+                  />
                 ) : (
-                  <div class="w-full h-full bg-[#0c0e12]"></div>
+                  <div class="h-full w-full bg-gradient-to-br from-[#20232b] to-[#0c0e12]"></div>
                 )}
-                <div class="absolute top-3 left-3">
-                  <span class="bg-black/75 backdrop-blur text-[#ff5500] text-[10px] font-mono px-2 py-0.5 rounded border border-[#ff5500]/40">GUIDE</span>
-                </div>
-                <div class="absolute bottom-3 right-3 text-[10px] font-mono text-white/50 bg-black/75 backdrop-blur px-2 py-0.5 rounded">
-                  {a.readtime} MIN READ
-                </div>
+                <span class="absolute left-3 top-3 rounded-full border border-white/15 bg-black/75 px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
+                  Guide
+                </span>
               </a>
-              <div class="p-5">
-                <div class="text-[11px] font-mono text-[#ff5500] mb-1 uppercase">
-                  {a.game ?? 'RIGGAMER'} · GUIDE
+
+              <div class="flex flex-1 flex-col p-5">
+                <div class="flex flex-wrap items-center gap-2 text-xs text-white/50">
+                  {article.game && <span class="text-[#ff7133]">{article.game}</span>}
+                  <span>{article.readtime} min read</span>
                 </div>
-                <h3 class="text-base font-bold text-white mb-2 leading-snug">
-                  {a.title}
+                <h3 class="mt-3 text-lg font-bold leading-snug text-white">
+                  <a href={'/guides/' + article.slug + '/'} class="transition hover:text-[#ff7133]">
+                    {article.title}
+                  </a>
                 </h3>
-                {a.excerpt && (
-                  <p class="text-xs text-white/50 line-clamp-2">
-                    {a.excerpt}
+                {article.excerpt && (
+                  <p class="mt-3 line-clamp-3 text-sm leading-6 text-white/60">
+                    {article.excerpt}
                   </p>
                 )}
+                <a
+                  href={'/guides/' + article.slug + '/'}
+                  class="mt-auto inline-flex items-center pt-5 font-mono text-xs font-bold uppercase tracking-wide text-[#ff7133] transition group-hover:text-white"
+                >
+                  Read guide <span aria-hidden="true" class="ml-2">→</span>
+                </a>
               </div>
-            </div>
-            <div class="px-5 pb-5 pt-3 border-t border-white/5 flex items-center justify-between">
-              <span class="text-[10px] font-mono text-white/30">RIGGAMER</span>
-              <a href={`/guides/${a.slug}/`} class="text-xs font-mono font-bold text-[#ff5500] hover:text-white transition-colors">READ GUIDE →</a>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <!-- QUICK SPEC REQUIREMENT CHEATSHEET -->
-    <section class="bg-[#111318] border border-white/10 rounded-lg p-6 lg:p-8">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-white/10 pb-4 mb-6">
-        <div>
-          <span class="font-mono text-xs text-[#ff5500] tracking-widest block mb-1">
-            // RIGGAMER LABS // HARDWARE PERFORMANCE MATRIX
-          </span>
-          <h2 class="text-base font-bold tracking-tight text-white">QUICK SPEC REQUIREMENT CHEATSHEET</h2>
-          <p class="text-xs text-white/50 mt-1">
-            Execute community blueprints and high-load endgame farming runs without FPS drops or frame pacing latency.
-          </p>
-        </div>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs font-mono">
-          <thead>
-            <tr class="border-b border-white/10 text-white/40 uppercase text-[10px]">
-              <th class="py-3 px-4">TITLE / ENGINE</th>
-              <th class="py-3 px-4">MINIMUM 60 FPS (1080P)</th>
-              <th class="py-3 px-4">RECOMMENDED 144 FPS (1440P)</th>
-              <th class="py-3 px-4">VRAM</th>
-              <th class="py-3 px-4">OPTIMAL TARGET</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-white/5 text-slate-200">
-            {[
-              { title: 'Arknights: Endfield (UE5)', min: 'RTX 2060 / Ryzen 5 3600', rec: 'RTX 4070 / i5-13600K', vram: '8GB GDDR6', target: 'HIGH FACTORY MESH DETAIL' },
-              { title: 'War Thunder (Dagor 6.5)',   min: 'GTX 1060 / i3-10100',     rec: 'RTX 4060 Ti / Ryzen 7 5700X', vram: '6GB GDDR6', target: 'DLSS ULTRA QUALITY ACTIVE' },
-              { title: 'Wuthering Waves (UE4)',     min: 'GTX 1660 / i5-9400F',     rec: 'RTX 3070 / Ryzen 5 7600', vram: '8GB GDDR6', target: '120 FPS UNLOCKED MODE' },
-              { title: 'Zenless Zone Zero (Unity)', min: 'GTX 1650 / i5-6500',      rec: 'RTX 3060 / Ryzen 5 5600', vram: '6GB GDDR6', target: 'ANISOTROPIC 16X SHADERS' },
-            ].map(r => (
-              <tr class="hover:bg-white/5 transition-colors">
-                <td class="py-3.5 px-4 font-bold text-white"><span class="text-[#ff5500]">•</span> {r.title}</td>
-                <td class="py-3.5 px-4 text-white/50">{r.min}</td>
-                <td class="py-3.5 px-4 text-[#ff5500] font-bold">{r.rec}</td>
-                <td class="py-3.5 px-4 text-white/60">{r.vram}</td>
-                <td class="py-3.5 px-4 text-[#38bdf8]">{r.target}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- SIDEBAR SECTION: Banner + Trending -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-8 bg-[#111318] border border-white/10 rounded-lg p-6 lg:p-8 flex flex-col justify-between">
-        <div>
-          <span class="font-mono text-xs text-[#ff5500] tracking-widest block mb-1">// CUSTOM META REQUESTS</span>
-          <h2 class="text-xl font-bold text-white mb-2">LOOKING FOR A SPECIFIC GAME GUIDE?</h2>
-          <p class="text-xs text-white/50 leading-relaxed mb-6">
-            Can't find a rotation roadmap or factory schematic for your build? Browse our full guide archive below.
-          </p>
-        </div>
-        <div class="flex gap-2">
-          <input type="text" placeholder="QUERY SPECIFIC BOSS, WEAPON OR MAP..."
-            class="bg-[#0c0e12] border border-white/10 rounded px-4 py-2.5 text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-[#ff5500] flex-1 font-mono" />
-          <button class="bg-[#ff5500] hover:bg-[#e04b00] text-white px-5 py-2.5 rounded text-xs font-bold tracking-wider font-mono transition-colors">SEARCH</button>
-        </div>
-      </div>
-
-      <aside class="lg:col-span-4 space-y-4">
-        <div class="flex justify-center">
-          <Banner slug="nte" size="wide" img="/media/nte-w.gif" imgW={728} imgH={146} alt="NTE — Play Free" />
-        </div>
-        <div class="bg-[#111318] border border-white/10 rounded p-4 font-mono text-xs space-y-3">
-          <div class="text-[#ff5500] font-bold pb-2 border-b border-white/10">🔥 TRENDING GUIDES</div>
-          {articles.slice(0, 5).map((a, i) => (
-            <a href={`/guides/${a.slug}/`} class="flex items-start gap-3 group">
-              <span class="text-white/30 font-bold w-6 shrink-0">{String(i+1).padStart(2,'0')}</span>
-              <span class="text-white/70 group-hover:text-white transition-colors leading-tight">{a.title}</span>
-            </a>
+            </article>
           ))}
         </div>
-      </aside>
-    </div>
+      ) : !featured ? (
+        <div class="rounded-xl border border-dashed border-white/15 bg-[#111318] px-6 py-12 text-center">
+          <h3 class="text-lg font-bold text-white">No guides to show yet</h3>
+          <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-white/55">
+            {selectedGame
+              ? 'There are no guides for this game on this page yet. Browse all guides to find another game.'
+              : 'New guides will appear here as they are published. In the meantime, explore our game reviews.'}
+          </p>
+          <a
+            href={selectedGame ? '/guides/' : '/reviews/'}
+            class="mt-5 inline-flex min-h-10 items-center rounded-md border border-white/20 px-4 py-2 text-xs font-semibold text-white transition hover:border-[#ff5500] hover:text-[#ff7133]"
+          >
+            {selectedGame ? 'Show all guides' : 'Browse reviews'}
+          </a>
+        </div>
+      ) : (
+        <p class="rounded-lg border border-white/10 bg-[#111318] p-5 text-sm text-white/60">
+          No more guides on this page. Use the pagination below or browse all games.
+        </p>
+      )}
+    </section>
 
-    <!-- PAGINATION -->
     {totalPages > 1 && (
-      <div class="flex items-center justify-center gap-2 font-mono text-xs pt-4 border-t border-white/10">
+      <nav aria-label="Guide pages" class="flex flex-wrap items-center justify-center gap-2 border-t border-white/10 pt-6">
         {page > 1 ? (
-          <a href={`/guides/?page=${page - 1}`} class="w-9 h-9 flex items-center justify-center bg-[#111318] border border-white/10 hover:border-[#ff5500] text-white/60 hover:text-white transition-colors">←</a>
+          <a
+            href={pageHref(page - 1)}
+            aria-label="Previous page"
+            class="flex h-10 w-10 items-center justify-center rounded-md border border-white/15 bg-[#111318] text-white/70 transition hover:border-[#ff5500] hover:text-white"
+          >
+            ←
+          </a>
         ) : (
-          <span class="w-9 h-9 flex items-center justify-center bg-[#111318] border border-white/5 text-white/20 cursor-not-allowed">←</span>
+          <span aria-disabled="true" class="flex h-10 w-10 items-center justify-center rounded-md border border-white/5 bg-[#111318] text-white/25">←</span>
         )}
-        {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
-          <a href={`/guides/?page=${p}`} class={`w-9 h-9 flex items-center justify-center border font-bold transition-colors ${p === page ? 'bg-[#ff5500] border-[#ff5500] text-white' : 'bg-[#111318] border-white/10 text-white/60 hover:border-[#ff5500] hover:text-white'}`}>
-            {String(p).padStart(2, '0')}
+        {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNumber) => (
+          <a
+            href={pageHref(pageNumber)}
+            aria-current={pageNumber === page ? 'page' : undefined}
+            class:list={[
+              'flex h-10 min-w-10 items-center justify-center rounded-md border px-3 text-xs font-bold transition',
+              pageNumber === page
+                ? 'border-[#ff5500] bg-[#ff5500] text-white'
+                : 'border-white/15 bg-[#111318] text-white/60 hover:border-[#ff5500] hover:text-white',
+            ]}
+          >
+            {String(pageNumber).padStart(2, '0')}
           </a>
         ))}
         {page < totalPages ? (
-          <a href={`/guides/?page=${page + 1}`} class="w-9 h-9 flex items-center justify-center bg-[#111318] border border-white/10 hover:border-[#ff5500] text-white/60 hover:text-white transition-colors">→</a>
+          <a
+            href={pageHref(page + 1)}
+            aria-label="Next page"
+            class="flex h-10 w-10 items-center justify-center rounded-md border border-white/15 bg-[#111318] text-white/70 transition hover:border-[#ff5500] hover:text-white"
+          >
+            →
+          </a>
         ) : (
-          <span class="w-9 h-9 flex items-center justify-center bg-[#111318] border border-white/5 text-white/20 cursor-not-allowed">→</span>
+          <span aria-disabled="true" class="flex h-10 w-10 items-center justify-center rounded-md border border-white/5 bg-[#111318] text-white/25">→</span>
         )}
-        <span class="ml-4 text-white/30 tracking-widest">{articles.length - 1} TOTAL</span>
-      </div>
+      </nav>
     )}
 
-    <!-- Bottom banner -->
-    <div class="text-center border-t border-white/5 pt-6">
-      <Banner slug="nte" size="wide" img="/media/nte-w.gif" imgW={728} imgH={146} alt="NTE — Play Free" />
-    </div>
+    <section class="grid gap-6 rounded-xl border border-white/10 bg-[#111318] p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
+      <div>
+        <p class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#ff7133]">Keep exploring</p>
+        <h2 class="mt-2 text-xl font-bold text-white">Need a verdict before you dive in?</h2>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-white/60">
+          Read our reviews to see what a game does well, where it asks for patience, and who is most likely to enjoy it.
+        </p>
+      </div>
+      <a
+        href="/reviews/"
+        class="inline-flex min-h-11 items-center justify-center rounded-md border border-white/20 px-5 py-3 font-mono text-xs font-bold uppercase tracking-wide text-white transition hover:border-[#ff5500] hover:text-[#ff7133]"
+      >
+        Browse reviews <span aria-hidden="true" class="ml-2">→</span>
+      </a>
+    </section>
 
   </div>
 </Base>

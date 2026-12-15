@@ -1,5 +1,6 @@
 ---
 import NavBar from '../components/NavBar.astro';
+import LegacyNewsNavBar from '../components/LegacyNewsNavBar.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/global.css';
 
@@ -25,6 +26,7 @@ const {
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const GTM_ID = Astro.locals.runtime?.env?.GTM_ID ?? 'GTM-58ZBC3HB';
+const isNewsRoute = Astro.url.pathname.startsWith('/news/');
 ---
 
 <!DOCTYPE html>
@@ -76,7 +78,7 @@ const GTM_ID = Astro.locals.runtime?.env?.GTM_ID ?? 'GTM-58ZBC3HB';
 
 <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
-{!noNav && <NavBar />}
+{!noNav && (isNewsRoute ? <LegacyNewsNavBar /> : <NavBar />)}
 
 <main class="flex-1">
   <slot />

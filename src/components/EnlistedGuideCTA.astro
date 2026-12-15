@@ -1,0 +1,161 @@
+---
+/** Local, accessible CTA banner for the Enlisted beginner guide. */
+---
+
+<section class="enlisted-cta" aria-label="Get started with Enlisted">
+  <a
+    class="enlisted-cta__link"
+    href="/play/enlisted"
+    target="_blank"
+    rel="nofollow sponsored noopener"
+    aria-label="Get started with Enlisted for free"
+  >
+    <img
+      class="enlisted-cta__image"
+      src="/media/enlisted-guide-cta.webp"
+      alt="Illustrative WWII infantry squad and tank advancing along a countryside battlefield."
+      title="Enlisted guide artwork — squad tactics and game coverage"
+      width="1200"
+      height="630"
+      loading="lazy"
+      decoding="async"
+    />
+    <span class="enlisted-cta__shade" aria-hidden="true"></span>
+    <span class="enlisted-cta__content">
+      <span class="enlisted-cta__eyebrow">Enlisted</span>
+      <span class="enlisted-cta__title">Build your squad.<br />Take the front line.</span>
+      <span class="enlisted-cta__copy">Enter the battle and build your squad.</span>
+      <span class="enlisted-cta__button">GET STARTED FOR FREE <span aria-hidden="true">↗</span></span>
+    </span>
+  </a>
+</section>
+
+<style>
+  .enlisted-cta {
+    margin: 2rem 0;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 14%);
+    border-radius: 12px;
+    background: #172019;
+  }
+
+  .enlisted-cta__link {
+    position: relative;
+    display: block;
+    min-height: 0;
+    aspect-ratio: 1200 / 630;
+    overflow: hidden;
+    color: #fff;
+    text-decoration: none;
+    isolation: isolate;
+  }
+
+  .enlisted-cta__image,
+  .enlisted-cta__shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .enlisted-cta__image {
+    z-index: -2;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .enlisted-cta__shade {
+    z-index: -1;
+    background: linear-gradient(90deg, rgb(8 13 9 / 0%) 30%, rgb(8 13 9 / 16%) 48%, rgb(8 13 9 / 78%) 100%);
+  }
+
+  .enlisted-cta__content {
+    position: absolute;
+    top: 50%;
+    right: clamp(1rem, 5vw, 4rem);
+    display: flex;
+    width: min(38%, 390px);
+    transform: translateY(-50%);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .enlisted-cta__eyebrow {
+    color: #ff7133;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .enlisted-cta__title {
+    font-size: clamp(1.5rem, 3vw, 2.4rem);
+    font-weight: 850;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .enlisted-cta__copy {
+    color: rgb(255 255 255 / 88%);
+    font-size: clamp(0.875rem, 1.4vw, 1rem);
+    line-height: 1.45;
+  }
+
+  .enlisted-cta__button {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    margin-top: 0.25rem;
+    border-radius: 7px;
+    background: #ff5500;
+    padding: 0.75rem 1.25rem;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 850;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+  }
+
+  .enlisted-cta__link:hover .enlisted-cta__button {
+    background: #e04a00;
+  }
+
+  .enlisted-cta__link:focus-visible {
+    outline: 3px solid #ff8a4d;
+    outline-offset: -4px;
+  }
+
+  @media (max-width: 640px) {
+    .enlisted-cta__shade {
+      background: linear-gradient(0deg, rgb(8 13 9 / 88%) 0%, rgb(8 13 9 / 65%) 42%, rgb(8 13 9 / 0%) 100%);
+    }
+
+    .enlisted-cta__content {
+      top: auto;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      transform: none;
+      gap: 0.35rem;
+      padding: 0.8rem 1rem;
+    }
+
+    .enlisted-cta__title {
+      font-size: clamp(1.15rem, 5vw, 1.5rem);
+    }
+
+    .enlisted-cta__copy {
+      font-size: 0.8rem;
+    }
+
+    .enlisted-cta__button {
+      min-height: 42px;
+      margin-top: 0.25rem;
+      padding: 0.6rem 1rem;
+      font-size: 0.75rem;
+    }
+  }
+</style>

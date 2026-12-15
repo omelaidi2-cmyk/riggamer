@@ -2,7 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Banner from '../components/Banner.astro';
 import ArticleCard from '../components/ArticleCard.astro';
+import EnlistedGuideCTA from '../components/EnlistedGuideCTA.astro';
 import type { Article } from '../lib/db';
+import { getNewsImageAlt, getNewsImageSrcSet } from '../lib/news-image-meta';
+import { getAffiliateGameSlug } from '../data/affiliate-games';
+import { getArticleBodyInEnglish } from '../data/article-language';
 
 export interface Props {
   article: Article;
@@ -12,36 +16,34 @@ export interface Props {
 
 const { article, readNext = [], crossLinks = [] } = Astro.props;
 const { slug, title, excerpt, cat, date, readtime, img, score, game, editor } = article;
+const articleBody = getArticleBodyInEnglish(slug, article.body);
 
-const GAME_SLUGS: Record<string, string> = {
-  'NTE':                      'nte',
-  'neverness-to-everness':    'nte-steam',
-  'Arknights: Endfield':      'arknights-endfield',
-  'Arknights':                'arknights-endfield',
-  'Project Entropy':          'project-entropy',
-  'RAID':                     'raid-shadow-legends',
-  'Enlisted':                 'enlisted',
-  'Rise of Kingdoms':         'rise-of-kingdoms',
-  'War Thunder':              'war-thunder',
-  'Where Winds Meet':         'where-winds-meet',
-  'Star Trek':                'star-trek-fleet-command',
-  'Star Trek Fleet Command':  'star-trek-fleet-command',
-};
-
-type BannerSet = { wide?: string; box?: string; sky?: string };
+type BannerSet = { wide?: string; box?: string; sky?: string; overlay?: boolean; video?: boolean; alt?: string };
 const BANNER_IMGS: Record<string, BannerSet> = {
-  'nte':                { wide: '/media/nte-w.gif',                   box: '/media/nte-b.webp',                  sky: '/media/nte-sky.gif' },
-  'nte-steam':          { wide: '/media/nte-w.gif',                   box: '/media/nte-b.webp',                  sky: '/media/nte-sky.gif' },
-  'arknights-endfield': { wide: '/media/arknights-endfield-w.gif',    box: '/media/arknights-endfield-b.gif',    sky: '/media/arknights-endfield-sky.gif' },
-  'star-trek-fleet-command': { wide: '/media/star-trek-fleet-command-w.gif', box: '/media/star-trek-fleet-command-b.gif', sky: '/media/star-trek-fleet-command-sky.gif' },
-  // Ajouter ici les nouveaux jeux quand leurs bannières sont créées :
-  // 'enlisted':          { wide: '/media/enlisted-w.gif', box: '/media/enlisted-b.webp', sky: '/media/enlisted-sky.gif' },
+  'nte':                { wide: '/media/nte-w.gif',                   box: '/media/nte-b.webp',                  sky: '/media/nte-sky.gif', overlay: true, video: true, alt: 'NTE city driving scene with anime characters in a red sports car.' },
+  'nte-steam':          { wide: '/media/nte-w.gif',                   box: '/media/nte-b.webp',                  sky: '/media/nte-sky.gif', overlay: true, video: true, alt: 'NTE city driving scene with anime characters in a red sports car.' },
+  'neverness-to-everness': { wide: '/media/nte-w.gif', box: '/media/nte-b.webp', sky: '/media/nte-sky.gif', overlay: true, video: true, alt: 'NTE city driving scene with anime characters in a red sports car.' },
+  'arknights-endfield': { wide: '/media/arknights-endfield-w.gif',    box: '/media/arknights-endfield-b.gif',    sky: '/media/arknights-endfield-sky.gif', video: true, alt: 'Arknights: Endfield promotional game banner.' },
+  'star-trek-fleet-command': { wide: '/media/star-trek-fleet-command-w.gif', box: '/media/star-trek-fleet-command-b.gif', sky: '/media/star-trek-fleet-command-sky.gif', alt: 'Star Trek Fleet Command promotional game banner.' },
+  'enlisted':           { wide: '/media/guide-pillar/16-enlisted-hero.webp', box: '/media/guide-pillar/16-enlisted-hero.webp', overlay: true, alt: 'Illustrative WWII infantry squad walking through a sunlit European village.' },
+  'project-entropy':    { wide: '/media/project-entropy-cta.webp', box: '/media/project-entropy-cta.webp', overlay: true, alt: 'Illustrative orbital command ship and escort craft above an alien planet.' },
+  'raid-shadow-legends':{ wide: '/media/guide-pillar/22-raid-hero.webp', box: '/media/guide-pillar/22-raid-hero.webp', overlay: true, alt: 'Illustrative fantasy champions overlooking a mountain citadel.' },
+  'rise-of-kingdoms':   { wide: '/media/guide-pillar/28-rise-of-kingdoms-hero.webp', box: '/media/guide-pillar/28-rise-of-kingdoms-hero.webp', overlay: true, alt: 'Illustrative medieval commander surveying a growing kingdom.' },
+  'war-thunder':        { wide: '/media/guide-pillar/13-war-thunder-hero.webp', box: '/media/guide-pillar/13-war-thunder-hero.webp', overlay: true, alt: 'Illustrative armored vehicle crossing open terrain at sunset.' },
+  'where-winds-meet':   { wide: '/media/guide-pillar/25-where-winds-meet-hero.webp', box: '/media/guide-pillar/25-where-winds-meet-hero.webp', overlay: true, alt: 'Illustrative wandering swordsman overlooking a mountain river valley.' },
 };
 const DEFAULT_BANNER: BannerSet = {};
 
-const gameSlug   = game ? (GAME_SLUGS[game] ?? slug.split('-').slice(0, 3).join('-')) : null;
+const gameSlug   = game ? getAffiliateGameSlug(game) ?? null : null;
 const playUrl    = gameSlug ? `/play/${gameSlug}` : null;
-const bannerImgs = gameSlug ? (BANNER_IMGS[gameSlug] ?? DEFAULT_BANNER) : DEFAULT_BANNER;
+const isGuide = cat === 'guides';
+const promoBannerImgs = gameSlug ? (BANNER_IMGS[gameSlug] ?? DEFAULT_BANNER) : DEFAULT_BANNER;
+const bannerImgs = isGuide && game && img
+  ? { wide: img, box: img, overlay: true, alt: `${title} — ${game} guide artwork.` }
+  : promoBannerImgs;
+const neutralDescription = isGuide
+  ? excerpt.replace(/\binstall(?:ing)?\b/gi, 'try').replace(/\bplay for free\b/gi, 'explore the game').replace(/\bget started\b/gi, 'read this guide')
+  : excerpt;
 
 const catLabel  = { guides:'Guide', news:'News', reviews:'Review', setup:'Setup' }[cat];
 const catPath   = `/${cat}/`;
@@ -57,35 +59,134 @@ const scoreClass = scoreNum
   : '';
 
 const isReview = cat === 'reviews';
+const isNews = cat === 'news';
+const hasGameGuideHero = isGuide && Boolean(game && img && gameSlug);
+const gameGuideDescription = neutralDescription;
+const tocLabel = isNews ? 'In this report' : isGuide ? 'In this guide' : 'In this article';
+const imageAlt = isNews ? getNewsImageAlt(slug, title) : title;
+const imageSrcSet = isNews ? getNewsImageSrcSet(img) : undefined;
 
-const genericTocItems = [
-  { id: 'feature-1', label: isReview ? 'First Look'              : 'Getting Started'       },
-  { id: 'feature-2', label: isReview ? 'Core Gameplay'           : 'Core Mechanics'        },
-  { id: 'feature-3', label: isReview ? 'Standout Features'       : 'Advanced Strategy'     },
-  { id: 'feature-4', label: isReview ? 'Progression & Systems'   : 'Tips & Tricks'         },
-  { id: 'feature-5', label: isReview ? 'New Player Rewards'      : 'Common Mistakes'       },
-  { id: 'verdict',   label: isReview ? `Is ${game ?? 'It'} Worth Playing?` : 'Final Verdict' },
-  { id: 'cta-final', label: isReview ? `Ready to Try ${game ?? 'It'}?`     : 'Start Now'    },
-];
-
-// When article has a real body (D1), extract H2 IDs/labels from the HTML
-const bodyTocItems: { id: string; label: string }[] = article.body
-  ? [...article.body.matchAll(/<h2[^>]+id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)]
-      .map(m => ({ id: m[1], label: m[2].replace(/<[^>]+>/g, '').trim() }))
+// Build a usable contents list from the article headings. Add anchor IDs where older
+// D1 content omitted them, while preserving unique IDs already used by in-body links.
+const slugifyHeading = (value: string) => value
+  .normalize('NFKD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '');
+const usedHeadingIds = new Set<string>();
+const bodyTocItems: { id: string; label: string }[] = articleBody
+  ? [...articleBody.matchAll(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi)].map((match, index) => {
+      const attrs = match[1];
+      const label = match[2].replace(/<[^>]+>/g, '').trim();
+      const existingId = attrs.match(/\bid=["']([^"']+)["']/i)?.[1];
+      const baseId = (existingId ?? slugifyHeading(label) ?? '')
+        .replace(/[^A-Za-z0-9_-]/g, '-') || `section-${index + 1}`;
+      let id = baseId;
+      let suffix = 2;
+      while (usedHeadingIds.has(id)) id = `${baseId}-${suffix++}`;
+      usedHeadingIds.add(id);
+      return { id, label };
+    })
   : [];
-
-const tocItems = bodyTocItems.length ? bodyTocItems : genericTocItems;
+const tocItems = bodyTocItems;
 
 // Author: use dedicated editor column, fallback to JSON-LD extraction, then 'RigGamer Desk'
-const bodyAuthorMatch = article.body
-  ? article.body.match(/"@type":\s*"Person",\s*"name":\s*"([^"]+)"/)
+const bodyAuthorMatch = articleBody
+  ? articleBody.match(/"@type":\s*"Person",\s*"name":\s*"([^"]+)"/)
   : null;
 const authorName = editor ?? (bodyAuthorMatch ? bodyAuthorMatch[1] : 'RigGamer Desk');
 const authorInitials = authorName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
 
-const cleanBody = article.body
-  ? article.body.replace(/<p[^>]*class="disclosure"[^>]*>[\s\S]*?<\/p>/gi, '')
-  : article.body;
+let headingIndex = 0;
+const bodyWithHeadingIds = articleBody?.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (_full, attrs: string, inner: string) => {
+  const id = bodyTocItems[headingIndex++]?.id;
+  const attributesWithoutId = attrs.replace(/\s+id=["'][^"']*["']/i, '');
+  return `<h2${attributesWithoutId} id="${id}">${inner}</h2>`;
+});
+const MAX_EDITORIAL_INTERNAL_LINKS = 3;
+function limitEditorialInternalLinks(html: string) {
+  let count = 0;
+  const limitedHtml = html.replace(
+    /<a\b([^>]*?)href=(['"])(.*?)\2([^>]*)>([\s\S]*?)<\/a>/gi,
+    (full, _before: string, _quote: string, href: string, _after: string, inner: string) => {
+      const target = href.trim();
+      const isSiteLink = /^(?:\/(?!\/)|https?:\/\/(?:www\.)?riggamer\.com(?:\/|$))/i.test(target);
+      const isPlayLink = /^(?:https?:\/\/(?:www\.)?riggamer\.com)?\/play(?:\/|$)/i.test(target);
+      if (!isSiteLink || isPlayLink) return full;
+      if (count >= MAX_EDITORIAL_INTERNAL_LINKS) return inner;
+      count += 1;
+      return full;
+    },
+  );
+  return { html: limitedHtml, count };
+}
+const bodyWithoutDisclosure = bodyWithHeadingIds?.replace(/<p[^>]*class="disclosure"[^>]*>[\s\S]*?<\/p>/gi, '');
+function normalizeAffiliateCtas(html: string) {
+  return html.replace(/<a\b([^>]*?)href=(["'])(https?:\/\/(?:www\.)?riggamer\.com)?(\/play\/[^"']+)\2([^>]*)>[\s\S]*?<\/a>/gi,
+    (_full, _before: string, _quote: string, _origin: string, path: string) =>
+      `<a href="${path}" class="cta-btn" target="_blank" rel="nofollow sponsored noopener">GET STARTED FOR FREE →</a>`,
+  );
+}
+const bodyWithAffiliateCtas = bodyWithoutDisclosure ? normalizeAffiliateCtas(bodyWithoutDisclosure) : null;
+function extractInternalLinkParagraphs(html: string) {
+  const links: { href: string; title: string }[] = [];
+  if (!isGuide || !/<h2\b/i.test(html)) return { html, links };
+  const stripped = html.replace(/<p\b[^>]*>[\s\S]*?<\/p>/gi, (paragraph) => {
+    const matches = [...paragraph.matchAll(/<a\b[^>]*href=(["'])(\/(?:guides|reviews|news|setup)\/[^"']+)\1[^>]*>([\s\S]*?)<\/a>/gi)];
+    if (!matches.length) return paragraph;
+    for (const match of matches) {
+      const title = match[3].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      if (title) links.push({ href: match[2], title });
+    }
+    return '';
+  });
+  return { html: stripped, links: links.slice(0, MAX_EDITORIAL_INTERNAL_LINKS) };
+}
+const extractedBodyLinks = bodyWithAffiliateCtas ? extractInternalLinkParagraphs(bodyWithAffiliateCtas) : null;
+const limitedBody = extractedBodyLinks ? limitEditorialInternalLinks(extractedBodyLinks.html) : null;
+let cleanBody = limitedBody?.html;
+const inlineInternalLinkCount = limitedBody?.count ?? 0;
+const movedInternalLinks = extractedBodyLinks?.links ?? [];
+
+const relatedLinkLimit = Math.max(0, MAX_EDITORIAL_INTERNAL_LINKS - inlineInternalLinkCount - movedInternalLinks.length);
+const movedSlugs = movedInternalLinks.map((link) => link.href.split('/').filter(Boolean).at(-1) ?? '');
+const seenRelatedSlugs = new Set([slug, ...movedSlugs]);
+const relatedArticles = [...crossLinks, ...readNext]
+  .filter((item) => {
+    if (seenRelatedSlugs.has(item.slug)) return false;
+    seenRelatedSlugs.add(item.slug);
+    return true;
+  })
+  .slice(0, relatedLinkLimit);
+let relatedLinksDistributed = false;
+function distributeRelatedLinks(html: string, items: { href: string; title: string }[]) {
+  const headings = [...html.matchAll(/<h2\b[^>]*>[\s\S]*?<\/h2>/gi)];
+  const linkCount = Math.min(items.length, headings.length);
+  if (!linkCount) return html;
+  const insertAt = new Map<number, Article>();
+  for (let i = 0; i < linkCount; i++) {
+    const index = Math.max(0, Math.floor(((i + 1) * headings.length) / (linkCount + 1)) - 1);
+    insertAt.set(index, items[i]);
+  }
+  let headingIndex = 0;
+  const distributed = html.replace(/(<h2\b[^>]*>[\s\S]*?<\/h2>)([\s\S]*?)(?=<h2\b|$)/gi, (_full, heading: string, sectionBody: string) => {
+    const item = insertAt.get(headingIndex++);
+    if (!item) return `${heading}${sectionBody}`;
+    return `${heading}${sectionBody}<aside class="rg-inline-related-link"><span>Related reading</span><a href="${item.href}">${item.title} <span aria-hidden="true">→</span></a></aside>`;
+  });
+  relatedLinksDistributed = true;
+  return distributed;
+}
+const distributedGuideLinks = [
+  ...movedInternalLinks,
+  ...relatedArticles.map((item) => ({ href: `/${item.cat}/${item.slug}/`, title: item.title })),
+];
+if (isGuide && cleanBody) cleanBody = distributeRelatedLinks(cleanBody, distributedGuideLinks);
+const hasArticleBody = Boolean(cleanBody?.trim());
+const relatedHeading = crossLinks.length > 0
+  ? `More on ${game ?? 'this game'}`
+  : isNews ? 'More news' : isGuide ? 'Continue learning' : 'Read next';
 
 const base = 'https://riggamer.com';
 const articleUrl = `${base}/${cat}/${slug}/`;
@@ -107,7 +208,7 @@ const schemaArticle = isReview ? {
   '@context': 'https://schema.org',
   '@type': 'Review',
   name: title,
-  description: excerpt,
+  description: neutralDescription,
   url: articleUrl,
   image: imgAbsolute,
   ...(isoDate && { datePublished: isoDate }),
@@ -121,7 +222,7 @@ const schemaArticle = isReview ? {
   '@context': 'https://schema.org',
   '@type': 'Article',
   headline: title,
-  description: excerpt,
+  description: neutralDescription,
   url: articleUrl,
   image: imgAbsolute,
   ...(isoDate && { datePublished: isoDate }),
@@ -130,12 +231,7 @@ const schemaArticle = isReview ? {
 };
 ---
 
-<Base title={`${title} — RigGamer`} description={excerpt} preloadImg={img} schema={[schemaBreadcrumb, schemaArticle]}>
-
-  <!-- ① LEADERBOARD — sous navbar -->
-  <div style="background:#07080b;padding:22px 0 0;text-align:center;">
-    <Banner slug={gameSlug ?? 'nte'} size="wide" img={bannerImgs.wide} imgW={728} imgH={146} alt={`${game ?? 'Game'} — Play Free`} />
-  </div>
+<Base title={`${title} — RigGamer`} description={neutralDescription} preloadImg={img} schema={[schemaBreadcrumb, schemaArticle]} noindex={!hasArticleBody}>
 
   <div class="rg-article-wrap">
     <div class="wrap">
@@ -145,12 +241,34 @@ const schemaArticle = isReview ? {
         <a href="/">Home</a>
         <span class="rg-chev">›</span>
         <a href={catPath}>{catPlural}</a>
-        <span class="rg-chev">›</span>
-        <span class="rg-bc-current">{title}</span>
+        {!isGuide && <span class="rg-chev">›</span>}
+        {!isGuide && <span class="rg-bc-current">{title}</span>}
       </nav>
 
+      {hasGameGuideHero && (
+        <section class="rg-guide-hero" aria-labelledby="rg-guide-hero-title">
+          {imageSrcSet ? (
+            <picture class="rg-guide-hero__media">
+              <source srcset={imageSrcSet} sizes="(max-width: 768px) 100vw, 1200px" type="image/webp" />
+              <img src={img} alt={imageAlt} loading="eager" fetchpriority="high" decoding="async" />
+            </picture>
+          ) : (
+            <img class="rg-guide-hero__media" src={img} alt={imageAlt} loading="eager" fetchpriority="high" decoding="async" />
+          )}
+          <div class="rg-guide-hero__shade" aria-hidden="true"></div>
+          <div class="rg-guide-hero__content">
+            <p class="rg-guide-hero__eyebrow">{game} game guide</p>
+            <h1 id="rg-guide-hero-title">{title}</h1>
+            <p class="rg-guide-hero__description">{gameGuideDescription}</p>
+            <a class="rg-guide-hero__cta" href={playUrl ?? `/${cat}/`} target="_blank" rel="nofollow sponsored noopener">
+              GET STARTED FOR FREE <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </section>
+      )}
+
       <!-- Article head — pleine largeur -->
-      <div class="rg-article-head">
+      {!hasGameGuideHero && <div class="rg-article-head">
         <div class="rg-head-tags">
           <span class={`badge ${badgeCls}`}>{catLabel}</span>
           {score && <span class={`score-pill ${scoreClass}`}>{score} / 10</span>}
@@ -158,159 +276,81 @@ const schemaArticle = isReview ? {
         </div>
         <h1 class="rg-article-h1">{title}</h1>
         <p class="rg-dek">{excerpt}</p>
-        <div class="rg-byline">
-          <span class="rg-who">
-            <span class="rg-mini-av">{authorInitials}</span>
-            <span>{authorName} — RigGamer</span>
-          </span>
-          <span class="rg-sep">·</span>
-          <span>{date}</span>
-          <span class="rg-sep">·</span>
-          <span>{readtime} min read</span>
-        </div>
-        <p class="rg-affiliate-note">Some links on this page may be affiliate links. RigGamer may earn a commission if you use them; this does not affect our editorial coverage or scores. <a href="/disclosure/">Read our Affiliate Disclosure.</a></p>
-      </div>
+        {!isGuide && (
+          <>
+            <div class="rg-byline">
+              <span class="rg-who">
+                <span class="rg-mini-av">{authorInitials}</span>
+                <span>{authorName} — RigGamer</span>
+              </span>
+              <span class="rg-sep">·</span>
+              <span>{date}</span>
+              <span class="rg-sep">·</span>
+              <span>{readtime} min read</span>
+            </div>
+          </>
+        )}
+      </div>}
 
       <!-- Grid : contenu (gauche) + sidebar sticky 2 banners (droite) -->
       <div class="rg-article-body">
 
         <!-- Main content -->
-        <div class="rg-article-main">
+        <div class="rg-article-main" id="article-content">
 
           <!-- Cover image — en haut de la colonne texte -->
-          {img && (
+          {img && !hasGameGuideHero && (
             <div class="rg-hero-col">
-              <div class="rg-frame" style="aspect-ratio:16/9;background:#111;overflow:hidden;">
-                <a href={playUrl ?? `/play/nte`} target="_blank" rel="noopener noreferrer" aria-label={`Play ${game ?? 'game'} free (opens in a new tab)`} style="display:block;line-height:0;">
-                  <img src={img} alt={title} loading="eager" fetchpriority="high" decoding="sync"
-                    referrerpolicy="no-referrer" width="1280" height="720"
-                    style="width:100%;height:100%;object-fit:cover;display:block;cursor:pointer;" />
-                </a>
+              <div class="rg-frame">
+                {imageSrcSet ? (
+                  <picture class="block">
+                    <source srcset={imageSrcSet} sizes="(max-width: 768px) 100vw, 760px" type="image/webp" />
+                    <img src={img} alt={imageAlt} loading="eager" fetchpriority="high" decoding="async"
+                      referrerpolicy="no-referrer" width="1200" height="630" />
+                  </picture>
+                ) : (
+                  <img src={img} alt={imageAlt} loading="eager" fetchpriority="high" decoding="async"
+                    referrerpolicy="no-referrer" width="1280" height="720" />
+                )}
               </div>
             </div>
           )}
 
           <!-- TOC mobile -->
-          <div class="rg-toc rg-toc-mobile">
-            <span class="rg-toc-title">CONTENTS</span>
-            <ol>
-              {tocItems.map(item => (
-                <li><a href={`#${item.id}`}>{item.label}</a></li>
-              ))}
-            </ol>
-          </div>
+          {tocItems.length > 1 && (
+            <nav class="rg-toc rg-toc-mobile" aria-label={tocLabel}>
+              <span class="rg-toc-title">{tocLabel}</span>
+              <ol>
+                {tocItems.map(item => (
+                  <li><a href={`#${item.id}`}>{item.label}</a></li>
+                ))}
+              </ol>
+            </nav>
+          )}
 
-          {article.body ? (
+          {hasArticleBody ? (
 
             /* ── Article avec vrai contenu D1 ── */
             <Fragment set:html={cleanBody} />
 
           ) : (
-
-            /* ── Template générique (articles sans body) ── */
-            <>
-              <div class="rg-prose">
-                <p>{excerpt}</p>
-                <p>Whether you're deciding if it's worth your time or looking for a reason to jump in,
-                  this {catLabel.toLowerCase()} covers everything you need to know before playing.</p>
-              </div>
-
-              {playUrl && (
-                <div class="rg-cta-card">
-                  <a href={playUrl} target="_blank" rel="noopener noreferrer" class="rg-cta-overlay" aria-label={`Play ${game} Free`}></a>
-                  <div class="rg-cta-card-left">
-                    <span class="rg-c-label">// Free to Play</span>
-                    <p class="rg-cta-card-text"><strong>{game}</strong> is free on PC — no subscription, no upfront cost. <a href={playUrl} target="_blank" rel="noopener noreferrer">Jump in now →</a></p>
-                  </div>
-                  <div class="rg-cta-card-right">
-                    <a href={playUrl} target="_blank" rel="noopener noreferrer" class="rg-cta-main-btn">Play {game} Free →</a>
-                    <a href={catPath} class="rg-cta-sec-btn">More {catLabel}s</a>
-                  </div>
-                </div>
-              )}
-
-              <div class="rg-prose">
-                <h2 id="feature-1">{tocItems[0].label}</h2>
-                <p>From the moment you load in, the scope of what {game ?? 'the game'} offers becomes clear.
-                  The world is designed to pull you in immediately — whether it's the visual style, the
-                  opening missions, or the sheer amount of content waiting to be explored.</p>
-                <p>Most players are surprised by how polished the experience is right out of the gate.
-                  {game ?? 'The game'} sets a high bar early, and for the most part, it clears it. If you've been on the
-                  fence, <a href={playUrl ?? catPath} target="_blank" rel="noopener noreferrer">this is a strong reason to start now</a>.</p>
-
-                <h2 id="feature-2">{tocItems[1].label}</h2>
-                <p>The core loop is where {game ?? 'the game'} earns its reputation. Combat is fluid,
-                  progression feels rewarding, and the systems build on each other in ways that keep
-                  sessions feeling fresh well past the first few hours.</p>
-                <p>What separates it from competitors is the accessibility — new players can get up to speed
-                  quickly, while veterans have enough depth to stay engaged long-term.
-                  {playUrl && <a href={playUrl} target="_blank" rel="noopener noreferrer">Play free and see for yourself →</a>}</p>
-
-                <h2 id="feature-3">{tocItems[2].label}</h2>
-                <p>Beyond the basics, {game ?? 'the game'} has a handful of standout features that push it
-                  above similar titles in the genre. These are the elements that keep players coming back
-                  and the ones most often mentioned in community discussions.</p>
-              </div>
-
-              <div class="rg-inline-promo" style="text-align:center;">
-                <Banner slug={gameSlug ?? 'nte'} size="wide" img={bannerImgs.wide} imgW={728} imgH={146} alt={`${game ?? 'Game'} — Play Free`} />
-              </div>
-
-              <div class="rg-prose">
-                <h2 id="feature-4">{tocItems[3].label}</h2>
-                <p>Progression in {game ?? 'the game'} is handled well — there's always a clear next goal,
-                  resources are meaningful, and the upgrade paths give you genuine choices rather than
-                  obvious correct answers.</p>
-                <ul>
-                  <li>Prioritise the story missions first — they unlock the core systems fastest</li>
-                  <li>Don't overspend early resources — the mid-game is where they matter most</li>
-                  <li>Check community tier lists before committing to a build or character</li>
-                  <li>Login daily even for short sessions — the passive rewards add up significantly</li>
-                </ul>
-
-                <h2 id="feature-5">{tocItems[4].label}</h2>
-                <p>{game ?? 'The game'} is currently offering an exceptional new player package — one of the
-                  more generous we've seen from a title in this genre. The onboarding rewards alone give
-                  you a real head start compared to players who joined at launch.</p>
-                <p>If you've been waiting for the right moment, <a href={playUrl ?? catPath} target="_blank" rel="noopener noreferrer">now is genuinely a good time to start</a>.
-                  The rewards window won't last forever.</p>
-
-                <h2 id="verdict">{tocItems[5].label}</h2>
-                <p>{isReview ? `For the right player — absolutely.` : `This is exactly what you need to level up.`}
-                  {game ?? 'The game'} delivers on its core promise, and the experience is polished enough
-                  to recommend without hesitation to anyone interested in the genre.</p>
-                <ul>
-                  <li><strong>World design</strong> — immersive, detailed, and genuinely fun to explore</li>
-                  <li><strong>Core systems</strong> — accessible for newcomers, deep enough for veterans</li>
-                  <li><strong>Progression</strong> — rewarding without being predatory or grindy</li>
-                  <li><strong>New player value</strong> — strong onboarding rewards and a generous free-play model</li>
-                  <li><strong>Community</strong> — active, helpful, and well-supported by the developers</li>
-                </ul>
-                {score && <p>Our score: <strong>{score} / 10</strong></p>}
-              </div>
-
-              {playUrl && (
-                <div class="rg-ready-box">
-                  <a href={playUrl} target="_blank" rel="noopener noreferrer" class="rg-cta-overlay" aria-label={`Play ${game} Free`}></a>
-                  <h2 id="cta-final" class="rg-ready-title">Ready to Try {game}?</h2>
-                  <p class="rg-ready-sub">{game} is free to play on PC. No subscription, no upfront cost — just download and start playing.</p>
-                  <div class="rg-ready-btns">
-                    <a href={playUrl} target="_blank" rel="noopener noreferrer" class="rg-cta-main-btn rg-ready-primary">Play {game} Free →</a>
-                    <a href={catPath} class="rg-cta-sec-btn">Browse More {catPlural}</a>
-                  </div>
-                </div>
-              )}
-            </>
-
+            <section class="rg-summary-only" aria-labelledby="summary-only-title">
+              <p class="rg-summary-kicker">Summary only</p>
+              <h2 id="summary-only-title">{isNews ? 'What we know so far' : isGuide ? 'Guide overview' : 'Article overview'}</h2>
+              <p>{excerpt}</p>
+              <p class="rg-summary-note">The full article is not available yet. Browse the {catPlural.toLowerCase()} section for more coverage.</p>
+              <a class="rg-summary-link" href={catPath}>Browse {catPlural} <span aria-hidden="true">→</span></a>
+            </section>
           )}
+
+          {isGuide && slug === 'enlisted-beginner-squad-guide' && <EnlistedGuideCTA />}
 
           <!-- Author bio -->
           <div class="rg-author-end">
             <div class="rg-author-end-av">{authorInitials}</div>
             <div class="rg-author-end-info">
               <div class="rg-author-end-name">{authorName}</div>
-              <div class="rg-author-end-role">Editor — RigGamer</div>
-              <p class="rg-author-end-bio">RigGamer contributor. Article details and any available testing context appear in the article body.</p>
+              <div class="rg-author-end-role">{isNews ? 'News desk' : isGuide ? 'Guide desk' : 'Editorial team'} · RigGamer</div>
             </div>
           </div>
 
@@ -318,40 +358,41 @@ const schemaArticle = isReview ? {
 
         <!-- Sidebar sticky — 300x250 + skyscraper 160x600 — les deux fixes pendant tout le scroll -->
         <aside class="rg-article-side">
-          <Banner slug={gameSlug ?? 'nte'} size="box" img={bannerImgs.box} imgW={300} imgH={250} alt={`${game ?? 'Game'} — Play Free`} />
-          <div class="rg-toc">
-            <span class="rg-toc-title">CONTENTS</span>
-            <ol>
-              {tocItems.map(item => (
-                <li><a href={`#${item.id}`}>{item.label}</a></li>
-              ))}
-            </ol>
-          </div>
+          <Banner
+            slug={gameSlug ?? 'nte'}
+            size="box"
+            href={playUrl ?? undefined}
+            img={bannerImgs.box}
+            imgW={bannerImgs.box?.endsWith('.gif') || bannerImgs.box?.endsWith('-b.webp') ? 300 : 1200}
+            imgH={bannerImgs.box?.endsWith('.gif') || bannerImgs.box?.endsWith('-b.webp') ? 250 : 630}
+            alt={bannerImgs.alt ?? `${game ?? 'Game'} promotional banner`}
+            gameName={game ?? undefined}
+            overlay={Boolean(bannerImgs.overlay)}
+            videoVariants={Boolean(bannerImgs.video)}
+            ctaText="PLAY FREE NOW"
+          />
+          {tocItems.length > 1 && (
+            <nav class="rg-toc" aria-label={tocLabel}>
+              <span class="rg-toc-title">{tocLabel}</span>
+              <ol>
+                {tocItems.map(item => (
+                  <li><a href={`#${item.id}`}>{item.label}</a></li>
+                ))}
+              </ol>
+            </nav>
+          )}
         </aside>
 
       </div><!-- /rg-article-body -->
 
-      <!-- More about this game — cross-category links -->
-      {crossLinks.length > 0 && (
-        <section class="rg-article-related" style="margin-bottom:2rem">
+      <!-- Guide recommendations are inserted between sections to keep internal links spread through the article. -->
+      {relatedArticles.length > 0 && !relatedLinksDistributed && (
+        <section class:list={["rg-article-related", isGuide && "rg-article-related--guide"]}>
           <div class="sec-hd">
-            <div class="sec-title">More about {game}</div>
+            <div class="sec-title">{relatedHeading}</div>
           </div>
           <div class="rg-related-grid">
-            {crossLinks.slice(0, 4).map((a, i) => <ArticleCard {...a} num={i} />)}
-          </div>
-        </section>
-      )}
-
-      <!-- Read Next — 3 articles same category -->
-      {readNext.length > 0 && (
-        <section class="rg-article-related">
-          <div class="sec-hd">
-            <div class="sec-title">Read Next</div>
-            <a href={catPath} class="sec-lnk">All {catPlural} →</a>
-          </div>
-          <div class="rg-related-grid">
-            {readNext.slice(0, 3).map((a, i) => <ArticleCard {...a} num={i} />)}
+            {relatedArticles.map((a, i) => <ArticleCard {...a} num={i} />)}
           </div>
         </section>
       )}
@@ -363,17 +404,22 @@ const schemaArticle = isReview ? {
 
 <!-- Sticky bottom CTA -->
 <div class="sticky-cta" id="sticky-cta">
-  <button class="sticky-cta-close" id="sticky-cta-close" aria-label="Close">×</button>
   <div class="sticky-cta-promo">
     {bannerImgs.wide && (
       <span class="sticky-cta-img-desktop">
-        <a href={playUrl ?? `/play/nte`} target="_blank" rel="noopener noreferrer">
-          <video autoplay loop muted playsinline width="728" height="146"
-            style="display:block;max-width:100%;aspect-ratio:728/146;">
-            <source src={bannerImgs.wide.replace('.gif', '.webm')} type="video/webm" />
-            <source src={bannerImgs.wide.replace('.gif', '.mp4')} type="video/mp4" />
-          </video>
-        </a>
+        <Banner
+          slug={gameSlug ?? 'nte'}
+          size="wide"
+          href={playUrl ?? undefined}
+          img={bannerImgs.wide}
+          imgW={bannerImgs.wide.endsWith('.gif') ? 728 : 1200}
+          imgH={bannerImgs.wide.endsWith('.gif') ? 146 : 630}
+          alt={bannerImgs.alt ?? `${game ?? 'Game'} promotional banner`}
+          gameName={game ?? undefined}
+          overlay={Boolean(bannerImgs.overlay)}
+          videoVariants={Boolean(bannerImgs.video)}
+          ctaText="PLAY FREE NOW"
+        />
       </span>
     )}
   </div>
@@ -381,20 +427,12 @@ const schemaArticle = isReview ? {
 
 <script>
   (function() {
-    var el    = document.getElementById('sticky-cta');
-    var close = document.getElementById('sticky-cta-close');
-    var closed = false;
-    if (!el || !close) return;
+    var el = document.getElementById('sticky-cta');
+    if (!el) return;
     window.addEventListener('scroll', function() {
-      if (closed) return;
       if (window.scrollY > 800) el!.classList.add('visible');
       else el!.classList.remove('visible');
     }, { passive: true });
-    close.addEventListener('click', function(e) {
-      e.stopPropagation();
-      el!.classList.remove('visible');
-      closed = true;
-    });
   })();
 
   // Make entire .cta-box clickable via its primary .cta-btn link
@@ -432,4 +470,5 @@ const schemaArticle = isReview ? {
     }, { passive: true });
   }
 </script>
+
 
