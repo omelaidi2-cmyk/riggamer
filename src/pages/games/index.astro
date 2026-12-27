@@ -1,7 +1,7 @@
 ---
 export const prerender = false;
 import Base from '../../layouts/Base.astro';
-import { affiliateGames } from '../../data/affiliate-games';
+import { affiliateGames, normalizeGameName } from '../../data/affiliate-games';
 import { getTopGamesForCountry, hasRotatingTopGamesOffer, type RankedGame } from '../../data/top-games-geo';
 import { getLatestArticles, type Article } from '../../lib/db';
 
@@ -12,7 +12,15 @@ const country = (localGeoPreview ?? requestWithCf.cf?.country ?? '').toUpperCase
 const isMarketView = country !== '' && country !== 'MA';
 const moroccoGames = affiliateGames.filter((game) => !['raid-shadow-legends', 'world-of-tanks'].includes(game.slug));
 const rankedGames: RankedGame[] | null = isMarketView ? getTopGamesForCountry(country) : null;
-const visibleGames = rankedGames ?? moroccoGames;
+const db = Astro.locals.runtime?.env?.DB;
+const marketArticles: Article[] = isMarketView && db ? await getLatestArticles(db, 300) : [];
+const visibleGames = rankedGames
+  ? rankedGames.map((game) => {
+      const aliases = new Set(game.aliases.map(normalizeGameName));
+      const article = marketArticles.find((item) => item.game && aliases.has(normalizeGameName(item.game)));
+      return { ...game, articleHref: article ? `/${article.cat}/${article.slug}/` : `/games/${game.slug}/` };
+    })
+  : moroccoGames.map((game) => ({ ...game, articleHref: `/games/${game.slug}/` }));
 const schemaBreadcrumb = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -46,7 +54,7 @@ const gameImages: Record<string, string> = Object.fromEntries(
       {visibleGames.map((game) => (
         <li class="min-w-0">
           <article class="group relative isolate aspect-[4/5] overflow-hidden rounded-xl border border-white/10 bg-[#111318] transition hover:border-[#c9ff26]/60">
-            <a href={`/games/${game.slug}/`} aria-label={`${game.name} game overview`} class="absolute inset-0 z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#ff7133]">
+            <a href={game.articleHref} aria-label={`${game.name} article`} class="absolute inset-0 z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#ff7133]">
               <img
                 src={gameImages[game.slug] ?? '/media/hero-homepage.png'}
                 alt={`${game.name} ${game.genre} cover artwork with integrated title`}
