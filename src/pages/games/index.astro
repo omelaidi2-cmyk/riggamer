@@ -2,15 +2,23 @@
 export const prerender = false;
 import Base from '../../layouts/Base.astro';
 import { affiliateGames } from '../../data/affiliate-games';
+import { formatOfferPayout, getTopGamesForCountry, hasRotatingTopGamesOffer, type RankedGame } from '../../data/top-games-geo';
 import { getLatestArticles, type Article } from '../../lib/db';
 
-Astro.response.headers.set('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+const requestWithCf = Astro.request as Request & { cf?: { country?: string } };
+const localGeoPreview = import.meta.env.DEV ? Astro.url.searchParams.get('geo') : null;
+const country = (localGeoPreview ?? requestWithCf.cf?.country ?? '').toUpperCase();
+const isMarketView = country !== '' && country !== 'MA';
+const moroccoGames = affiliateGames.filter((game) => !['raid-shadow-legends', 'world-of-tanks'].includes(game.slug));
+const rankedGames: RankedGame[] | null = isMarketView ? getTopGamesForCountry(country) : null;
+const visibleGames = rankedGames ?? moroccoGames;
 const schemaBreadcrumb = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://riggamer.com/' },
-    { '@type': 'ListItem', position: 2, name: 'Games', item: 'https://riggamer.com/games/' },
+    { '@type': 'ListItem', position: 2, name: 'Top Games', item: 'https://riggamer.com/games/' },
   ],
 };
 
@@ -21,23 +29,23 @@ const gameImages: Record<string, string> = Object.fromEntries(
 ---
 
 <Base
-  title="Games — Guides, Reviews & Offers | RigGamer"
-  description="Browse RigGamer game pages for practical guides, reviews, platform details, and free-to-play offers."
+  title="Top Games — Guides, Reviews & Offers | RigGamer"
+  description="Explore RigGamer's top games, guides, reviews, platform details, and free-to-play offers."
   schema={schemaBreadcrumb}
 >
   <main class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
     <header class="mb-8 max-w-3xl">
-      <p class="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#ff7133]">RigGamer library</p>
-      <h1 class="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl">Browse games</h1>
+      <p class="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#ff7133]">{isMarketView ? `Offers available in ${country}` : 'RigGamer library'}</p>
+      <h1 class="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl">Top Games</h1>
       <p class="mt-3 text-sm leading-6 text-white/70 sm:text-base">
-        Find game details, available platforms, and RigGamer guides and reviews.
+        {isMarketView ? 'Games with an active offer in your country, ordered by comparable payout.' : 'Find game details, available platforms, and RigGamer guides and reviews.'}
       </p>
     </header>
 
-    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      {affiliateGames.map((game) => (
+    {visibleGames.length ? <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {visibleGames.map((game) => (
         <li class="min-w-0">
-                    <article class="group relative isolate aspect-[4/5] overflow-hidden rounded-xl border border-white/10 bg-[#111318] transition hover:border-[#c9ff26]/60">
+          <article class="group relative isolate aspect-[4/5] overflow-hidden rounded-xl border border-white/10 bg-[#111318] transition hover:border-[#c9ff26]/60">
             <a href={`/games/${game.slug}/`} aria-label={`${game.name} game overview`} class="absolute inset-0 z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#ff7133]">
               <img
                 src={gameImages[game.slug] ?? '/media/hero-homepage.png'}
@@ -49,10 +57,25 @@ const gameImages: Record<string, string> = Object.fromEntries(
                 height="1200"
               />
               <h2 class="sr-only">{game.name}</h2>
+              {'rank' in game && game.rank && (
+                <span class="absolute left-3 top-3 z-20 rounded bg-black/80 px-2.5 py-1 font-mono text-xs font-bold text-white">#{game.rank}</span>
+              )}
+              {'payout' in game && game.payoutUnit && (
+                <span class="absolute bottom-3 right-3 z-20 rounded bg-black/85 px-3 py-1.5 font-mono text-xs font-bold text-[#c9ff26]">
+                  {formatOfferPayout(game as RankedGame)} <span class="text-white/70">payout</span>
+                </span>
+              )}
             </a>
           </article>
         </li>
       ))}
-    </ul>
+    </ul> : (
+      <p class="border border-white/10 bg-[#111318] p-6 text-sm text-white/70">No active game offers are listed for this country right now.</p>
+    )}
+    {isMarketView && hasRotatingTopGamesOffer(country) && (
+      <p class="mt-6 border border-[#c9ff26]/20 bg-[#111318] px-4 py-3 text-xs leading-5 text-white/70">
+        AFBOOSTER also lists a rotating TOP GAMES offer for this country (63% RevShare). It is not shown as a game card because it does not name a specific game.
+      </p>
+    )}
   </main>
 </Base>
