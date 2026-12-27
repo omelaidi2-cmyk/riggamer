@@ -2,7 +2,7 @@
 export const prerender = false;
 import Base from '../../layouts/Base.astro';
 import { affiliateGames } from '../../data/affiliate-games';
-import { formatOfferPayout, getTopGamesForCountry, hasRotatingTopGamesOffer, type RankedGame } from '../../data/top-games-geo';
+import { getTopGamesForCountry, hasRotatingTopGamesOffer, type RankedGame } from '../../data/top-games-geo';
 import { getLatestArticles, type Article } from '../../lib/db';
 
 Astro.response.headers.set('Cache-Control', 'private, no-store');
@@ -59,11 +59,6 @@ const gameImages: Record<string, string> = Object.fromEntries(
               <h2 class="sr-only">{game.name}</h2>
               {'rank' in game && game.rank && (
                 <span class="absolute left-3 top-3 z-20 rounded bg-black/80 px-2.5 py-1 font-mono text-xs font-bold text-white">#{game.rank}</span>
-              )}
-              {'payout' in game && game.payoutUnit && (
-                <span class="absolute bottom-3 right-3 z-20 rounded bg-black/85 px-3 py-1.5 font-mono text-xs font-bold text-[#c9ff26]">
-                  {formatOfferPayout(game as RankedGame)} <span class="text-white/70">payout</span>
-                </span>
               )}
             </a>
           </article>

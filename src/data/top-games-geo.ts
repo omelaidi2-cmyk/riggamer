@@ -95,8 +95,3 @@ export function hasRotatingTopGamesOffer(countryCode: string): boolean {
   return rowsForCountry(countryCode.toUpperCase()).some((row) => row.offerId === '20351' && row.unit === '%');
 }
 
-export function formatOfferPayout(game: Pick<RankedGame, 'payout' | 'payoutUnit'>): string {
-  if (game.payoutUnit === 'EUR') return `€${game.payout.toFixed(2)}`;
-  if (game.payoutUnit === 'USD') return `$${game.payout.toFixed(2)}`;
-  return `${game.payout.toFixed(2)} ${game.payoutUnit}`;
-}
