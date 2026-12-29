@@ -1,9 +1,8 @@
 ---
 export const prerender = false;
 import Base from '../../layouts/Base.astro';
-import { affiliateGames, normalizeGameName } from '../../data/affiliate-games';
+import { affiliateGames } from '../../data/affiliate-games';
 import { getTopGamesForCountry, hasRotatingTopGamesOffer, type RankedGame } from '../../data/top-games-geo';
-import { getLatestArticles, type Article } from '../../lib/db';
 
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 const requestWithCf = Astro.request as Request & { cf?: { country?: string } };
@@ -12,15 +11,10 @@ const country = (localGeoPreview ?? requestWithCf.cf?.country ?? '').toUpperCase
 const isMarketView = country !== '' && country !== 'MA';
 const moroccoGames = affiliateGames.filter((game) => !['raid-shadow-legends', 'world-of-tanks'].includes(game.slug));
 const rankedGames: RankedGame[] | null = isMarketView ? getTopGamesForCountry(country) : null;
-const db = Astro.locals.runtime?.env?.DB;
-const marketArticles: Article[] = isMarketView && db ? await getLatestArticles(db, 300) : [];
-const visibleGames = rankedGames
-  ? rankedGames.map((game) => {
-      const aliases = new Set(game.aliases.map(normalizeGameName));
-      const article = marketArticles.find((item) => item.game && aliases.has(normalizeGameName(item.game)));
-      return { ...game, articleHref: article ? `/${article.cat}/${article.slug}/` : `/games/${game.slug}/` };
-    })
-  : moroccoGames.map((game) => ({ ...game, articleHref: `/games/${game.slug}/` }));
+const gameList = (rankedGames ?? moroccoGames).map(game => ({ ...game, articleHref: `/games/${game.slug}/` }));
+// Editorial PC collection, distinct from the individually ranked game offers.
+const collection = { slug: 'top-games', name: 'Top Games', genre: 'PC Game Collection', aliases: ['Top Games'], platforms: 'Windows PC', articleHref: '/games/top-games/' };
+const visibleGames = [...gameList.slice(0,2), collection, ...gameList.slice(2)];
 const schemaBreadcrumb = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -32,7 +26,7 @@ const schemaBreadcrumb = {
 
 // Each catalog card uses its own branded portrait artwork.
 const gameImages: Record<string, string> = Object.fromEntries(
-  affiliateGames.map((game) => [game.slug, `/media/game-cards/${game.slug}.webp`]),
+  [...affiliateGames, collection].map((game) => [game.slug, `/media/game-cards/${game.slug}.webp`]),
 );
 ---
 
@@ -52,11 +46,12 @@ const gameImages: Record<string, string> = Object.fromEntries(
 
     {visibleGames.length ? <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {visibleGames.map((game) => (
+        <>
         <li class="min-w-0">
           <article class="group relative isolate aspect-[4/5] overflow-hidden rounded-xl border border-white/10 bg-[#111318] transition hover:border-[#c9ff26]/60">
-            <a href={game.articleHref} aria-label={`${game.name} article`} class="absolute inset-0 z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#ff7133]">
+            <a href={game.articleHref} target="_blank" rel="noopener noreferrer" aria-label={`${game.name} game hub`} class="absolute inset-0 z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#ff7133]">
               <img
-                src={gameImages[game.slug] ?? '/media/hero-homepage.png'}
+                src={game.slug === 'raid-shadow-legends' ? '/media/raid-shadow-legends-guides.webp' : game.slug === 'world-of-tanks' ? '/media/hero-homepage.png' : gameImages[game.slug] ?? '/media/hero-homepage.png'}
                 alt={`${game.name} ${game.genre} cover artwork with integrated title`}
                 class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 loading="lazy"
@@ -71,6 +66,7 @@ const gameImages: Record<string, string> = Object.fromEntries(
             </a>
           </article>
         </li>
+        </>
       ))}
     </ul> : (
       <p class="border border-white/10 bg-[#111318] p-6 text-sm text-white/70">No active game offers are listed for this country right now.</p>

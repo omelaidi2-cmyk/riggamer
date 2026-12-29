@@ -4,13 +4,60 @@ import Base from '../../layouts/Base.astro';
 import { getLatestArticles, type Article } from '../../lib/db';
 import { affiliateDestinations, affiliateGames, normalizeGameName } from '../../data/affiliate-games';
 
-const selectedGame = affiliateGames.find((item) => item.slug === Astro.params.slug);
-const hasPlayLink = selectedGame ? Boolean(affiliateDestinations[selectedGame.slug] || selectedGame.slug === 'raid-shadow-legends') : false;
+const topGamesCollection = { slug: 'top-games', name: 'Top Games', aliases: ['Top Games'], genre: 'Discover PC games, reviews and download guides.', platforms: 'Windows PC; availability varies by region' };
+const selectedGame = Astro.params.slug === 'top-games' ? topGamesCollection : affiliateGames.find((item) => item.slug === Astro.params.slug);
+const hasPlayLink = selectedGame ? Boolean(affiliateDestinations[selectedGame.slug] || selectedGame.slug === 'raid-shadow-legends' || selectedGame.slug === 'top-games') : false;
 const db = Astro.locals.runtime?.env?.DB;
 const allArticles: Article[] = selectedGame && db ? await getLatestArticles(db, 300) : [];
 const aliases = new Set(selectedGame?.aliases.map(normalizeGameName) ?? []);
-const articles = allArticles.filter((article) => article.game && aliases.has(normalizeGameName(article.game)));
+const publishedMatching = allArticles.filter((article) => article.game && aliases.has(normalizeGameName(article.game)));
+// Local review: overlay the prepared article versions without publishing draft content.
+const localDrafts: Article[] = import.meta.env.DEV && selectedGame
+  ? (await import('../../data/local-review-day2.json')).default.filter(a => aliases.has(normalizeGameName(a.game))).map(a => ({
+      slug: a.slug, title: a.h1, excerpt: a.description, cat: a.category as Article['cat'],
+      date: 'Dec 29, 2026', readtime: Math.max(1, Math.ceil(a.body.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length / 220)),
+      img: a.hero.poster, game: a.game,
+    }))
+  : [];
+const draftSlugs = new Set(localDrafts.map(a => a.slug));
+const articles = [...localDrafts, ...publishedMatching.filter(a => !draftSlugs.has(a.slug))];
+// Pillar-first editorial ordering for every currently populated multi-article game hub.
+// Keep real URL slugs; roles are private implementation metadata, not extra UI badges.
+// Pillar/S1–S4 are the approved sequence. Older partial clusters have only Guide
+// and News assignments, and legacy Additional articles follow known satellites.
+// When adding a future approved cluster, record its actual slugs and roles here.
+type HubArticleRole = 'Pillar' | 'S1' | 'S2' | 'S3' | 'S4' | 'Guide' | 'Additional' | 'News';
+type HubClusterArticle = readonly [role: HubArticleRole, slug: string];
+const establishedHubClusterOrders: Record<string, HubClusterArticle[]> = {
+  "top-games": [["Pillar","best-pc-games-to-play"],["S1","new-pc-games-to-play-right-now"],["S2","best-games-for-low-end-pc"],["S3","best-free-pc-games"],["S4","how-to-download-pc-games-safely"]],
+  "genshin-impact": [["Pillar","genshin-impact-review"],["S1","genshin-impact-beginner-guide"],["S2","genshin-impact-free-to-play"],["S3","genshin-impact-system-requirements"],["S4","genshin-impact-pc-setup"]],
+  "zenless-zone-zero": [["Pillar","zenless-zone-zero-review"],["S1","zenless-zone-zero-pc-requirements"],["S2","zenless-zone-zero-beginner-guide"],["S3","is-zenless-zone-zero-free-to-play"],["S4","zenless-zone-zero-vs-genshin-impact"]],
+  "war-thunder": [["Pillar","war-thunder-review"],["S1","war-thunder-best-nation"],["S2","war-thunder-beginner-guide"],["S3","war-thunder-system-requirements"],["S4","war-thunder-new-vehicles"]],
+  "enlisted": [["Pillar","enlisted-review"],["S1","enlisted-beginner-squad-guide"],["S2","enlisted-download-pc"],["S3","enlisted-free-to-play"],["S4","enlisted-update-air"]],
+  "star-trek-fleet-command": [["Pillar","star-trek-fleet-command-review"],["S1","star-trek-fleet-command-tier-list"],["S2","star-trek-fleet-command-worth-playing-2026"],["S3","star-trek-fleet-command-f2p-guide-2026"],["S4","star-trek-fleet-command-beginners-guide-2026"]],
+  "arknights-endfield": [["Pillar","arknights-endfield-review"],["S1","arknights-endfield-tier-list"],["S3","arknights-endfield-f2p-guide"],["S4","arknights-endfield-beginners-guide"],["Additional","arknights-endfield-best-operators"]],
+  "neverness-to-everness": [["Pillar","neverness-to-everness-steam"],["S1","neverness-to-everness-tier-list"],["S2","neverness-to-everness-f2p-guide"],["S3","neverness-to-everness-review-2026"],["S4","neverness-to-everness-worth-playing-2026"]],
+  "project-entropy": [["Pillar","project-entropy-review"],["Guide","project-entropy-beginner-guide"],["News","project-entropy-global-launch"]],
+  "rise-of-kingdoms": [["Pillar","rise-of-kingdoms-review"],["Guide","rise-of-kingdoms-beginner"],["News","rise-of-kingdoms-kvk"]],
+  "where-winds-meet": [["Pillar","where-winds-meet-review"],["Guide","where-winds-meet-weapons"],["News","where-winds-meet-ps5-launch"]],
+};
+const hubRoleRank: Record<HubArticleRole, number> = { Pillar: 0, S1: 1, S2: 2, S3: 3, S4: 4, Guide: 5, Additional: 6, News: 7 };
+const clusterOrder = selectedGame ? establishedHubClusterOrders[selectedGame.slug] : undefined;
+if (clusterOrder) {
+  const sortedOrder = new Map<string, number>(clusterOrder.map(([role, slug], index) => [slug, hubRoleRank[role] * 100 + index] as const));
+  // Stable sorting preserves the original relative order of unassigned articles.
+  articles.sort((a, b) => (sortedOrder.get(a.slug) ?? Number.MAX_SAFE_INTEGER) - (sortedOrder.get(b.slug) ?? Number.MAX_SAFE_INTEGER));
+}
+if (import.meta.env.DEV && (localDrafts.length || clusterOrder)) {
+  Astro.response.headers.set('Cache-Control','no-store');
+  Astro.response.headers.set('X-Robots-Tag','noindex, nofollow');
+}
 const categoryLabel: Record<string, string> = { guides: 'Guide', news: 'News', reviews: 'Review', setup: 'Setup' };
+const gameCard = selectedGame?.slug === 'raid-shadow-legends' ? '/media/raid-shadow-legends-guides.webp'
+  : selectedGame && selectedGame.slug !== 'world-of-tanks' ? '/media/game-cards/' + selectedGame.slug + '.webp' : undefined;
+// Dedicated game artwork, independent of any Pillar or other article.
+const overviewImage = gameCard;
+const offerPlatform = selectedGame?.slug === 'top-games' ? 'Offer: Windows PC · availability varies by region' : selectedGame?.slug === 'war-thunder' ? 'Offer: Windows · macOS' : selectedGame ? 'Game platforms: ' + selectedGame.platforms : undefined;
 
 if (!selectedGame) Astro.response.status = 404;
 ---
@@ -18,27 +65,41 @@ if (!selectedGame) Astro.response.status = 404;
 <Base
   title={selectedGame ? `${selectedGame.name} — RigGamer` : 'Game not found — RigGamer'}
   description={selectedGame ? `${selectedGame.name}: game overview, platforms, and RigGamer articles.` : 'This game page could not be found.'}
-  noindex={!selectedGame}
+  noindex={!selectedGame || (import.meta.env.DEV && (localDrafts.length > 0 || Boolean(clusterOrder)))}
 >
   {selectedGame ? (
     <>
-      <section class="border-b border-[#1a1e27] bg-[radial-gradient(ellipse_at_top,_rgba(255,85,0,0.12),_transparent_58%)]">
-        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 sm:py-14">
-          <a href="/games/" class="mb-6 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-[#a1a7b2] hover:text-[#ff7133]">← All top games</a>
-          <p class="mb-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#ff7133]">Game overview</p>
-          <h1 class="font-headline text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">{selectedGame.name}</h1>
-          <p class="mt-4 max-w-3xl text-sm leading-6 text-[#b0b6c0] sm:text-base">{selectedGame.genre}</p>
-          <p class="mt-4 max-w-4xl text-xs leading-6 text-[#858c98]">{selectedGame.platforms}</p>
-          {hasPlayLink ? (
-            <a href={`/play/${selectedGame.slug}`} target="_blank" rel="nofollow sponsored noopener noreferrer" class="mt-6 inline-flex min-h-12 items-center justify-center rounded-md bg-[#ff5500] px-6 py-3 font-mono text-xs font-black uppercase tracking-wide text-white transition hover:bg-[#e04a00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-              GET STARTED FOR FREE — PLAY NOW <span aria-hidden="true" class="ml-2">↗</span>
-            </a>
-          ) : (
-            <p class="mt-6 text-sm text-[#a1a7b2]">An active offer is listed for this game, but its tracking link is not configured yet.</p>
-          )}
-          <p class="mt-5 font-mono text-xs uppercase tracking-wider text-[#9299a5]">{articles.length} {articles.length === 1 ? 'article' : 'articles'}</p>
-        </div>
-      </section>
+      {(
+        <section class="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8" data-game-overview>
+          <div class="overflow-hidden rounded-lg border border-white/10 bg-[#111318]">
+            <div class="group relative isolate flex min-h-[230px] items-center overflow-hidden" data-game-brand-banner>
+              {overviewImage && <>
+                <img src={overviewImage} alt="" aria-hidden="true" class="game-banner-atmosphere" loading="eager" />
+                <img src={overviewImage} alt="" class="game-banner-brand-art" loading="eager" fetchpriority="high" />
+              </>}
+              <div aria-hidden="true" class:list={["game-banner-shade", "pointer-events-none absolute inset-0"]}></div>
+              {hasPlayLink && <a data-game-banner-link href={'/play/' + selectedGame.slug} target="_blank" rel="nofollow sponsored noopener noreferrer" aria-label={`Get started for free with ${selectedGame.name} (opens in a new tab)`} class="absolute inset-0 z-10 block cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-white"></a>}
+              <div class="pointer-events-none relative z-20 flex w-full flex-col items-start gap-3 p-6 md:p-8 game-banner-content">
+                <div class="min-w-0 max-w-2xl">
+                  <a href="/games/" class="pointer-events-auto relative mb-2 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-[#a1a7b2] hover:text-[#ff7133] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff5500]">← All top games</a>
+                  <p class="mb-1 font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#ff7133]">Game overview</p>
+                  <h1 class="text-3xl font-bold tracking-tight text-white md:text-4xl">{selectedGame.name}</h1>
+                  <p class="mt-2 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">{selectedGame.genre}</p>
+                  <p class="mt-1 max-w-3xl text-xs leading-6 text-white/70">{offerPlatform}</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                  {hasPlayLink ? (
+                    <span aria-hidden="true" data-game-cta-visual class="inline-flex min-h-12 items-center justify-center rounded-md bg-[#ff5500] px-6 py-3 font-mono text-xs font-black uppercase tracking-wide text-white transition group-hover:bg-[#e04a00]">GET STARTED FOR FREE <span class="ml-2">→</span></span>
+                  ) : (
+                    <p class="text-sm text-[#a1a7b2]">No play link is currently configured for this game.</p>
+                  )}
+                  <p class="font-mono text-xs uppercase tracking-wider text-white/75">{articles.length} {articles.length === 1 ? 'article' : 'articles'}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 sm:py-12" aria-labelledby="game-articles-heading">
         <div class="mb-6 flex items-end justify-between gap-4">
@@ -50,15 +111,20 @@ if (!selectedGame) Astro.response.status = 404;
         {articles.length ? (
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {articles.map((article) => (
-              <a href={`/${article.cat}/${article.slug}/`} class="group flex min-h-44 flex-col border border-[#20242e] bg-[#0d0f14] p-5 transition-colors hover:border-[#ff5500]/60">
-                <span class="font-mono text-[10px] uppercase tracking-wider text-[#ff7133]">{categoryLabel[article.cat] ?? article.cat}</span>
-                <h3 class="mt-3 font-headline text-lg font-bold leading-snug text-white transition-colors group-hover:text-[#ff7133]">{article.title}</h3>
-                <span class="mt-auto pt-4 text-xs text-[#9299a5]">{article.readtime} min read <span class="float-right text-[#ff7133]">Read →</span></span>
+              <a href={'/' + article.cat + '/' + article.slug + '/'} target="_blank" rel="noopener noreferrer" class="group flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#111318] transition hover:-translate-y-0.5 hover:border-[#ff5500]/60" data-game-article-card>
+                <div class="relative block aspect-[16/9] overflow-hidden bg-[#0c0e12]">
+                  {(article.img || gameCard || overviewImage) ? <img src={article.img || gameCard || overviewImage} alt={article.title} class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" loading="lazy" decoding="async" /> : <div class="h-full w-full bg-gradient-to-br from-[#20232b] to-[#0c0e12]" aria-label="No article cover available"></div>}
+                  <span class="absolute left-3 top-3 rounded-full border border-white/15 bg-black/75 px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">{categoryLabel[article.cat] ?? article.cat}</span>
+                </div>
+                <div class="flex flex-1 flex-col p-5">
+                  <h3 class="font-headline text-lg font-bold leading-snug text-white transition-colors group-hover:text-[#ff7133]">{article.title}</h3>
+                  <span class="mt-auto pt-4 text-xs text-right text-[#ff7133]">Read more</span>
+                </div>
               </a>
             ))}
           </div>
         ) : (
-          <p class="border border-[#20242e] bg-[#0d0f14] p-6 text-sm text-[#a1a7b2]">RigGamer coverage for this game is coming soon.</p>
+          <p class="border border-[#20242e] bg-[#0d0f14] p-6 text-sm text-[#a1a7b2]">0 articles</p>
         )}
       </section>
     </>
@@ -69,3 +135,22 @@ if (!selectedGame) Astro.response.status = 404;
     </section>
   )}
 </Base>
+<style>
+  .game-banner-atmosphere {
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    object-position:center 35%; filter:blur(18px) brightness(.48); transform:scale(1.06);
+  }
+  .game-banner-brand-art {
+    position:absolute; right:0; top:0; width:46%; height:100%; object-fit:cover;
+    object-position:50% 5%; mask-image:linear-gradient(90deg,transparent 0%,#000 20%);
+  }
+  .game-banner-shade {
+    background:linear-gradient(90deg,#08090bf2 0%,#08090be8 37%,#08090b80 57%,transparent 82%);
+  }
+  .game-banner-content { max-width: 67%; }
+  @media(max-width:767px) {
+    .game-banner-content {max-width:100%;}
+    .game-banner-brand-art{width:100%;object-position:center 22%;mask-image:none;opacity:.7}
+    .game-banner-shade{background:linear-gradient(90deg,#08090bf2,#08090b80 78%,#08090b60)}
+  }
+</style>
