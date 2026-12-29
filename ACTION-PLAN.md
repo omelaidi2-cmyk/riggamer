@@ -1,37 +1,22 @@
-# RigGamer — plan d’action SEO priorisé
+# Plan d’action
 
-Audit de référence : [FULL-AUDIT-REPORT.md](FULL-AUDIT-REPORT.md) · 28 novembre 2026
+## Terminé
 
-## Critique — confirmer avant les autres corrections
+1. Synchroniser depuis localhost les articles et champs D1 différents, puis comparer les 62 lignes avec les corps complets. Résultat : zéro différence.
+2. Publier les cinq articles Enlisted et les cinq articles War Thunder avec leurs médias accessibles et leurs liens de production.
+3. Corriger les cinq références média NTE en 404 et déployer l’icône auteur neutre.
+4. Vérifier les 83 URL du sitemap, les H1 et les titres, puis confirmer l’ordre pilier/S1/S2/S3/S4 sur les cinq hubs.
+5. Corriger l’URL du sitemap index, trier de façon déterministe les routes du sitemap et mettre à jour `llms.txt`.
+6. Pousser sur GitHub et déployer le Worker Cloudflare. Dernier commit : `000ea89`; version Worker : `7746e8f2-6e40-49c4-ada1-e05db6d2bdf9`.
 
-1. **Unifier `www` et l’apex.** Tester les redirections HTTP, choisir le domaine canonique, et aligner canonicals, liens internes, sitemap et Search Console. Les instantanés d’indexation diffèrent, mais le problème doit être confirmé sur le site live avant modification.
-2. **Contrôler l’indexabilité.** Vérifier `robots.txt`, sitemap, codes HTTP, canonicals et pagination sur accueil, catégories, guides, avis et routes d’affiliation.
+## Suivi conseillé
 
-## Haute — confiance et qualité éditoriale
+1. Dans Google Search Console, soumettre ou actualiser `https://riggamer.com/sitemap.xml` et inspecter les dix URL Enlisted/War Thunder corrigées.
+2. Après collecte de données, contrôler les Core Web Vitals mobile et desktop avec les données de terrain et une mesure Lighthouse. Ce contrôle n’a pas été exécuté dans cet audit.
+3. Lors des prochaines publications, relancer la comparaison des 83 URL et l’audit D1 pour détecter une dérive entre le hostlocal et le live.
 
-3. **Réconcilier les auteurs.** Créer des profils d’auteurs réels et cohérents; lier chaque signature à sa bio, son expérience et, pour les tests, la configuration utilisée. Expliquer toute signature de marque ou nom de plume.
-4. **Réécrire les contenus génériques.** Commencer par le guide Star Trek Fleet Command et les anciens avis qui partagent des paragraphes génériques. Donner des étapes propres au jeu, des exemples précis, des captures ou tableaux, et supprimer les promesses d’offres temporaires non vérifiées.
-5. **Sourcer les chiffres et mécaniques.** Ajouter des liens vers les sources officielles/boutique/patch notes; séparer ressources récurrentes et récompenses ponctuelles; dater le patch; montrer les calculs de monnaie et de tirages.
-6. **Corriger la langue du guide NTE F2P.** Harmoniser title, description, H1, texte et attribut `lang`; choisir une version linguistique par URL et ajouter les liens hreflang/canonicals adéquats si une traduction existe.
-7. **Publier une méthode de notation.** Définir catégories, pondérations, arrondis et date du test. Expliquer les écarts entre pages répondant à des intentions différentes.
+## Fichiers de synchronisation
 
-## Moyenne — architecture et mises à jour
-
-8. **Attribuer une requête et une intention à chaque page de cluster.** Vérifier les pages NTE Review / Worth Playing / Steam et Arknights Best Operators / Tier List. Décider avec les données Search Console; ne pas fusionner sur la seule base des titres.
-9. **Ajouter patch/date de vérification.** Sur les guides, tiers lists et pages d’offres, afficher la version de jeu, la date de dernière vérification et un court journal de mise à jour.
-10. **Vérifier compteurs, pagination et liens de catégories** sur le domaine canonique live.
-11. **Améliorer la citabilité.** Démarrer chaque section par une réponse courte, autonome et sourcée; présenter ensuite le détail, les conditions et la version concernée.
-
-## Mesures techniques à collecter
-
-12. **Mesurer Core Web Vitals** mobile/ordinateur pour les variantes `www` et apex puis l’URL canonique : LCP, INP, CLS, TTFB, éléments responsables et scripts tiers.
-13. **Auditer les images** : format AVIF/WebP, poids, dimensions responsive, `width`/`height`, `srcset`, alt text et priorité de l’image LCP.
-14. **Valider les données structurées** sur home, catégorie, guide et avis avec HTML brut et les validateurs; ne marquer que les informations visibles et exactes.
-15. **Vérifier les robots de recherche et IA** dans `robots.txt` et les réponses réelles; confirmer séparément la présence et l’utilité de `llms.txt`.
-
-## Contrôle après corrections
-
-- Re-crawler le domaine canonique et un échantillon représentatif d’articles.
-- Comparer les auteurs, titres, dates, canoniques, données structurées et liens entre domaines.
-- Suivre dans Search Console les impressions/clics par requête/page pour détecter les chevauchements de cluster.
-- Refaire les mesures PageSpeed et examiner l’évolution des données terrain CrUX quand elles sont disponibles.
+- `db/sync-hostlocal-content-parity.sql` : synchronisation des lignes D1 détectées différentes.
+- `db/fix-missing-media-references.sql` : correctifs des médias NTE absents.
+- `public/media/author-profile-placeholder.svg` : icône auteur neutre utilisée par les trois pages concernées.
