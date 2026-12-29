@@ -1,6 +1,8 @@
 ---
 export const prerender = false;
 import NewsReferenceArticlePage from '../../components/NewsReferenceArticlePage.astro';
+import ClusterDay1Article from "../../components/ClusterDay1Article.astro";
+import clusterArticles from "../../data/cluster-day1.json";
 import { getArticleBySlug, getArticlesByCategory, getRelatedByGame } from '../../lib/db';
 
 Astro.response.headers.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
@@ -9,7 +11,9 @@ const { slug } = Astro.params;
 const db = Astro.locals.runtime.env.DB;
 
 const article = await getArticleBySlug(db, slug!);
-if (!article) return Astro.redirect('/');
+const cluster = clusterArticles.find(a=>a.slug===slug&&a.category==="news");
+if(cluster) Astro.response.headers.set("Cache-Control","no-store");
+if (!article) { if (cluster) return new Response('Not found',{status:404,headers:{'Cache-Control':'no-store'}}); return Astro.redirect('/'); }
 
 const readNext = (await getArticlesByCategory(db, article.cat))
   .filter(a => a.slug !== slug)
@@ -19,4 +23,4 @@ const crossLinks = article.game
   ? await getRelatedByGame(db, article.game, slug!)
   : [];
 ---
-<NewsReferenceArticlePage article={article} readNext={readNext} crossLinks={crossLinks} />
+{cluster ? <ClusterDay1Article a={cluster} article={article} /> : <NewsReferenceArticlePage article={article} readNext={readNext} crossLinks={crossLinks} />}

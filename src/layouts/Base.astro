@@ -11,6 +11,8 @@ export interface Props {
   noindex?: boolean;
   preloadImg?: string;
   noNav?: boolean;
+  respectConsent?: boolean;
+  ogType?: string;
   schema?: object | object[];
 }
 
@@ -21,11 +23,14 @@ const {
   noindex = false,
   preloadImg,
   noNav = false,
+  respectConsent = false,
+  ogType = "website",
   schema,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const GTM_ID = Astro.locals.runtime?.env?.GTM_ID ?? 'GTM-58ZBC3HB';
+const enableGTM = !import.meta.env.DEV;
 const isNewsRoute = Astro.url.pathname.startsWith('/news/');
 ---
 
@@ -41,7 +46,7 @@ const isNewsRoute = Astro.url.pathname.startsWith('/news/');
   {noindex && <meta name="robots" content="noindex,nofollow" />}
 
   <!-- OG -->
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content={ogType} />
   <meta property="og:url" content={canonicalURL} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
@@ -72,11 +77,11 @@ const isNewsRoute = Astro.url.pathname.startsWith('/news/');
   {schema && <script type="application/ld+json" set:html={JSON.stringify(Array.isArray(schema) ? schema : [schema])} />}
 
   <!-- GTM — fires on first user interaction (reduces TBT) -->
-  <script is:inline define:vars={{ GTM_ID }}>(function(){function loadGTM(){if(window.__gtmLoaded)return;window.__gtmLoaded=true;(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',GTM_ID);}['click','scroll','keydown','touchstart'].forEach(function(e){window.addEventListener(e,loadGTM,{once:true,passive:true});});setTimeout(loadGTM,4000);})();</script>
+  {enableGTM && <script is:inline define:vars={{ GTM_ID, respectConsent }}>(function(){function loadGTM(){if(window.__gtmLoaded)return;window.__gtmLoaded=true;(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer",GTM_ID);}if(respectConsent){if(localStorage.getItem("rg-cookies")==="1")loadGTM();document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#rg-cookie-accept"))loadGTM();});}else{["click","scroll","keydown","touchstart"].forEach(function(e){window.addEventListener(e,loadGTM,{once:true,passive:true});});setTimeout(loadGTM,4000);}})();</script>}
 </head>
 <body class="bg-[#08090b] text-white min-h-screen flex flex-col antialiased selection:bg-[#ff5500] selection:text-black">
 
-<noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+{enableGTM && !respectConsent && <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>}
 
 {!noNav && (isNewsRoute ? <LegacyNewsNavBar /> : <NavBar />)}
 

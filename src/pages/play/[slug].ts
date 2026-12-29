@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { affiliateDestinations, affiliateGames, getAffiliateGameSlug } from '../../data/affiliate-games';
-import { getTopGamesForCountry } from '../../data/top-games-geo';
+import { getTopGamesForCountry, hasRotatingTopGamesOffer } from '../../data/top-games-geo';
 
 export const prerender = false;
 
@@ -70,6 +70,16 @@ export const GET: APIRoute = ({ params, request }) => {
   const marketGame = country ? getTopGamesForCountry(country).find((game) => game.slug === slug) : undefined;
   const marketUrl = marketGame ? MARKET_TRACKING_BY_OFFER[marketGame.offerId] : undefined;
   const returnToArticle = articleFallback(request, slug);
+  // The three Day 1 offers were verified in AF Booster 2026-12-29. Use actual CF country and Windows desktop only.
+  const clusterOffers: Record<string,string> = {"top-games":"https://to.dordir.com/5C3A/2J3E1/","genshin-impact":"https://to.dordir.com/5C3A/2J2F5/","zenless-zone-zero":"https://to.dordir.com/5C3A/2J2F4/"};
+  if (Object.hasOwn(clusterOffers,slug)) {
+    const windowsDesktop=isWindows&&!/Android|iPhone|iPad|Mobile/i.test(userAgent);
+    const expected=slug==="genshin-impact"?"20265":slug==="zenless-zone-zero"?"20264":"20351";
+    const geoEligible=country&&(slug==="top-games"?hasRotatingTopGamesOffer(country):marketGame?.offerId===expected);
+    const location=windowsDesktop&&geoEligible?clusterOffers[slug]:new URL("/games/",request.url).toString();
+    return new Response(null,{status:302,headers:{Location:location,"Cache-Control":"no-store, no-cache, must-revalidate"}});
+  }
+
   const destination = country === 'MA'
     ? (marketGame ? (marketUrl && isWindows ? marketUrl : returnToArticle) : (url && isWindows ? url : returnToArticle))
     : (marketUrl && isWindows ? marketUrl : returnToArticle);
