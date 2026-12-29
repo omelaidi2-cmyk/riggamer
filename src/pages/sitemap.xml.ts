@@ -30,11 +30,15 @@ export const GET: APIRoute = async ({ locals }) => {
     { loc: `${base}/advertise/`, priority: '0.3', changefreq: 'yearly' },
   ];
 
-  const articleUrls = [...guides, ...news, ...reviews, ...setup].map(a => ({
+  // D1 row IDs can differ between local and production imports. Sort by route so
+  // both environments emit the same sitemap order regardless of insertion history.
+  const articleUrls = [...guides, ...news, ...reviews, ...setup]
+    .sort((a, b) => `${a.cat}/${a.slug}`.localeCompare(`${b.cat}/${b.slug}`))
+    .map(a => ({
     loc: `${base}/${a.cat}/${a.slug}/`,
     priority: '0.7',
     changefreq: 'weekly',
-  }));
+    }));
 
   const gamesWithArticles = new Set(
     [...guides, ...news, ...reviews, ...setup]
