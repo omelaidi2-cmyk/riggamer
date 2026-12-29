@@ -12,16 +12,7 @@ const db = Astro.locals.runtime?.env?.DB;
 const allArticles: Article[] = selectedGame && db ? await getLatestArticles(db, 300) : [];
 const aliases = new Set(selectedGame?.aliases.map(normalizeGameName) ?? []);
 const publishedMatching = allArticles.filter((article) => article.game && aliases.has(normalizeGameName(article.game)));
-// Local review: overlay the prepared article versions without publishing draft content.
-const localDrafts: Article[] = import.meta.env.DEV && selectedGame
-  ? (await import('../../data/local-review-day2.json')).default.filter(a => aliases.has(normalizeGameName(a.game))).map(a => ({
-      slug: a.slug, title: a.h1, excerpt: a.description, cat: a.category as Article['cat'],
-      date: 'Dec 29, 2026', readtime: Math.max(1, Math.ceil(a.body.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length / 220)),
-      img: a.hero.poster, game: a.game,
-    }))
-  : [];
-const draftSlugs = new Set(localDrafts.map(a => a.slug));
-const articles = [...localDrafts, ...publishedMatching.filter(a => !draftSlugs.has(a.slug))];
+const articles = publishedMatching;
 // Pillar-first editorial ordering for every currently populated multi-article game hub.
 // Keep real URL slugs; roles are private implementation metadata, not extra UI badges.
 // Pillar/S1–S4 are the approved sequence. Older partial clusters have only Guide
@@ -50,7 +41,7 @@ if (clusterOrder) {
   // Stable sorting preserves the original relative order of unassigned articles.
   articles.sort((a, b) => (sortedOrder.get(a.slug) ?? Number.MAX_SAFE_INTEGER) - (sortedOrder.get(b.slug) ?? Number.MAX_SAFE_INTEGER));
 }
-if (import.meta.env.DEV && (localDrafts.length || clusterOrder)) {
+if (import.meta.env.DEV && clusterOrder) {
   Astro.response.headers.set('Cache-Control','no-store');
   Astro.response.headers.set('X-Robots-Tag','noindex, nofollow');
 }
@@ -67,7 +58,7 @@ if (!selectedGame) Astro.response.status = 404;
 <Base
   title={selectedGame ? `${selectedGame.name} — RigGamer` : 'Game not found — RigGamer'}
   description={selectedGame ? `${selectedGame.name}: game overview, platforms, and RigGamer articles.` : 'This game page could not be found.'}
-  noindex={!selectedGame || (import.meta.env.DEV && (localDrafts.length > 0 || Boolean(clusterOrder)))}
+  noindex={!selectedGame || (import.meta.env.DEV && Boolean(clusterOrder))}
 >
   {selectedGame ? (
     <>

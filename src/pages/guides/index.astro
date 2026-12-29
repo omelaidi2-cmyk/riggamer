@@ -8,18 +8,8 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=3600, stale-while-r
 
 const db = Astro.locals.runtime?.env?.DB;
 const publishedArticles = db ? await getArticlesByCategory(db, 'guides') : [];
-// Local review only: include the six approved-for-review draft guides without database changes.
-const reviewGuides = import.meta.env.DEV
-  ? (await import('../../data/local-review-day2.json')).default.filter(a => a.day2 && a.category === 'guides').map(a => ({
-      slug: a.slug, title: a.h1, excerpt: a.description, cat: 'guides' as const,
-      date: 'Dec 29, 2026', readtime: Math.max(1, Math.ceil(a.body.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length / 220)),
-      img: a.hero.poster, game: a.game,
-    }))
-  : [];
-const reviewSlugs = new Set(reviewGuides.map(a => a.slug));
-const allArticles = [...reviewGuides, ...publishedArticles.filter(a => !reviewSlugs.has(a.slug))];
-const articleHref = (slug: string) => reviewSlugs.has(slug) ? '/local-review/' + slug + '/' : '/guides/' + slug + '/';
-if (import.meta.env.DEV) Astro.response.headers.set('Cache-Control', 'no-store');
+const allArticles = publishedArticles;
+const articleHref = (slug: string) => '/guides/' + slug + '/';
 const games = [...new Set(
   allArticles
     .map((article) => article.game?.trim())

@@ -8,20 +8,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=3600, stale-while-r
 
 const db = Astro.locals.runtime?.env?.DB;
 const publishedArticles = db ? await getArticlesByCategory(db, 'reviews') : [];
-// DEV-only War Thunder cards replace matching published records, without D1 updates.
-const warThunderDrafts = import.meta.env.DEV
-  ? (await import('../../data/local-review-day2.json')).default.filter(a => a.game === 'War Thunder' && a.category === 'reviews').map(a => ({
-      slug: a.slug, title: a.h1, excerpt: a.description, cat: 'reviews' as const,
-      date: 'Dec 29, 2026', readtime: Math.max(1, Math.ceil(a.body.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length / 220)),
-      img: a.hero.poster, game: a.game, score: undefined,
-    }))
-  : [];
-const warThunderDraftSlugs = new Set(warThunderDrafts.map(a => a.slug));
-const articles = [...warThunderDrafts, ...publishedArticles.filter(a => !warThunderDraftSlugs.has(a.slug))];
-if (import.meta.env.DEV && warThunderDrafts.length) {
-  Astro.response.headers.set('Cache-Control','no-store');
-  Astro.response.headers.set('X-Robots-Tag','noindex, nofollow');
-}
+const articles = publishedArticles;
 const topRated  = [...articles].filter(a => a.score).sort((a, b) => parseFloat(b.score!) - parseFloat(a.score!));
 
 const PER_PAGE = 8;
@@ -35,7 +22,7 @@ const schemaBreadcrumb = { '@context':'https://schema.org','@type':'BreadcrumbLi
 ]};
 ---
 
-<Base noindex={import.meta.env.DEV && warThunderDrafts.length > 0} title="Game Reviews — RigGamer" schema={schemaBreadcrumb} description="RigGamer reviews cover gameplay, progression, monetization, and who each game may suit." image="/media/nte-review-keyart-v2.webp">
+<Base title="Game Reviews — RigGamer" schema={schemaBreadcrumb} description="RigGamer reviews cover gameplay, progression, monetization, and who each game may suit." image="/media/nte-review-keyart-v2.webp">
 
   <div class="max-w-7xl mx-auto px-4 py-8 space-y-10">
 

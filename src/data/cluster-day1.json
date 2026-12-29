@@ -551,9 +551,9 @@
     "h1": "Best Games for Low-End PCs: Find What Runs on Yours",
     "canonical": "https://riggamer.com/guides/best-games-for-low-end-pc/",
     "hero": {
-      "poster": "/local-review-assets/day2/best-games-for-low-end-pc/hero-low-end-pc-real-motion-v2.webp",
+      "poster": "/media/day2/best-games-for-low-end-pc/hero-low-end-pc-real-motion-v2.webp",
       "alt": "Top Games - illustrative licensed PC gaming footage",
-      "video": "/local-review-assets/day2/best-games-for-low-end-pc/hero-low-end-pc-real-motion-v2.mp4",
+      "video": "/media/day2/best-games-for-low-end-pc/hero-low-end-pc-real-motion-v2.mp4",
       "cta": "Get Started"
     },
     "banners": [
@@ -561,15 +561,15 @@
         "kind": "sidebar",
         "frames": [
           {
-            "src": "/local-review-assets/day2/best-games-for-low-end-pc/banner-300x250-01-v3.webp",
+            "src": "/media/day2/best-games-for-low-end-pc/banner-300x250-01-v3.webp",
             "alt": "Top Games banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/best-games-for-low-end-pc/banner-300x250-02-v3.webp",
+            "src": "/media/day2/best-games-for-low-end-pc/banner-300x250-02-v3.webp",
             "alt": "Top Games banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/best-games-for-low-end-pc/banner-300x250-03-v3.webp",
+            "src": "/media/day2/best-games-for-low-end-pc/banner-300x250-03-v3.webp",
             "alt": "Top Games banner image 3"
           }
         ],
@@ -579,15 +579,15 @@
         "kind": "sticky",
         "frames": [
           {
-            "src": "/local-review-assets/day2/best-games-for-low-end-pc/banner-728x146-01-v3.webp",
+            "src": "/media/day2/best-games-for-low-end-pc/banner-728x146-01-v3.webp",
             "alt": "Top Games banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/best-games-for-low-end-pc/banner-728x146-02-v3.webp",
+            "src": "/media/day2/best-games-for-low-end-pc/banner-728x146-02-v3.webp",
             "alt": "Top Games banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/best-games-for-low-end-pc/banner-728x146-03-v3.webp",
+            "src": "/media/day2/best-games-for-low-end-pc/banner-728x146-03-v3.webp",
             "alt": "Top Games banner image 3"
           }
         ],
@@ -636,9 +636,9 @@
     "h1": "Best Free PC Games: What You Can Play Without Paying",
     "canonical": "https://riggamer.com/guides/best-free-pc-games/",
     "hero": {
-      "poster": "/local-review-assets/day2/best-free-pc-games/hero-free-pc-games-real-motion-v2.webp",
+      "poster": "/media/day2/best-free-pc-games/hero-free-pc-games-real-motion-v2.webp",
       "alt": "Top Games - illustrative licensed PC gaming footage",
-      "video": "/local-review-assets/day2/best-free-pc-games/hero-free-pc-games-real-motion-v2.mp4",
+      "video": "/media/day2/best-free-pc-games/hero-free-pc-games-real-motion-v2.mp4",
       "cta": "Get Started for Free"
     },
     "banners": [
@@ -646,15 +646,15 @@
         "kind": "sidebar",
         "frames": [
           {
-            "src": "/local-review-assets/day2/best-free-pc-games/banner-300x250-01-v3.webp",
+            "src": "/media/day2/best-free-pc-games/banner-300x250-01-v3.webp",
             "alt": "Top Games banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/best-free-pc-games/banner-300x250-02-v3.webp",
+            "src": "/media/day2/best-free-pc-games/banner-300x250-02-v3.webp",
             "alt": "Top Games banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/best-free-pc-games/banner-300x250-03-v3.webp",
+            "src": "/media/day2/best-free-pc-games/banner-300x250-03-v3.webp",
             "alt": "Top Games banner image 3"
           }
         ],
@@ -664,15 +664,15 @@
         "kind": "sticky",
         "frames": [
           {
-            "src": "/local-review-assets/day2/best-free-pc-games/banner-728x146-01-v3.webp",
+            "src": "/media/day2/best-free-pc-games/banner-728x146-01-v3.webp",
             "alt": "Top Games banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/best-free-pc-games/banner-728x146-02-v3.webp",
+            "src": "/media/day2/best-free-pc-games/banner-728x146-02-v3.webp",
             "alt": "Top Games banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/best-free-pc-games/banner-728x146-03-v3.webp",
+            "src": "/media/day2/best-free-pc-games/banner-728x146-03-v3.webp",
             "alt": "Top Games banner image 3"
           }
         ],
@@ -721,7 +721,7 @@
     "h1": "Is Genshin Impact Free to Play? What Spending Changes",
     "canonical": "https://riggamer.com/guides/genshin-impact-free-to-play/",
     "hero": {
-      "poster": "/local-review-assets/day2/genshin-impact-free-to-play/genshin-impact-free-to-play-hero-inazuma.jpg",
+      "poster": "/media/day2/genshin-impact-free-to-play/genshin-impact-free-to-play-hero-inazuma.jpg",
       "alt": "Genshin Impact - official game artwork",
       "video": "/media/riggamer-day1/genshin-impact-review/hero-video.mp4",
       "cta": "Get Started for Free",
@@ -732,15 +732,15 @@
         "kind": "sidebar",
         "frames": [
           {
-            "src": "/local-review-assets/day2/genshin-impact-free-to-play/genshin-impact-free-to-play-01-furina.png",
+            "src": "/media/day2/genshin-impact-free-to-play/genshin-impact-free-to-play-01-furina.png",
             "alt": "Genshin Impact banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/genshin-impact-free-to-play/genshin-impact-free-to-play-02-escoffier.jpg",
+            "src": "/media/day2/genshin-impact-free-to-play/genshin-impact-free-to-play-02-escoffier.jpg",
             "alt": "Genshin Impact banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/genshin-impact-free-to-play/genshin-impact-free-to-play-03-ganyu-outfit.jpg",
+            "src": "/media/day2/genshin-impact-free-to-play/genshin-impact-free-to-play-03-ganyu-outfit.jpg",
             "alt": "Genshin Impact banner image 3"
           }
         ],
@@ -750,15 +750,15 @@
         "kind": "sticky",
         "frames": [
           {
-            "src": "/local-review-assets/day2/genshin-impact-free-to-play/genshin-impact-free-to-play-01-furina.png",
+            "src": "/media/day2/genshin-impact-free-to-play/genshin-impact-free-to-play-01-furina.png",
             "alt": "Genshin Impact banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/genshin-impact-free-to-play/genshin-impact-free-to-play-02-escoffier.jpg",
+            "src": "/media/day2/genshin-impact-free-to-play/genshin-impact-free-to-play-02-escoffier.jpg",
             "alt": "Genshin Impact banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/genshin-impact-free-to-play/genshin-impact-free-to-play-03-ganyu-outfit.jpg",
+            "src": "/media/day2/genshin-impact-free-to-play/genshin-impact-free-to-play-03-ganyu-outfit.jpg",
             "alt": "Genshin Impact banner image 3"
           }
         ],
@@ -815,7 +815,7 @@
     "h1": "Genshin Impact System Requirements: Can Your PC Run It?",
     "canonical": "https://riggamer.com/guides/genshin-impact-system-requirements/",
     "hero": {
-      "poster": "/local-review-assets/day2/genshin-impact-system-requirements/genshin-impact-system-requirements-hero-natlan.png",
+      "poster": "/media/day2/genshin-impact-system-requirements/genshin-impact-system-requirements-hero-natlan.png",
       "alt": "Genshin Impact - official game artwork",
       "video": "/media/riggamer-day1/genshin-impact-beginner-guide/hero-video.mp4",
       "cta": "Get Started for Free",
@@ -826,15 +826,15 @@
         "kind": "sidebar",
         "frames": [
           {
-            "src": "/local-review-assets/day2/genshin-impact-system-requirements/genshin-impact-system-requirements-01-varesa-training.jpg",
+            "src": "/media/day2/genshin-impact-system-requirements/genshin-impact-system-requirements-01-varesa-training.jpg",
             "alt": "Genshin Impact banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/genshin-impact-system-requirements/genshin-impact-system-requirements-02-xianyun.jpg",
+            "src": "/media/day2/genshin-impact-system-requirements/genshin-impact-system-requirements-02-xianyun.jpg",
             "alt": "Genshin Impact banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/genshin-impact-system-requirements/genshin-impact-system-requirements-03-varesa-solo.jpg",
+            "src": "/media/day2/genshin-impact-system-requirements/genshin-impact-system-requirements-03-varesa-solo.jpg",
             "alt": "Genshin Impact banner image 3"
           }
         ],
@@ -844,15 +844,15 @@
         "kind": "sticky",
         "frames": [
           {
-            "src": "/local-review-assets/day2/genshin-impact-system-requirements/genshin-impact-system-requirements-01-varesa-training.jpg",
+            "src": "/media/day2/genshin-impact-system-requirements/genshin-impact-system-requirements-01-varesa-training.jpg",
             "alt": "Genshin Impact banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/genshin-impact-system-requirements/genshin-impact-system-requirements-02-xianyun.jpg",
+            "src": "/media/day2/genshin-impact-system-requirements/genshin-impact-system-requirements-02-xianyun.jpg",
             "alt": "Genshin Impact banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/genshin-impact-system-requirements/genshin-impact-system-requirements-03-varesa-solo.jpg",
+            "src": "/media/day2/genshin-impact-system-requirements/genshin-impact-system-requirements-03-varesa-solo.jpg",
             "alt": "Genshin Impact banner image 3"
           }
         ],
@@ -905,9 +905,9 @@
     "h1": "Zenless Zone Zero Beginner Guide: Start on PC for Free",
     "canonical": "https://riggamer.com/guides/zenless-zone-zero-beginner-guide/",
     "hero": {
-      "poster": "/local-review-assets/day2/zenless-zone-zero-beginner-guide/zenless-beginner-hero-combat.png",
+      "poster": "/media/day2/zenless-zone-zero-beginner-guide/zenless-beginner-hero-combat.png",
       "alt": "Zenless Zone Zero - official game artwork",
-      "video": "/local-review-assets/day2/zenless-zone-zero-beginner-guide/zenless-s2-hero-preview.mp4",
+      "video": "/media/day2/zenless-zone-zero-beginner-guide/zenless-s2-hero-preview.mp4",
       "cta": "Get Started for Free",
       "videoPreviewOnly": true,
       "videoSource": "Existing authorized-local official creative landscape HD preview; original advertiser asset retained; no new edit, preview only pending final creative approval before live."
@@ -917,15 +917,15 @@
         "kind": "sidebar",
         "frames": [
           {
-            "src": "/local-review-assets/day2/zenless-zone-zero-beginner-guide/zenless-beginner-hero-combat.png",
+            "src": "/media/day2/zenless-zone-zero-beginner-guide/zenless-beginner-hero-combat.png",
             "alt": "Zenless Zone Zero banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/zenless-zone-zero-beginner-guide/zenless-beginner-nekomata-action.png",
+            "src": "/media/day2/zenless-zone-zero-beginner-guide/zenless-beginner-nekomata-action.png",
             "alt": "Zenless Zone Zero banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/zenless-zone-zero-beginner-guide/zenless-beginner-bangboo.png",
+            "src": "/media/day2/zenless-zone-zero-beginner-guide/zenless-beginner-bangboo.png",
             "alt": "Zenless Zone Zero banner image 3"
           }
         ],
@@ -935,15 +935,15 @@
         "kind": "sticky",
         "frames": [
           {
-            "src": "/local-review-assets/day2/zenless-zone-zero-beginner-guide/zenless-beginner-new-eridu-waterfront.jpg",
+            "src": "/media/day2/zenless-zone-zero-beginner-guide/zenless-beginner-new-eridu-waterfront.jpg",
             "alt": "Zenless Zone Zero banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/zenless-zone-zero-beginner-guide/zenless-beginner-hia-training.jpg",
+            "src": "/media/day2/zenless-zone-zero-beginner-guide/zenless-beginner-hia-training.jpg",
             "alt": "Zenless Zone Zero banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/zenless-zone-zero-beginner-guide/zenless-beginner-nekomata-action.png",
+            "src": "/media/day2/zenless-zone-zero-beginner-guide/zenless-beginner-nekomata-action.png",
             "alt": "Zenless Zone Zero banner image 3"
           }
         ],
@@ -996,9 +996,9 @@
     "h1": "Is Zenless Zone Zero Free to Play or Pay to Win?",
     "canonical": "https://riggamer.com/guides/is-zenless-zone-zero-free-to-play/",
     "hero": {
-      "poster": "/local-review-assets/day2/is-zenless-zone-zero-free-to-play/zenless-f2p-hero-agent-ensemble.jpg",
+      "poster": "/media/day2/is-zenless-zone-zero-free-to-play/zenless-f2p-hero-agent-ensemble.jpg",
       "alt": "Zenless Zone Zero - official game artwork",
-      "video": "/local-review-assets/day2/is-zenless-zone-zero-free-to-play/zenless-s3-hero-preview.mp4",
+      "video": "/media/day2/is-zenless-zone-zero-free-to-play/zenless-s3-hero-preview.mp4",
       "cta": "Get Started for Free",
       "videoPreviewOnly": true,
       "videoSource": "Existing authorized-local official creative landscape HD preview; original advertiser asset retained; no new edit, preview only pending final creative approval before live."
@@ -1008,15 +1008,15 @@
         "kind": "sidebar",
         "frames": [
           {
-            "src": "/local-review-assets/day2/is-zenless-zone-zero-free-to-play/zenless-f2p-hero-agent-ensemble.jpg",
+            "src": "/media/day2/is-zenless-zone-zero-free-to-play/zenless-f2p-hero-agent-ensemble.jpg",
             "alt": "Zenless Zone Zero banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/is-zenless-zone-zero-free-to-play/zenless-f2p-seth-agent.png",
+            "src": "/media/day2/is-zenless-zone-zero-free-to-play/zenless-f2p-seth-agent.png",
             "alt": "Zenless Zone Zero banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/is-zenless-zone-zero-free-to-play/zenless-f2p-city-newsstand.png",
+            "src": "/media/day2/is-zenless-zone-zero-free-to-play/zenless-f2p-city-newsstand.png",
             "alt": "Zenless Zone Zero banner image 3"
           }
         ],
@@ -1026,15 +1026,15 @@
         "kind": "sticky",
         "frames": [
           {
-            "src": "/local-review-assets/day2/is-zenless-zone-zero-free-to-play/zenless-f2p-new-eridu-ramen.jpg",
+            "src": "/media/day2/is-zenless-zone-zero-free-to-play/zenless-f2p-new-eridu-ramen.jpg",
             "alt": "Zenless Zone Zero banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/is-zenless-zone-zero-free-to-play/zenless-f2p-belobog-character-scene.jpg",
+            "src": "/media/day2/is-zenless-zone-zero-free-to-play/zenless-f2p-belobog-character-scene.jpg",
             "alt": "Zenless Zone Zero banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/is-zenless-zone-zero-free-to-play/zenless-f2p-seth-agent.png",
+            "src": "/media/day2/is-zenless-zone-zero-free-to-play/zenless-f2p-seth-agent.png",
             "alt": "Zenless Zone Zero banner image 3"
           }
         ],
@@ -1091,8 +1091,8 @@
     "h1": "How to Download PC Games Safely on Windows",
     "canonical": "https://riggamer.com/guides/how-to-download-pc-games-safely/",
     "hero": {
-      "poster": "/local-review-assets/day2/how-to-download-pc-games-safely/how-to-download-pc-games-safely-hero.webp",
-      "video": "/local-review-assets/day2/how-to-download-pc-games-safely/how-to-download-pc-games-safely-hero.mp4",
+      "poster": "/media/day2/how-to-download-pc-games-safely/how-to-download-pc-games-safely-hero.webp",
+      "video": "/media/day2/how-to-download-pc-games-safely/how-to-download-pc-games-safely-hero.mp4",
       "alt": "Top Games — game preview",
       "cta": "Get Started",
       "videoPreviewOnly": false
@@ -1102,15 +1102,15 @@
         "kind": "sidebar",
         "frames": [
           {
-            "src": "/local-review-assets/day2/how-to-download-pc-games-safely/banner-300x250-01.webp",
+            "src": "/media/day2/how-to-download-pc-games-safely/banner-300x250-01.webp",
             "alt": "Top Games banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/how-to-download-pc-games-safely/banner-300x250-02.webp",
+            "src": "/media/day2/how-to-download-pc-games-safely/banner-300x250-02.webp",
             "alt": "Top Games banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/how-to-download-pc-games-safely/banner-300x250-03.webp",
+            "src": "/media/day2/how-to-download-pc-games-safely/banner-300x250-03.webp",
             "alt": "Top Games banner image 3"
           }
         ],
@@ -1120,15 +1120,15 @@
         "kind": "sticky",
         "frames": [
           {
-            "src": "/local-review-assets/day2/how-to-download-pc-games-safely/banner-728x146-01.webp",
+            "src": "/media/day2/how-to-download-pc-games-safely/banner-728x146-01.webp",
             "alt": "Top Games banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/how-to-download-pc-games-safely/banner-728x146-02.webp",
+            "src": "/media/day2/how-to-download-pc-games-safely/banner-728x146-02.webp",
             "alt": "Top Games banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/how-to-download-pc-games-safely/banner-728x146-03.webp",
+            "src": "/media/day2/how-to-download-pc-games-safely/banner-728x146-03.webp",
             "alt": "Top Games banner image 3"
           }
         ],
@@ -1186,8 +1186,8 @@
     "h1": "Genshin Impact on PC: Official Windows Setup",
     "canonical": "https://riggamer.com/guides/genshin-impact-pc-setup/",
     "hero": {
-      "poster": "/local-review-assets/day2/genshin-impact-pc-setup/hero-poster.png",
-      "video": "/local-review-assets/day2/genshin-impact-pc-setup/hero-video.mp4",
+      "poster": "/media/day2/genshin-impact-pc-setup/hero-poster.png",
+      "video": "/media/day2/genshin-impact-pc-setup/hero-video.mp4",
       "alt": "Genshin Impact — game preview",
       "cta": "Get Started for Free",
       "videoPreviewOnly": true
@@ -1197,15 +1197,15 @@
         "kind": "sidebar",
         "frames": [
           {
-            "src": "/local-review-assets/day2/genshin-impact-pc-setup/image-01.jpg",
+            "src": "/media/day2/genshin-impact-pc-setup/image-01.jpg",
             "alt": "Genshin Impact banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/genshin-impact-pc-setup/image-02.jpg",
+            "src": "/media/day2/genshin-impact-pc-setup/image-02.jpg",
             "alt": "Genshin Impact banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/genshin-impact-pc-setup/image-03.jpg",
+            "src": "/media/day2/genshin-impact-pc-setup/image-03.jpg",
             "alt": "Genshin Impact banner image 3"
           }
         ],
@@ -1215,15 +1215,15 @@
         "kind": "sticky",
         "frames": [
           {
-            "src": "/local-review-assets/day2/genshin-impact-pc-setup/image-01.jpg",
+            "src": "/media/day2/genshin-impact-pc-setup/image-01.jpg",
             "alt": "Genshin Impact banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/genshin-impact-pc-setup/image-02.jpg",
+            "src": "/media/day2/genshin-impact-pc-setup/image-02.jpg",
             "alt": "Genshin Impact banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/genshin-impact-pc-setup/image-03.jpg",
+            "src": "/media/day2/genshin-impact-pc-setup/image-03.jpg",
             "alt": "Genshin Impact banner image 3"
           }
         ],
@@ -1285,8 +1285,8 @@
     "h1": "Zenless Zone Zero vs Genshin Impact: Which PC RPG?",
     "canonical": "https://riggamer.com/guides/zenless-zone-zero-vs-genshin-impact/",
     "hero": {
-      "poster": "/local-review-assets/day2/zenless-zone-zero-vs-genshin-impact/zenless-zone-zero-vs-genshin-impact-hero-poster.jpg",
-      "video": "/local-review-assets/day2/zenless-zone-zero-vs-genshin-impact/zenless-zone-zero-vs-genshin-impact-hero-preview.mp4",
+      "poster": "/media/day2/zenless-zone-zero-vs-genshin-impact/zenless-zone-zero-vs-genshin-impact-hero-poster.jpg",
+      "video": "/media/day2/zenless-zone-zero-vs-genshin-impact/zenless-zone-zero-vs-genshin-impact-hero-preview.mp4",
       "alt": "Zenless Zone Zero — game preview",
       "cta": "Get Started for Free",
       "videoPreviewOnly": true,
@@ -1298,15 +1298,15 @@
         "kind": "sidebar",
         "frames": [
           {
-            "src": "/local-review-assets/day2/zenless-zone-zero-vs-genshin-impact/zenless-zone-zero-vs-genshin-impact-agent-combat.png",
+            "src": "/media/day2/zenless-zone-zero-vs-genshin-impact/zenless-zone-zero-vs-genshin-impact-agent-combat.png",
             "alt": "Zenless Zone Zero banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/zenless-zone-zero-vs-genshin-impact/zenless-zone-zero-vs-genshin-impact-agent-roster.jpg",
+            "src": "/media/day2/zenless-zone-zero-vs-genshin-impact/zenless-zone-zero-vs-genshin-impact-agent-roster.jpg",
             "alt": "Zenless Zone Zero banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/zenless-zone-zero-vs-genshin-impact/zenless-zone-zero-vs-genshin-impact-hero-poster.jpg",
+            "src": "/media/day2/zenless-zone-zero-vs-genshin-impact/zenless-zone-zero-vs-genshin-impact-hero-poster.jpg",
             "alt": "Zenless Zone Zero banner image 3"
           }
         ],
@@ -1316,15 +1316,15 @@
         "kind": "sticky",
         "frames": [
           {
-            "src": "/local-review-assets/day2/zenless-zone-zero-vs-genshin-impact/zenless-zone-zero-vs-genshin-impact-city-exploration.jpg",
+            "src": "/media/day2/zenless-zone-zero-vs-genshin-impact/zenless-zone-zero-vs-genshin-impact-city-exploration.jpg",
             "alt": "Zenless Zone Zero banner image 1"
           },
           {
-            "src": "/local-review-assets/day2/zenless-zone-zero-vs-genshin-impact/zenless-zone-zero-vs-genshin-impact-agent-combat.png",
+            "src": "/media/day2/zenless-zone-zero-vs-genshin-impact/zenless-zone-zero-vs-genshin-impact-agent-combat.png",
             "alt": "Zenless Zone Zero banner image 2"
           },
           {
-            "src": "/local-review-assets/day2/zenless-zone-zero-vs-genshin-impact/zenless-zone-zero-vs-genshin-impact-training-hia.jpg",
+            "src": "/media/day2/zenless-zone-zero-vs-genshin-impact/zenless-zone-zero-vs-genshin-impact-training-hia.jpg",
             "alt": "Zenless Zone Zero banner image 3"
           }
         ],

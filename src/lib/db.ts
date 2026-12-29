@@ -17,7 +17,7 @@ export interface Article {
 
 export async function getArticlesByCategory(db: D1Database, cat: Cat): Promise<Article[]> {
   const r = await db
-    .prepare('SELECT * FROM articles WHERE cat = ? AND published = 1 ORDER BY id DESC')
+    .prepare('SELECT * FROM articles WHERE cat = ? AND published = 1 ORDER BY date DESC, slug ASC')
     .bind(cat)
     .all<Article>();
   return r.results;
@@ -32,7 +32,7 @@ export async function getArticleBySlug(db: D1Database, slug: string): Promise<Ar
 
 export async function getLatestArticles(db: D1Database, limit = 10): Promise<Article[]> {
   const r = await db
-    .prepare('SELECT * FROM articles WHERE published = 1 ORDER BY id DESC LIMIT ?')
+    .prepare('SELECT * FROM articles WHERE published = 1 ORDER BY date DESC, slug ASC LIMIT ?')
     .bind(limit)
     .all<Article>();
   return r.results;
@@ -40,7 +40,7 @@ export async function getLatestArticles(db: D1Database, limit = 10): Promise<Art
 
 export async function getRelatedByGame(db: D1Database, game: string, excludeSlug: string): Promise<Article[]> {
   const r = await db
-    .prepare('SELECT id, slug, title, cat, excerpt, date, readtime, img FROM articles WHERE game = ? AND slug != ? AND published = 1 ORDER BY id DESC LIMIT 5')
+    .prepare('SELECT id, slug, title, cat, excerpt, date, readtime, img FROM articles WHERE game = ? AND slug != ? AND published = 1 ORDER BY date DESC, slug ASC LIMIT 5')
     .bind(game, excludeSlug)
     .all<Article>();
   return r.results;

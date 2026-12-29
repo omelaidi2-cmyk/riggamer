@@ -9,8 +9,6 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=86400, stale-while-
 
 const { slug } = Astro.params;
 // DEV-only War Thunder review aliases; production article handling remains unchanged.
-if (import.meta.env.DEV && ["war-thunder-review"].includes(slug ?? "")) return new Response(null, {status:302, headers:{"Location":"/local-review/"+slug+"/","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
-if (import.meta.env.DEV && clusterArticles.some(a => a.slug === slug && a.category === "reviews")) return Astro.redirect("/local-review/" + slug + "/", 302);
 const db = Astro.locals.runtime.env.DB;
 
 const article = await getArticleBySlug(db, slug!);

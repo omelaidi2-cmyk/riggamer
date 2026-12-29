@@ -8,20 +8,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=3600, stale-while-r
 
 const db = Astro.locals.runtime?.env?.DB;
 const publishedArticles = db ? await getArticlesByCategory(db, 'setup') : [];
-// DEV-only War Thunder cards replace matching published records, without D1 updates.
-const warThunderDrafts = import.meta.env.DEV
-  ? (await import('../../data/local-review-day2.json')).default.filter(a => a.game === 'War Thunder' && a.category === 'setup').map(a => ({
-      slug: a.slug, title: a.h1, excerpt: a.description, cat: 'setup' as const,
-      date: 'Dec 29, 2026', readtime: Math.max(1, Math.ceil(a.body.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length / 220)),
-      img: a.hero.poster, game: a.game, score: undefined,
-    }))
-  : [];
-const warThunderDraftSlugs = new Set(warThunderDrafts.map(a => a.slug));
-const articles = [...warThunderDrafts, ...publishedArticles.filter(a => !warThunderDraftSlugs.has(a.slug))];
-if (import.meta.env.DEV && warThunderDrafts.length) {
-  Astro.response.headers.set('Cache-Control','no-store');
-  Astro.response.headers.set('X-Robots-Tag','noindex, nofollow');
-}
+const articles = publishedArticles;
 const featured  = articles[0];
 
 const PER_PAGE = 8;
@@ -35,7 +22,7 @@ const schemaBreadcrumb = { '@context':'https://schema.org','@type':'BreadcrumbLi
 ]};
 ---
 
-<Base noindex={import.meta.env.DEV && warThunderDrafts.length > 0} title="PC Setup & Hardware Guides — RigGamer" schema={schemaBreadcrumb} description="PC gaming setup guides on hardware choices, upgrades, peripherals, and performance." image="/media/enlisted-guides.jpg">
+<Base title="PC Setup & Hardware Guides — RigGamer" schema={schemaBreadcrumb} description="PC gaming setup guides on hardware choices, upgrades, peripherals, and performance." image="/media/enlisted-guides.jpg">
 
   <div class="max-w-7xl mx-auto px-4 py-8 space-y-10">
 
@@ -92,7 +79,7 @@ const schemaBreadcrumb = { '@context':'https://schema.org','@type':'BreadcrumbLi
               </div>
             </a>
           )}
-          <span class="text-xs font-mono text-[#ff5500]">// RIG BENCHMARK · {featured.readtime} MIN READ · {warThunderDraftSlugs.has(featured.slug) ? 'SYSTEM REQUIREMENTS' : 'CAPFRAMEX LOGGED'}</span>
+          <span class="text-xs font-mono text-[#ff5500]">// RIG BENCHMARK · {featured.readtime} MIN READ · {featured.slug === 'war-thunder-system-requirements' ? 'SYSTEM REQUIREMENTS' : 'CAPFRAMEX LOGGED'}</span>
           <h2 class="text-2xl font-bold text-white">{featured.title}</h2>
           {featured.excerpt && <p class="text-xs text-white/60 leading-relaxed">{featured.excerpt}</p>}
           <a href={`/setup/${featured.slug}/`} target="_blank" rel="noopener noreferrer" class="inline-flex items-center space-x-2 bg-[#ff5500] hover:bg-[#e04b00] text-black font-bold font-mono text-xs px-4 py-2.5 rounded transition-colors">
@@ -181,7 +168,7 @@ const schemaBreadcrumb = { '@context':'https://schema.org','@type':'BreadcrumbLi
         </div>
         <div class="bg-[#111318] border border-white/10 rounded p-4 font-mono text-xs space-y-3">
           <div class="text-[#ff5500] font-bold pb-2 border-b border-white/10">⚙ TOP SETUP PICKS</div>
-          {articles.filter(a => !warThunderDraftSlugs.has(a.slug)).slice(0, 5).map((a, i) => (
+          {articles.filter(a => a.slug !== featured?.slug).slice(0, 5).map((a, i) => (
             <a href={`/setup/${a.slug}/`} target="_blank" rel="noopener noreferrer" class="flex items-start gap-3 group">
               <span class="text-white/30 font-bold w-6 shrink-0">{String(i+1).padStart(2,'0')}</span>
               <span class="text-white/70 group-hover:text-white transition-colors leading-tight">{a.title}</span>
