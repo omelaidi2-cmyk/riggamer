@@ -80,6 +80,34 @@ export const GET: APIRoute = ({ params, request }) => {
     return new Response(null,{status:302,headers:{Location:location,"Cache-Control":"no-store, no-cache, must-revalidate"}});
   }
 
+  if (slug === 'war-thunder') {
+    const desktop = !/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent);
+    const compatible = desktop && (isWindows || /Macintosh|Mac OS X/i.test(userAgent));
+    const eligible = country && marketGame?.offerId === '20259' && marketUrl;
+    return new Response(null, { status: 302, headers: {
+      Location: compatible && eligible ? marketUrl : returnToArticle,
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+    }});
+  }
+
+  // Enlisted offer #20258: verified active WW / Windows desktop CPP on 2026-12-29.
+  // Dev localhost has no Cloudflare country. Use only the verified WW inventory
+  // for that missing-country case; never synthesize a country for production.
+  if (slug === 'enlisted') {
+    const windowsDesktop = isWindows && !/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent);
+    const expected = affiliateDestinations.enlisted;
+    const validCountry = /^[A-Z]{2}$/.test(country) && !['XX', 'ZZ'].includes(country);
+    const marketEligible = validCountry && marketGame?.offerId === '20258' && marketUrl === expected;
+    const worldwide = getTopGamesForCountry('WW').find((game) => game.slug === 'enlisted');
+    const localWithoutCountry = import.meta.env.DEV && localGeoPreview === null && !country
+      && worldwide?.offerId === '20258' && MARKET_TRACKING_BY_OFFER['20258'] === expected;
+    const location = windowsDesktop && (marketEligible || localWithoutCountry) ? expected : returnToArticle;
+    return new Response(null, { status: 302, headers: {
+      'Location': location,
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+    }});
+  }
+
   const destination = country === 'MA'
     ? (marketGame ? (marketUrl && isWindows ? marketUrl : returnToArticle) : (url && isWindows ? url : returnToArticle))
     : (marketUrl && isWindows ? marketUrl : returnToArticle);

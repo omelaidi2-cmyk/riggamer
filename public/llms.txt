@@ -1,19 +1,43 @@
 # RigGamer — PC Gaming Guides, News & Reviews
 # https://riggamer.com
 
-RigGamer is an independent PC gaming editorial desk covering free-to-play games, hardware benchmarks, tier lists, and patch notes. All reviews are scored on our own rigs with no sponsored content.
+RigGamer is an independent PC gaming editorial site covering free-to-play games, hardware setup, guides, reviews, and updates. Articles may include disclosed affiliate links. A page describes its research method; hands-on testing or measured benchmarks are claimed only when performed.
 
 ## Sections
 - Guides & Tier Lists: https://riggamer.com/guides/
 - News & Patch Radar: https://riggamer.com/news/
 - Benchmarks & Reviews: https://riggamer.com/reviews/
 - PC Setup & Hardware: https://riggamer.com/setup/
+- Game Hubs: https://riggamer.com/games/
+- Top Games Collection: https://riggamer.com/games/top-games/
 
 ## Games Covered
+- Top Games (Windows PC collection)
+  - Best PC Games to Play: https://riggamer.com/guides/best-pc-games-to-play/
+  - New PC Games to Play Right Now: https://riggamer.com/news/new-pc-games-to-play-right-now/
+  - Download PC Games Safely: https://riggamer.com/guides/how-to-download-pc-games-safely/
+- Genshin Impact (Open-World RPG, PC)
+  - Review: https://riggamer.com/reviews/genshin-impact-review/
+  - Beginner Guide: https://riggamer.com/guides/genshin-impact-beginner-guide/
+  - PC Setup: https://riggamer.com/guides/genshin-impact-pc-setup/
+- Zenless Zone Zero (Action RPG, PC)
+  - Review: https://riggamer.com/reviews/zenless-zone-zero-review/
+  - PC Requirements: https://riggamer.com/guides/zenless-zone-zero-pc-requirements/
+  - Zenless vs Genshin: https://riggamer.com/guides/zenless-zone-zero-vs-genshin-impact/
 - Arknights: Endfield (Strategy RPG, PC)
 - Neverness to Everness (Urban Open World, PC)
 - War Thunder (Military Sim, PC)
+  - Review: https://riggamer.com/reviews/war-thunder-review/
+  - Best Nation: https://riggamer.com/guides/war-thunder-best-nation/
+  - Beginner Guide: https://riggamer.com/guides/war-thunder-beginner-guide/
+  - System Requirements: https://riggamer.com/setup/war-thunder-system-requirements/
+  - Update: https://riggamer.com/news/war-thunder-new-vehicles/
 - Enlisted (Tactical FPS, PC)
+  - Review: https://riggamer.com/reviews/enlisted-review/
+  - Beginner Guide: https://riggamer.com/guides/enlisted-beginner-squad-guide/
+  - PC Download: https://riggamer.com/guides/enlisted-download-pc/
+  - Free-to-Play Guide: https://riggamer.com/guides/enlisted-free-to-play/
+  - Update: https://riggamer.com/news/enlisted-update-air/
 - RAID: Shadow Legends (Turn-Based RPG)
 - Rise of Kingdoms (Strategy 4X)
 - Star Trek Fleet Command (Sci-Fi 4X, Windows & Mac)

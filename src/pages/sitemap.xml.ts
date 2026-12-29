@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getArticlesByCategory } from '../lib/db';
+import { affiliateGames, normalizeGameName } from '../data/affiliate-games';
 
 export const prerender = false;
 
@@ -17,6 +18,8 @@ export const GET: APIRoute = async ({ locals }) => {
 
   const staticUrls = [
     { loc: `${base}/`,         priority: '1.0', changefreq: 'daily' },
+    { loc: `${base}/games/`,   priority: '0.8', changefreq: 'daily' },
+    { loc: `${base}/games/top-games/`, priority: '0.8', changefreq: 'weekly' },
     { loc: `${base}/guides/`,  priority: '0.8', changefreq: 'daily' },
     { loc: `${base}/news/`,    priority: '0.8', changefreq: 'daily' },
     { loc: `${base}/reviews/`, priority: '0.8', changefreq: 'weekly' },
@@ -33,7 +36,16 @@ export const GET: APIRoute = async ({ locals }) => {
     changefreq: 'weekly',
   }));
 
-  const allUrls = [...staticUrls, ...articleUrls];
+  const gamesWithArticles = new Set(
+    [...guides, ...news, ...reviews, ...setup]
+      .map(article => article.game && normalizeGameName(article.game))
+      .filter((game): game is string => Boolean(game)),
+  );
+  const gameHubUrls = affiliateGames
+    .filter(game => [game.name, ...game.aliases].some(name => gamesWithArticles.has(normalizeGameName(name))))
+    .map(game => ({ loc: `${base}/games/${game.slug}/`, priority: '0.6', changefreq: 'weekly' }));
+
+  const allUrls = [...staticUrls, ...gameHubUrls, ...articleUrls];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

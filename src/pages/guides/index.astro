@@ -7,7 +7,19 @@ import { getArticlesByCategory } from '../../lib/db';
 Astro.response.headers.set('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
 
 const db = Astro.locals.runtime?.env?.DB;
-const allArticles = db ? await getArticlesByCategory(db, 'guides') : [];
+const publishedArticles = db ? await getArticlesByCategory(db, 'guides') : [];
+// Local review only: include the six approved-for-review draft guides without database changes.
+const reviewGuides = import.meta.env.DEV
+  ? (await import('../../data/local-review-day2.json')).default.filter(a => a.day2 && a.category === 'guides').map(a => ({
+      slug: a.slug, title: a.h1, excerpt: a.description, cat: 'guides' as const,
+      date: 'Dec 29, 2026', readtime: Math.max(1, Math.ceil(a.body.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length / 220)),
+      img: a.hero.poster, game: a.game,
+    }))
+  : [];
+const reviewSlugs = new Set(reviewGuides.map(a => a.slug));
+const allArticles = [...reviewGuides, ...publishedArticles.filter(a => !reviewSlugs.has(a.slug))];
+const articleHref = (slug: string) => reviewSlugs.has(slug) ? '/local-review/' + slug + '/' : '/guides/' + slug + '/';
+if (import.meta.env.DEV) Astro.response.headers.set('Cache-Control', 'no-store');
 const games = [...new Set(
   allArticles
     .map((article) => article.game?.trim())
@@ -123,7 +135,7 @@ const schemaBreadcrumb = {
         </div>
 
         <article class="grid overflow-hidden rounded-xl border border-white/10 bg-[#111318] lg:grid-cols-2">
-          <a href={'/guides/' + featured.slug + '/'} class="group relative block min-h-56 overflow-hidden bg-[#0c0e12] sm:min-h-72">
+          <a href={articleHref(featured.slug)} target="_blank" rel="noopener noreferrer" class="group relative block min-h-56 overflow-hidden bg-[#0c0e12] sm:min-h-72">
             {featured.img ? (
               <img
                 src={featured.img}
@@ -144,7 +156,7 @@ const schemaBreadcrumb = {
                 {featured.game && <span class="text-white/55">{featured.game}</span>}
               </div>
               <h3 id="featured-guide-title" class="mt-4 text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl">
-                <a href={'/guides/' + featured.slug + '/'} class="transition hover:text-[#ff7133]">
+                <a href={articleHref(featured.slug)} target="_blank" rel="noopener noreferrer" class="transition hover:text-[#ff7133]">
                   {featured.title}
                 </a>
               </h3>
@@ -157,7 +169,7 @@ const schemaBreadcrumb = {
             <div class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
               <span class="text-xs text-white/50">{featured.readtime} min read · {featured.date}</span>
               <a
-                href={'/guides/' + featured.slug + '/'}
+                href={articleHref(featured.slug)}
                 class="inline-flex min-h-10 items-center rounded-md bg-[#ff5500] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wide text-white transition hover:bg-[#e84d00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 Read the guide <span aria-hidden="true" class="ml-2">→</span>
@@ -185,7 +197,7 @@ const schemaBreadcrumb = {
         <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {rest.map((article) => (
             <article class="group flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#111318] transition hover:-translate-y-0.5 hover:border-[#ff5500]/60">
-              <a href={'/guides/' + article.slug + '/'} class="relative block aspect-[16/9] overflow-hidden bg-[#0c0e12]">
+              <a href={articleHref(article.slug)} target="_blank" rel="noopener noreferrer" class="relative block aspect-[16/9] overflow-hidden bg-[#0c0e12]">
                 {article.img ? (
                   <img
                     src={article.img}
@@ -207,7 +219,7 @@ const schemaBreadcrumb = {
                   <span>{article.readtime} min read</span>
                 </div>
                 <h3 class="mt-3 text-lg font-bold leading-snug text-white">
-                  <a href={'/guides/' + article.slug + '/'} class="transition hover:text-[#ff7133]">
+                  <a href={articleHref(article.slug)} target="_blank" rel="noopener noreferrer" class="transition hover:text-[#ff7133]">
                     {article.title}
                   </a>
                 </h3>
@@ -217,7 +229,7 @@ const schemaBreadcrumb = {
                   </p>
                 )}
                 <a
-                  href={'/guides/' + article.slug + '/'}
+                  href={articleHref(article.slug)}
                   class="mt-auto inline-flex items-center pt-5 font-mono text-xs font-bold uppercase tracking-wide text-[#ff7133] transition group-hover:text-white"
                 >
                   Read guide <span aria-hidden="true" class="ml-2">→</span>

@@ -1,11 +1,15 @@
 ---
+import { devArticleLinks } from "../lib/devArticleLinks";
+import DevArticleLinks from "./DevArticleLinks.astro";
 import Base from '../layouts/Base.astro';
+import NavBar from './NavBar.astro';
 import Banner from '../components/Banner.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import EnlistedGuideCTA from '../components/EnlistedGuideCTA.astro';
 import type { Article } from '../lib/db';
 import { getNewsImageAlt, getNewsImageSrcSet } from '../lib/news-image-meta';
-import { getAffiliateGameSlug } from '../data/affiliate-games';
+import { toIsoDate } from '../lib/article-date';
+import { affiliateDestinations, getAffiliateGameSlug } from '../data/affiliate-games';
 import { getArticleBodyInEnglish } from '../data/article-language';
 
 export interface Props {
@@ -35,13 +39,51 @@ const BANNER_IMGS: Record<string, BannerSet> = {
 const DEFAULT_BANNER: BannerSet = {};
 
 const gameSlug   = game ? getAffiliateGameSlug(game) ?? null : null;
-const playUrl    = gameSlug ? `/play/${gameSlug}` : null;
+const playUrl    = gameSlug && (affiliateDestinations[gameSlug] || gameSlug === 'raid-shadow-legends') ? `/play/${gameSlug}` : null;
 const isGuide = cat === 'guides';
+// The full Enlisted V4 cluster uses the approved game-specific visuals and editorial anchors.
+// A legacy summary-only record retains its prior presentation until the real body exists.
+const isEnlistedCluster = gameSlug === 'enlisted' && Boolean(articleBody?.trim()) && [
+  'enlisted-review', 'enlisted-beginner-squad-guide', 'enlisted-download-pc',
+  'enlisted-free-to-play', 'enlisted-update-air',
+].includes(slug);
+// DEV-only technical preview from the official silent publisher clip; advertiser approval required before any live use.
+const enlistedPillarVideoPreview = import.meta.env.DEV && isEnlistedCluster && slug === "enlisted-review";
+const enlistedHeroAlts: Record<string, string> = {
+  "enlisted-review": "Enlisted game review 2027: official winter key art with game logo and a squad in a snowy setting.",
+  "enlisted-beginner-squad-guide": "Enlisted gameplay guide 2027: official Berlin artwork with squad characters, vehicles and game logo.",
+  "enlisted-download-pc": "Enlisted PC download guide 2027: official D-Day remaster key art showing aircraft and game soldiers.",
+  "enlisted-free-to-play": "Enlisted free-to-play guide 2027: official Stalingrad artwork showing the game logo and battle scene.",
+  "enlisted-update-air": "Enlisted air combat update 2026: official Fire and Flight event illustration with aircraft and character."
+};
+const enlistedSeoTitles: Record<string, string> = {
+  'enlisted-review': 'Enlisted Game Review 2027: Is It Worth Playing?',
+  'enlisted-beginner-squad-guide': 'Enlisted Gameplay Guide 2027: First Squads',
+  'enlisted-download-pc': 'Enlisted Download for PC 2027: Steam or Launcher',
+  'enlisted-free-to-play': 'Is Enlisted Free to Play? Free vs Premium 2027',
+  'enlisted-update-air': 'Enlisted Update: Air Combat Going Into 2027',
+};
+const warThunderSeoTitles: Record<string, string> = {
+  'war-thunder-review': 'War Thunder Review 2027: Is It Worth Playing? | RigGamer',
+  'war-thunder-best-nation': 'War Thunder: Best Nation to Grind in 2027 | RigGamer',
+  'war-thunder-beginner-guide': 'War Thunder Beginner Guide 2027: Start Free on PC | RigGamer',
+  'war-thunder-system-requirements': 'War Thunder System Requirements 2027: Can Your PC Run It?',
+  'war-thunder-new-vehicles': 'War Thunder Update: Spectre 35, New Vehicles & 2027 Event | RigGamer',
+};
+const enlistedHeroCtas: Record<string, string> = {
+  'enlisted-review': 'PLAY ENLISTED FOR FREE',
+  'enlisted-beginner-squad-guide': 'START YOUR FIRST SQUAD',
+  'enlisted-download-pc': 'GET STARTED ON PC',
+  'enlisted-free-to-play': 'PLAY FOR FREE',
+  'enlisted-update-air': 'EXPLORE THE UPDATE',
+};
 const promoBannerImgs = gameSlug ? (BANNER_IMGS[gameSlug] ?? DEFAULT_BANNER) : DEFAULT_BANNER;
-const bannerImgs = isGuide && game && img
+const bannerImgs: BannerSet = isEnlistedCluster
+  ? { wide: '/media/enlisted-cluster/enlisted-banner-wide.gif', box: '/media/enlisted-cluster/enlisted-banner-square.gif', overlay: true, alt: 'Enlisted official game artwork rotating through three scenes' }
+  : isGuide && game && img
   ? { wide: img, box: img, overlay: true, alt: `${title} — ${game} guide artwork.` }
   : promoBannerImgs;
-const neutralDescription = isGuide
+const neutralDescription = isGuide && !isEnlistedCluster
   ? excerpt.replace(/\binstall(?:ing)?\b/gi, 'try').replace(/\bplay for free\b/gi, 'explore the game').replace(/\bget started\b/gi, 'read this guide')
   : excerpt;
 
@@ -60,10 +102,10 @@ const scoreClass = scoreNum
 
 const isReview = cat === 'reviews';
 const isNews = cat === 'news';
-const hasGameGuideHero = isGuide && Boolean(game && img && gameSlug);
+const hasGameGuideHero = Boolean(img);
 const gameGuideDescription = neutralDescription;
 const tocLabel = isNews ? 'In this report' : isGuide ? 'In this guide' : 'In this article';
-const imageAlt = isNews ? getNewsImageAlt(slug, title) : title;
+const imageAlt = isEnlistedCluster ? (enlistedHeroAlts[slug] ?? title) : isNews ? getNewsImageAlt(slug, title) : title;
 const imageSrcSet = isNews ? getNewsImageSrcSet(img) : undefined;
 
 // Build a usable contents list from the article headings. Add anchor IDs where older
@@ -95,7 +137,7 @@ const tocItems = bodyTocItems;
 const bodyAuthorMatch = articleBody
   ? articleBody.match(/"@type":\s*"Person",\s*"name":\s*"([^"]+)"/)
   : null;
-const authorName = editor ?? (bodyAuthorMatch ? bodyAuthorMatch[1] : 'RigGamer Desk');
+const authorName = isEnlistedCluster ? 'Owen Nash' : editor ?? (bodyAuthorMatch ? bodyAuthorMatch[1] : 'RigGamer Desk');
 const authorInitials = authorName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
 
 let headingIndex = 0;
@@ -128,10 +170,11 @@ function normalizeAffiliateCtas(html: string) {
       `<a href="${path}" class="cta-btn" target="_blank" rel="nofollow sponsored noopener">GET STARTED FOR FREE →</a>`,
   );
 }
-const bodyWithAffiliateCtas = bodyWithoutDisclosure ? normalizeAffiliateCtas(bodyWithoutDisclosure) : null;
+// Enlisted has carefully placed and written contextual text links, not stand-alone generic buttons.
+const bodyWithAffiliateCtas = bodyWithoutDisclosure ? (isEnlistedCluster ? bodyWithoutDisclosure : normalizeAffiliateCtas(bodyWithoutDisclosure)) : null;
 function extractInternalLinkParagraphs(html: string) {
   const links: { href: string; title: string }[] = [];
-  if (!isGuide || !/<h2\b/i.test(html)) return { html, links };
+  if (!isGuide || isEnlistedCluster || !/<h2\b/i.test(html)) return { html, links };
   const stripped = html.replace(/<p\b[^>]*>[\s\S]*?<\/p>/gi, (paragraph) => {
     const matches = [...paragraph.matchAll(/<a\b[^>]*href=(["'])(\/(?:guides|reviews|news|setup)\/[^"']+)\1[^>]*>([\s\S]*?)<\/a>/gi)];
     if (!matches.length) return paragraph;
@@ -152,7 +195,7 @@ const movedInternalLinks = extractedBodyLinks?.links ?? [];
 const relatedLinkLimit = Math.max(0, MAX_EDITORIAL_INTERNAL_LINKS - inlineInternalLinkCount - movedInternalLinks.length);
 const movedSlugs = movedInternalLinks.map((link) => link.href.split('/').filter(Boolean).at(-1) ?? '');
 const seenRelatedSlugs = new Set([slug, ...movedSlugs]);
-const relatedArticles = [...crossLinks, ...readNext]
+const relatedArticles = (crossLinks.length > 0 ? crossLinks : readNext)
   .filter((item) => {
     if (seenRelatedSlugs.has(item.slug)) return false;
     seenRelatedSlugs.add(item.slug);
@@ -182,8 +225,24 @@ const distributedGuideLinks = [
   ...movedInternalLinks,
   ...relatedArticles.map((item) => ({ href: `/${item.cat}/${item.slug}/`, title: item.title })),
 ];
-if (isGuide && cleanBody) cleanBody = distributeRelatedLinks(cleanBody, distributedGuideLinks);
+if (isGuide && !isEnlistedCluster && cleanBody) cleanBody = distributeRelatedLinks(cleanBody, distributedGuideLinks);
 const hasArticleBody = Boolean(cleanBody?.trim());
+function visualArticleBody(html: string | null | undefined) {
+  if (!html || !playUrl || !bannerImgs.wide || /class=["'][^"']*(?:cta-banner|rg-inline-visual)/i.test(html)) return html;
+  const headCount = (html.match(/<h2\b/gi) || []).length;
+  if (headCount < 3) return html;
+  const positions = new Set(headCount >= 7 ? [3, 5, 7] : headCount >= 5 ? [3, 5] : [2]);
+  const escape = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const ctas = ['GET STARTED FOR FREE', 'PLAY ON PC', 'EXPLORE THE GAME'];
+  let heading = 0, cta = 0;
+  return html.replace(/<h2\b/gi, (tag) => {
+    heading++;
+    if (!positions.has(heading)) return tag;
+    const label = ctas[cta++ % ctas.length];
+    return `<a class="rg-inline-visual cta-banner" href="${escape(playUrl)}" target="_blank" rel="nofollow sponsored noopener noreferrer" aria-label="${escape((game || 'Game') + ' - ' + label)}"><img src="${escape(bannerImgs.wide!)}" alt="" loading="lazy" decoding="async"><span class="rg-inline-visual-copy"><b>${escape(game || '')}</b><span>${label}</span></span></a>${tag}`;
+  });
+}
+
 const relatedHeading = crossLinks.length > 0
   ? `More on ${game ?? 'this game'}`
   : isNews ? 'More news' : isGuide ? 'Continue learning' : 'Read next';
@@ -192,7 +251,7 @@ const base = 'https://riggamer.com';
 const articleUrl = `${base}/${cat}/${slug}/`;
 const imgAbsolute = img ? (img.startsWith('http') ? img : `${base}${img}`) : `${base}/media/hero-battlefield.png`;
 
-const isoDate = date ? (() => { const d = new Date(date); return isNaN(d.getTime()) ? undefined : d.toISOString().split('T')[0]; })() : undefined;
+const isoDate = toIsoDate(date);
 
 const schemaBreadcrumb = {
   '@context': 'https://schema.org',
@@ -212,6 +271,7 @@ const schemaArticle = isReview ? {
   url: articleUrl,
   image: imgAbsolute,
   ...(isoDate && { datePublished: isoDate }),
+  ...(isEnlistedCluster && { dateModified: '2026-12-29' }),
   author: { '@type': 'Person', name: authorName },
   publisher: { '@type': 'Organization', name: 'RigGamer', url: base },
   itemReviewed: { '@type': 'VideoGame', name: game ?? title },
@@ -226,14 +286,16 @@ const schemaArticle = isReview ? {
   url: articleUrl,
   image: imgAbsolute,
   ...(isoDate && { datePublished: isoDate }),
+  ...(isEnlistedCluster && { dateModified: '2026-12-29' }),
   author: { '@type': 'Person', name: authorName },
   publisher: { '@type': 'Organization', name: 'RigGamer', url: base },
 };
 ---
 
-<Base title={`${title} — RigGamer`} description={neutralDescription} preloadImg={img} schema={[schemaBreadcrumb, schemaArticle]} noindex={!hasArticleBody}>
+<Base title={isEnlistedCluster ? (enlistedSeoTitles[slug] ?? `${title} — RigGamer`) : gameSlug === 'war-thunder' ? (warThunderSeoTitles[slug] ?? `${title} — RigGamer`) : `${title} — RigGamer`} description={neutralDescription} preloadImg={img} schema={[schemaBreadcrumb, schemaArticle]} noindex={!hasArticleBody} noNav={true}>
+  <div class="local-header"><NavBar /></div>
 
-  <div class="rg-article-wrap">
+  <div class="rg-article-wrap rg-unified-article">
     <div class="wrap">
 
       <!-- Breadcrumb -->
@@ -246,7 +308,7 @@ const schemaArticle = isReview ? {
       </nav>
 
       {hasGameGuideHero && (
-        <section class="rg-guide-hero" aria-labelledby="rg-guide-hero-title">
+        <section class:list={["rg-guide-hero", isEnlistedCluster && "rg-enlisted-hero", enlistedPillarVideoPreview && "rg-enlisted-pillar-video-preview", isEnlistedCluster && slug === "enlisted-free-to-play" && "rg-enlisted-hero--logo-left"]} aria-labelledby="rg-guide-hero-title">
           {imageSrcSet ? (
             <picture class="rg-guide-hero__media">
               <source srcset={imageSrcSet} sizes="(max-width: 768px) 100vw, 1200px" type="image/webp" />
@@ -255,17 +317,95 @@ const schemaArticle = isReview ? {
           ) : (
             <img class="rg-guide-hero__media" src={img} alt={imageAlt} loading="eager" fetchpriority="high" decoding="async" />
           )}
+          {enlistedPillarVideoPreview && (
+            <>
+              <video class="rg-enlisted-pillar-preview-video" data-preview-src="/local-review-assets/enlisted-review-video/hero-preview-7s.mp4" muted autoplay loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <img class="rg-enlisted-pillar-preview-logo" data-preview-logo-src="/local-review-assets/enlisted-review-video/official-enlisted-logo.png" width="4096" height="2908" alt="" aria-hidden="true" hidden decoding="async" />
+              <button class="rg-enlisted-pillar-preview-toggle" type="button" aria-label="Pause background video" hidden>Pause video</button>
+            </>
+          )}
           <div class="rg-guide-hero__shade" aria-hidden="true"></div>
           <div class="rg-guide-hero__content">
-            <p class="rg-guide-hero__eyebrow">{game} game guide</p>
+            <p class="rg-guide-hero__eyebrow">{game ? `${game} · ${catLabel}` : catLabel}</p>
             <h1 id="rg-guide-hero-title">{title}</h1>
             <p class="rg-guide-hero__description">{gameGuideDescription}</p>
-            <a class="rg-guide-hero__cta" href={playUrl ?? `/${cat}/`} target="_blank" rel="nofollow sponsored noopener">
-              GET STARTED FOR FREE <span aria-hidden="true">↗</span>
-            </a>
+            {playUrl && <a class="rg-guide-hero__cta" href={playUrl} target="_blank" rel="nofollow sponsored noopener noreferrer">
+              {isEnlistedCluster ? enlistedHeroCtas[slug] : "GET STARTED FOR FREE"} <span aria-hidden="true">↗</span>
+            </a>}
+            {score && <p class="rg-unified-score">{score} / 10</p>}
           </div>
         </section>
       )}
+
+      {enlistedPillarVideoPreview && <script is:inline>
+        (() => {
+          const hero = document.querySelector('.rg-enlisted-pillar-video-preview');
+          if (!hero) return;
+          const video = hero.querySelector('video[data-preview-src]');
+          const logo = hero.querySelector('img[data-preview-logo-src]');
+          const toggle = hero.querySelector('.rg-enlisted-pillar-preview-toggle');
+          const motion = window.matchMedia('(min-width: 901px) and (prefers-reduced-motion: no-preference)');
+          const connection = navigator.connection;
+          const allowed = () => motion.matches && !connection?.saveData && !['slow-2g', '2g'].includes(connection?.effectiveType);
+          let inView = false, userPaused = false, started = false, preparing = false, ready = false;
+          let failed = false;
+          video.muted = true;
+          const hideMotion = () => {
+            video.pause();
+            hero.classList.remove('rg-enlisted-pillar-video-visible');
+            logo.hidden = true;
+            toggle.hidden = true;
+          };
+          const showMotion = () => {
+            if (!allowed() || failed) return;
+            hero.classList.add('rg-enlisted-pillar-video-visible');
+            logo.hidden = false;
+            toggle.hidden = false;
+          };
+          const sync = async () => {
+            if (!allowed()) { hideMotion(); return; }
+            if (failed || !inView || document.hidden || userPaused || !ready) { video.pause(); return; }
+            if (!started && !preparing) {
+              preparing = true;
+              try {
+                logo.src = logo.dataset.previewLogoSrc;
+                if (logo.decode) await logo.decode();
+                if (!allowed() || !inView || document.hidden) return;
+                // No video URL is assigned before the critical page load, idle scheduling and visibility checks.
+                video.src = video.dataset.previewSrc;
+                started = true;
+              } catch (_) { failed = true; hideMotion(); return; }
+              finally { preparing = false; }
+            }
+            if (started) { try { await video.play(); } catch (_) { hideMotion(); } }
+          };
+          video.addEventListener('playing', showMotion);
+          video.addEventListener('error', () => { failed = true; hideMotion(); });
+          toggle.addEventListener('click', () => {
+            userPaused = !userPaused;
+            toggle.textContent = userPaused ? 'Play video' : 'Pause video';
+            toggle.setAttribute('aria-label', userPaused ? 'Play background video' : 'Pause background video');
+            if (userPaused) video.pause(); else sync();
+          });
+          motion.addEventListener('change', sync);
+          document.addEventListener('visibilitychange', sync);
+          const prepare = () => {
+            const idle = () => {
+              ready = true;
+              if ('IntersectionObserver' in window) {
+                new IntersectionObserver((entries) => {
+                  inView = entries.some(entry => entry.isIntersecting);
+                  sync();
+                }, { threshold: 0.15 }).observe(hero);
+              } else { inView = true; sync(); }
+            };
+            if ('requestIdleCallback' in window) requestIdleCallback(idle, { timeout: 1500 });
+            else setTimeout(idle, 500);
+          };
+          if (document.readyState === 'complete') prepare();
+          else window.addEventListener('load', prepare, { once: true });
+        })();
+      </script>}
 
       <!-- Article head — pleine largeur -->
       {!hasGameGuideHero && <div class="rg-article-head">
@@ -331,7 +471,7 @@ const schemaArticle = isReview ? {
           {hasArticleBody ? (
 
             /* ── Article avec vrai contenu D1 ── */
-            <Fragment set:html={cleanBody} />
+            <Fragment set:html={devArticleLinks(visualArticleBody(cleanBody),title)} />
 
           ) : (
             <section class="rg-summary-only" aria-labelledby="summary-only-title">
@@ -343,14 +483,15 @@ const schemaArticle = isReview ? {
             </section>
           )}
 
-          {isGuide && slug === 'enlisted-beginner-squad-guide' && <EnlistedGuideCTA />}
+          {isGuide && slug === 'enlisted-beginner-squad-guide' && !isEnlistedCluster && <EnlistedGuideCTA />}
 
           <!-- Author bio -->
           <div class="rg-author-end">
             <div class="rg-author-end-av">{authorInitials}</div>
             <div class="rg-author-end-info">
               <div class="rg-author-end-name">{authorName}</div>
-              <div class="rg-author-end-role">{isNews ? 'News desk' : isGuide ? 'Guide desk' : 'Editorial team'} · RigGamer</div>
+              <div class="rg-author-end-role">{isEnlistedCluster ? 'Enlisted editorial desk' : isNews ? 'News desk' : isGuide ? 'Guide desk' : 'Editorial team'} · RigGamer</div>
+              {isEnlistedCluster && <p class="rg-author-end-bio">PC game guides, features and progression coverage based on documented publisher information. Updated December 29, 2026.</p>}
             </div>
           </div>
 
@@ -358,7 +499,7 @@ const schemaArticle = isReview ? {
 
         <!-- Sidebar sticky — 300x250 + skyscraper 160x600 — les deux fixes pendant tout le scroll -->
         <aside class="rg-article-side">
-          <Banner
+          {playUrl && bannerImgs.box && <Banner
             slug={gameSlug ?? 'nte'}
             size="box"
             href={playUrl ?? undefined}
@@ -370,7 +511,7 @@ const schemaArticle = isReview ? {
             overlay={Boolean(bannerImgs.overlay)}
             videoVariants={Boolean(bannerImgs.video)}
             ctaText="PLAY FREE NOW"
-          />
+          />}
           {tocItems.length > 1 && (
             <nav class="rg-toc" aria-label={tocLabel}>
               <span class="rg-toc-title">{tocLabel}</span>
@@ -400,10 +541,79 @@ const schemaArticle = isReview ? {
     </div>
   </div>
 
+<DevArticleLinks />
 </Base>
 
+<style is:global>
+/* Same approved header and scroll behavior as the Top Games article preview. */
+.local-header{position:sticky;top:0;z-index:40;background:rgba(8,9,11,.95);backdrop-filter:blur(10px)}.local-header header.sticky{position:static;bottom:auto;left:auto;transform:none;z-index:auto;box-shadow:none;display:block;padding:0;border-bottom:1px solid #161a22;background:transparent}.local-header header>div{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1280px;height:65px;margin:auto;padding:0 32px}.local-header header>div>a{display:flex;align-items:center;gap:10px;flex-shrink:0;font:900 18px/1.4 ui-monospace,monospace;letter-spacing:-.03em}.local-header header>div>a>div{width:28px;height:28px;display:flex;align-items:center;justify-content:center}.local-header header>div>a svg{width:16px;height:16px}.local-header header nav[aria-label="Main navigation"]{display:flex;align-items:center;gap:24px;white-space:nowrap}.local-header header nav[aria-label="Main navigation"] a{font:12px/1.5 ui-monospace,monospace;letter-spacing:.16em;color:#8b949e;padding:8px 4px;text-transform:uppercase}.local-header header nav a:hover{color:#ff5500}.local-header header>div>div:last-child{display:flex;align-items:center;gap:12px;flex-shrink:0}.local-header header form[role="search"]{display:flex;position:relative;align-items:center}.local-header header label.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.local-header #rg-search-desktop{width:208px;color:#fff;background:rgba(18,21,28,.9);border:1px solid #232733;padding:8px 36px 8px 12px;font:11px/1.5 ui-monospace,monospace;letter-spacing:.06em}.local-header header input:focus{outline:1px solid #ff5500}.local-header header form button{background:transparent;color:#9ca3af;border:0;position:absolute;right:0;top:0;height:100%;width:36px;cursor:pointer}.local-header header form svg{width:16px;height:16px}.local-header header>div>div:last-child>a{display:inline-flex;align-items:center;justify-content:center;background:#c94400;color:white;font:900 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;padding:8px 16px;white-space:nowrap}.local-header header button[aria-controls="rg-mobile-nav"]{display:none;padding:8px;color:#cbd5e1;background:transparent;border:1px solid rgba(255,255,255,.1);border-radius:4px}.local-header header button[aria-controls="rg-mobile-nav"] svg{width:20px;height:20px}.local-header #rg-mobile-nav{padding:16px;background:#08090b;border-top:1px solid #161a22}.local-header #rg-mobile-nav.hidden{display:none}.local-header #rg-mobile-nav>a{display:block;padding:8px 0;color:#ddd;font:12px/1.5 ui-monospace,monospace;letter-spacing:.06em}.local-header #rg-mobile-nav form{display:flex;gap:8px;border-top:1px solid #333;padding-top:12px}.local-header #rg-search-mobile{flex:1;min-width:0;background:#111318;color:#fff;border:1px solid #444;padding:10px;font-size:12px}.local-header #rg-mobile-nav form button{position:static;width:auto;height:auto;background:#ff5500;color:#fff;padding:8px 14px;font-weight:bold}.local-header #rg-mobile-nav>div:last-child>a{display:block;text-align:center;margin-top:10px;background:#ff5500;color:#fff;font-weight:bold;padding:10px}.local-header header a:focus-visible,.local-header header button:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
+
+@media(max-width:1023px){.local-header header>div{padding:0 24px}.local-header header nav[aria-label="Main navigation"]{display:none}.local-header header button[aria-controls="rg-mobile-nav"]{display:inline-flex}.local-header #rg-search-desktop{width:160px}}@media(max-width:639px){.local-header header>div{padding:0 16px;gap:7px}.local-header header>div>div:last-child{gap:7px}.local-header header>div>div:last-child>form{display:none}.local-header header>div>div:last-child>a{font-size:11px;padding:8px 10px}.local-header header>div>a{gap:7px;font-size:16px}}
+
+
+
+/* Full-width designed CTA graphics: one semantic link, including artwork and existing copy. */
+
+.article .cta-banner{display:flex;position:relative;isolation:isolate;min-height:146px;width:100%;max-width:728px;aspect-ratio:728/146;align-items:center;justify-content:center;margin:28px auto;padding:18px 24px;text-decoration:none;color:#fff;background:#111318;border:1px solid #454b55;overflow:hidden;text-align:center;transition:border-color .15s}.article .cta-banner:focus-visible{outline:3px solid #ff5500;outline-offset:3px}.article .cta-banner:hover{border-color:#ff5500}.article .cta-banner .cta-banner-art{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;z-index:-2}.article .cta-banner:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,8,14,.80),rgba(5,8,14,.70) 50%,rgba(5,8,14,.78));z-index:-1;pointer-events:none}.article .cta-banner-copy{position:relative;width:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:white;text-shadow:0 1px 5px #000}.article .cta-banner-copy p{margin:0;line-height:1.4;color:#fff}.article .cta-banner-copy small{font-size:12px;color:#f2f3f5}.article .cta-banner-copy .cta-btn{background:#ff5500;color:#fff;font-weight:700;font-size:15px;padding:10px 16px;border-radius:4px;text-shadow:none}.article .cta-banner-copy .cta-btn:hover{background:#ff5500}@media(max-width:600px){.article .cta-banner{min-height:146px;aspect-ratio:auto;padding:18px 14px}.article .cta-banner-copy .cta-btn{font-size:13px}.article .cta-banner-copy small{font-size:11px}}@media(prefers-reduced-motion:reduce){.article .cta-banner{transition:none}}
+
+.banner-hit{position:absolute;inset:0;z-index:2;color:#fff;text-decoration:none}.banner-hit:focus-visible{outline:3px solid #ff5500;outline-offset:-3px}.hero .cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+.local-breadcrumb [aria-current="page"],.local-header header nav a[aria-current="page"],.local-header #rg-mobile-nav>a[aria-current="page"]{color:#ff5500}
+
+.rg-unified-article .wrap{max-width:1160px}
+.rg-unified-article .rg-affiliate-disclosure{font-size:12px!important;color:#b9bec7!important;line-height:1.55!important;margin:12px 0 18px!important}
+.rg-unified-article .rg-guide-hero{aspect-ratio:1200/630;min-height:0;overflow:hidden;border-radius:0;border:1px solid #343843;margin-bottom:25px}
+.rg-unified-article .rg-guide-hero__media{object-fit:cover}
+.rg-unified-article .rg-guide-hero__shade{background:linear-gradient(90deg,#08090be0,#08090b65 55%,transparent)}
+.rg-unified-article .rg-guide-hero__content{width:min(77%,740px);padding:clamp(16px,4vw,54px)}
+.rg-unified-article .rg-guide-hero__content h1{font:800 clamp(25px,4.5vw,55px)/1.1 system-ui,sans-serif;margin:8px 0 16px}
+.rg-unified-article .rg-guide-hero__eyebrow{color:#ff7734;font:bold 13px/1.4 system-ui,sans-serif;margin:0;letter-spacing:1px;text-transform:uppercase}
+.rg-unified-article .rg-guide-hero__description{color:#f5f5f5;font-size:16px;margin-bottom:12px}
+.rg-unified-article .rg-guide-hero__cta{min-height:0;background:#ff5500;border-radius:4px;color:white;padding:12px 18px;font:bold 15px/1.5 system-ui,sans-serif;text-decoration:none}
+.rg-unified-article .rg-unified-score{color:white;font-size:13px;margin:10px 0 0}
+.rg-unified-article .rg-article-body{grid-template-columns:minmax(0,1fr) 300px;gap:30px}
+.rg-unified-article .rg-article-main,.rg-unified-article .rg-article-main p,.rg-unified-article .rg-article-main li{color:white}
+.rg-inline-visual{position:relative;display:block;isolation:isolate;overflow:hidden;aspect-ratio:728/146;margin:28px 0;background:#111318;border:1px solid #343843;color:white!important;text-decoration:none!important}
+.rg-inline-visual>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;margin:0;z-index:-2}
+.rg-inline-visual::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent 25%,#08090bd9 100%)}
+.rg-inline-visual-copy{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:grid;gap:6px;text-align:center;color:white}
+.rg-inline-visual-copy>span{background:#ff5500;color:white;padding:8px 12px;border-radius:4px;font-weight:bold;font-size:12px}
+.rg-unified-sticky-close{position:absolute;right:0;top:-26px;background:#181b22;color:white;border:1px solid #888;padding:2px 10px;font-size:12px}
+.rg-unified-sticky:not(.visible){visibility:hidden;pointer-events:none}
+@media(max-width:900px){.rg-unified-article .rg-article-body{grid-template-columns:1fr}.rg-unified-article .rg-article-side{display:none}}
+@media(max-width:770px){.rg-unified-article .rg-guide-hero{min-height:320px;aspect-ratio:auto;align-items:center}.rg-unified-article .rg-guide-hero__content{width:98%;padding:18px}.rg-unified-article .rg-guide-hero__description{font-size:13px}.rg-unified-article .rg-guide-hero__cta{font-size:12px}.rg-inline-visual-copy>span{font-size:10px;padding:4px 7px}.rg-inline-visual-copy>b{font-size:10px}}
+
+/* Enlisted's authorized artwork has logos near four different edges. Preserve the native entire frame, not a cropped background. */
+.rg-unified-article .rg-enlisted-hero{display:block;aspect-ratio:auto;min-height:0}
+.rg-unified-article .rg-enlisted-hero .rg-guide-hero__media{position:relative;inset:auto;display:block;width:100%;height:auto;object-fit:contain;object-position:center;z-index:-2}
+.rg-unified-article .rg-enlisted-hero picture.rg-guide-hero__media>img{position:relative;display:block;width:100%;height:auto;object-fit:contain}
+.rg-unified-article .rg-enlisted-hero .rg-guide-hero__content{position:absolute;top:50%;left:0;transform:translateY(-50%);width:min(68%,740px)}
+.rg-unified-article .rg-enlisted-hero--logo-left .rg-guide-hero__content{left:auto;right:0;width:min(62%,740px)}
+.rg-unified-article .rg-enlisted-hero--logo-left .rg-guide-hero__shade{background:linear-gradient(270deg,#08090beb,#08090b85 47%,transparent 75%)}
+@media(max-width:900px){
+  .rg-unified-article .rg-enlisted-hero{display:block;min-height:0;aspect-ratio:auto}
+  .rg-unified-article .rg-enlisted-hero .rg-guide-hero__media{position:relative;inset:auto;width:100%;height:auto;z-index:0;object-fit:contain;object-position:center}
+  .rg-unified-article .rg-enlisted-hero .rg-guide-hero__shade{display:none}
+  .rg-unified-article .rg-enlisted-hero .rg-guide-hero__content{position:relative;top:auto;left:auto;right:auto;transform:none;width:100%;padding:14px 16px 16px;background:#101318}
+  .rg-unified-article .rg-enlisted-hero .rg-guide-hero__content h1{font:800 clamp(23px,6.5vw,36px)/1.12 system-ui,sans-serif;margin:6px 0 9px}
+  .rg-unified-article .rg-enlisted-hero .rg-guide-hero__description{font-size:13px;line-height:1.5;margin-bottom:10px}
+  .rg-unified-article .rg-enlisted-hero .rg-guide-hero__cta{min-height:44px;font-size:12px;padding:9px 13px}
+}
+
+
+/* Local Pillar technical preview only: intact poster keeps the original frame and logo when motion is unavailable. */
+.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;z-index:-2;visibility:hidden;pointer-events:none}
+.rg-unified-article .rg-enlisted-pillar-video-preview.rg-enlisted-pillar-video-visible .rg-enlisted-pillar-preview-video{visibility:visible}
+.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-logo{position:absolute;top:3%;right:3%;width:clamp(115px,19%,225px);height:auto;object-fit:contain;z-index:1;mix-blend-mode:screen;pointer-events:none;}
+.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-toggle{position:absolute;right:14px;bottom:14px;z-index:3;background:#101318e6;border:1px solid #bdc2cc;color:white;font:600 12px/1.4 system-ui,sans-serif;padding:8px 12px;border-radius:4px;cursor:pointer;}
+.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-toggle:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
+.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-toggle[hidden],.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-logo[hidden]{display:none}
+@media(max-width:900px),(prefers-reduced-motion:reduce){.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-video,.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-logo,.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-toggle{display:none!important}}
+</style>
+
 <!-- Sticky bottom CTA -->
-<div class="sticky-cta" id="sticky-cta">
+{playUrl && bannerImgs.wide && <div class="sticky-cta rg-unified-sticky" id="sticky-cta">
+  <button type="button" class="rg-unified-sticky-close" aria-label="Close bottom banner">Close</button>
   <div class="sticky-cta-promo">
     {bannerImgs.wide && (
       <span class="sticky-cta-img-desktop">
@@ -423,16 +633,28 @@ const schemaArticle = isReview ? {
       </span>
     )}
   </div>
-</div>
+</div>}
 
 <script>
   (function() {
     var el = document.getElementById('sticky-cta');
     if (!el) return;
-    window.addEventListener('scroll', function() {
-      if (window.scrollY > 800) el!.classList.add('visible');
-      else el!.classList.remove('visible');
-    }, { passive: true });
+    const hero = document.querySelector('.rg-guide-hero,.rg-hero-col,.rg-article-head');
+    const footer = document.querySelector('footer');
+    let dismissed = false;
+    const sync = () => {
+      const headerHeight = document.querySelector('.local-header')?.getBoundingClientRect().height || 65;
+      const afterHero = !hero || hero.getBoundingClientRect().bottom <= headerHeight;
+      const nearFooter = Boolean(footer && footer.getBoundingClientRect().top <= innerHeight + 146);
+      const visible = !dismissed && window.scrollY > 0 && afterHero && !nearFooter && !document.getElementById('rg-cookies');
+      el.classList.toggle('visible', visible);
+      el.toggleAttribute('inert', !visible);
+    };
+    el.querySelector('.rg-unified-sticky-close')?.addEventListener('click', () => { dismissed = true; sync(); });
+    window.addEventListener('scroll', sync, {passive:true});
+    window.addEventListener('resize',sync,{passive:true});
+    new MutationObserver(sync).observe(document.body,{childList:true});
+    sync();
   })();
 
   // Make entire .cta-box clickable via its primary .cta-btn link

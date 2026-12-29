@@ -3,6 +3,7 @@ export const prerender = false;
 import Base from '../../layouts/Base.astro';
 import { getLatestArticles, type Article } from '../../lib/db';
 import { affiliateDestinations, affiliateGames, normalizeGameName } from '../../data/affiliate-games';
+import clusterArticles from '../../data/cluster-day1.json';
 
 const topGamesCollection = { slug: 'top-games', name: 'Top Games', aliases: ['Top Games'], genre: 'Discover PC games, reviews and download guides.', platforms: 'Windows PC; availability varies by region' };
 const selectedGame = Astro.params.slug === 'top-games' ? topGamesCollection : affiliateGames.find((item) => item.slug === Astro.params.slug);
@@ -43,6 +44,7 @@ const establishedHubClusterOrders: Record<string, HubClusterArticle[]> = {
 };
 const hubRoleRank: Record<HubArticleRole, number> = { Pillar: 0, S1: 1, S2: 2, S3: 3, S4: 4, Guide: 5, Additional: 6, News: 7 };
 const clusterOrder = selectedGame ? establishedHubClusterOrders[selectedGame.slug] : undefined;
+const displayTitleBySlug = new Map(clusterArticles.map((item) => [item.slug, item.h1]));
 if (clusterOrder) {
   const sortedOrder = new Map<string, number>(clusterOrder.map(([role, slug], index) => [slug, hubRoleRank[role] * 100 + index] as const));
   // Stable sorting preserves the original relative order of unassigned articles.
@@ -113,11 +115,11 @@ if (!selectedGame) Astro.response.status = 404;
             {articles.map((article) => (
               <a href={'/' + article.cat + '/' + article.slug + '/'} target="_blank" rel="noopener noreferrer" class="group flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#111318] transition hover:-translate-y-0.5 hover:border-[#ff5500]/60" data-game-article-card>
                 <div class="relative block aspect-[16/9] overflow-hidden bg-[#0c0e12]">
-                  {(article.img || gameCard || overviewImage) ? <img src={article.img || gameCard || overviewImage} alt={article.title} class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" loading="lazy" decoding="async" /> : <div class="h-full w-full bg-gradient-to-br from-[#20232b] to-[#0c0e12]" aria-label="No article cover available"></div>}
+                  {(article.img || gameCard || overviewImage) ? <img src={article.img || gameCard || overviewImage} alt={displayTitleBySlug.get(article.slug) ?? article.title} class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" loading="lazy" decoding="async" /> : <div class="h-full w-full bg-gradient-to-br from-[#20232b] to-[#0c0e12]" aria-label="No article cover available"></div>}
                   <span class="absolute left-3 top-3 rounded-full border border-white/15 bg-black/75 px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">{categoryLabel[article.cat] ?? article.cat}</span>
                 </div>
                 <div class="flex flex-1 flex-col p-5">
-                  <h3 class="font-headline text-lg font-bold leading-snug text-white transition-colors group-hover:text-[#ff7133]">{article.title}</h3>
+                  <h3 class="font-headline text-lg font-bold leading-snug text-white transition-colors group-hover:text-[#ff7133]">{displayTitleBySlug.get(article.slug) ?? article.title}</h3>
                   <span class="mt-auto pt-4 text-xs text-right text-[#ff7133]">Read more</span>
                 </div>
               </a>

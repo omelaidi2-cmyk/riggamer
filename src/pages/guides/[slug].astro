@@ -8,9 +8,18 @@ import { getArticleBySlug, getArticlesByCategory, getRelatedByGame } from '../..
 Astro.response.headers.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
 
 const { slug } = Astro.params;
+// DEV-only War Thunder review aliases; production article handling remains unchanged.
+if (import.meta.env.DEV && ["war-thunder-best-nation", "war-thunder-beginner-guide"].includes(slug ?? "")) return new Response(null, {status:302, headers:{"Location":"/local-review/"+slug+"/","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
+if (import.meta.env.DEV && clusterArticles.some(a => a.slug === slug && a.category === "guides")) return Astro.redirect("/local-review/" + slug + "/", 302);
 const db = Astro.locals.runtime.env.DB;
 
 const article = await getArticleBySlug(db, slug!);
+// The canonical Enlisted cluster is under localhost review. Prevent stale browser
+// representations only in DEV; the production cache policy stays unchanged.
+if (import.meta.env.DEV && article?.game === 'Enlisted') {
+  Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+}
 const cluster = clusterArticles.find(a=>a.slug===slug&&a.category==="guides");
 if(cluster) Astro.response.headers.set("Cache-Control","no-store");
 if (!article) { if (cluster) return new Response('Not found',{status:404,headers:{'Cache-Control':'no-store'}}); return Astro.redirect('/'); }

@@ -1,0 +1,28 @@
+---
+/* Included only inside article views; TOC hash anchors remain unchanged. */
+---
+<script is:inline>
+(() => {
+  const roots = document.querySelectorAll('.cluster-main,.rg-article-wrap,.rg-cluster-sticky,.rg-sticky-banner');
+  const siteHosts = new Set([location.hostname,'riggamer.com','www.riggamer.com','localhost','127.0.0.1']);
+  const seen = new Set();
+  for (const root of roots) for (const a of root.querySelectorAll('a[href]')) {
+    if (seen.has(a)) continue;
+    seen.add(a);
+    const href = a.getAttribute('href');
+    if (!href || href.startsWith('#')) continue;
+    let u; try { u = new URL(href, location.href); } catch { continue; }
+    const site = siteHosts.has(u.hostname);
+    const affiliate = (site && /^\/play\/[^/]/.test(u.pathname)) || u.hostname === 'to.dordir.com' || a.relList.contains('sponsored') || a.hasAttribute('data-intended-route') || a.hasAttribute('data-inline-affiliate') || a.hasAttribute('data-offer-id');
+    const inContext = !!a.closest('.article,.rg-article-main,.rg-inline-related-link');
+    const related = a.closest('.rg-article-related');
+    const sameGame = related && /^more about\b/i.test(related.querySelector('.sec-title')?.textContent.trim() || '');
+    const article = (inContext || sameGame) && site && (/^\/(?:guides|reviews|news|setup|local-review)\/[^/]/.test(u.pathname) || /^\/[a-z0-9]+(?:-[a-z0-9]+){2,}\/?$/.test(u.pathname));
+    if (!affiliate && !article) continue;
+    a.target = '_blank';
+    a.relList.remove('opener');
+    a.relList.add('noopener','noreferrer');
+    if (affiliate) a.relList.add('sponsored','nofollow');
+  }
+})();
+</script>

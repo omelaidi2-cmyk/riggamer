@@ -47,7 +47,7 @@ const mp4  = isGif ? img!.replace('.gif', '.mp4')  : '';
           style={aspectStyle}
           aria-label={alt}
         ></div>
-      ) : !isGif && overlay && gameName ? (
+      ) : (!isGif || slug === 'enlisted') && overlay && gameName ? (
         <span class={`blassa-art blassa-art--${size}`} style={`aspect-ratio:${slotAspect};`}>
           <img src={img} alt={alt} title={`${gameName} banner — ${ctaText}`} width={imgW ?? 1200} height={imgH ?? 630}
             class="blassa-art__image" referrerpolicy="no-referrer" loading="lazy" decoding="async" />

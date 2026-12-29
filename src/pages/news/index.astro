@@ -7,7 +7,21 @@ import { getArticlesByCategory } from '../../lib/db';
 Astro.response.headers.set('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
 
 const db = Astro.locals.runtime?.env?.DB;
-const articles = db ? await getArticlesByCategory(db, 'news') : [];
+const publishedArticles = db ? await getArticlesByCategory(db, 'news') : [];
+// DEV-only War Thunder cards replace matching published records, without D1 updates.
+const warThunderDrafts = import.meta.env.DEV
+  ? (await import('../../data/local-review-day2.json')).default.filter(a => a.game === 'War Thunder' && a.category === 'news').map(a => ({
+      slug: a.slug, title: a.h1, excerpt: a.description, cat: 'news' as const,
+      date: 'Dec 29, 2026', readtime: Math.max(1, Math.ceil(a.body.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length / 220)),
+      img: a.hero.poster, game: a.game, score: undefined,
+    }))
+  : [];
+const warThunderDraftSlugs = new Set(warThunderDrafts.map(a => a.slug));
+const articles = [...warThunderDrafts, ...publishedArticles.filter(a => !warThunderDraftSlugs.has(a.slug))];
+if (import.meta.env.DEV && warThunderDrafts.length) {
+  Astro.response.headers.set('Cache-Control','no-store');
+  Astro.response.headers.set('X-Robots-Tag','noindex, nofollow');
+}
 const lead     = articles[0];
 
 const PER_PAGE = 8;
@@ -21,7 +35,7 @@ const schemaBreadcrumb = { '@context':'https://schema.org','@type':'BreadcrumbLi
 ]};
 ---
 
-<Base title="PC Gaming News & Updates — RigGamer" schema={schemaBreadcrumb} description="PC gaming news, patch updates, and game announcements covered by RigGamer." image="/media/star-trek-fleet-command-news.jpg">
+<Base noindex={import.meta.env.DEV && warThunderDrafts.length > 0} title="PC Gaming News & Updates — RigGamer" schema={schemaBreadcrumb} description="PC gaming news, patch updates, and game announcements covered by RigGamer." image="/media/star-trek-fleet-command-news.jpg">
 
   <div class="max-w-7xl mx-auto px-4 py-8 space-y-10">
 
@@ -74,7 +88,7 @@ const schemaBreadcrumb = { '@context':'https://schema.org','@type':'BreadcrumbLi
         {lead && (
           <article class="bg-[#111318] border border-white/10 rounded p-6 space-y-4">
             {lead.img && (
-              <a href={`/news/${lead.slug}/`} class="relative h-56 rounded overflow-hidden block">
+              <a href={`/news/${lead.slug}/`} target="_blank" rel="noopener noreferrer" class="relative h-56 rounded overflow-hidden block">
                 <img src={lead.img} alt={lead.title} class="w-full h-full object-cover" loading="eager" />
                 <span class="absolute top-3 left-3 bg-[#ff5500] text-black text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase">
                   FEATURED DISPATCH
@@ -86,7 +100,7 @@ const schemaBreadcrumb = { '@context':'https://schema.org','@type':'BreadcrumbLi
             {lead.excerpt && <p class="text-xs text-white/60 leading-relaxed">{lead.excerpt}</p>}
             <div class="flex items-center justify-between text-xs font-mono text-white/40 pt-2 border-t border-white/5">
               <span>RIGGAMER · LATEST</span>
-              <a href={`/news/${lead.slug}/`} class="text-[#ff5500] hover:underline">[ READ FULL BRIEFING ] →</a>
+              <a href={`/news/${lead.slug}/`} target="_blank" rel="noopener noreferrer" class="text-[#ff5500] hover:underline">[ READ FULL BRIEFING ] →</a>
             </div>
           </article>
         )}
@@ -96,7 +110,7 @@ const schemaBreadcrumb = { '@context':'https://schema.org','@type':'BreadcrumbLi
           {rest.map((a, i) => (
             <article class="bg-[#111318] border border-white/10 rounded p-4 space-y-2 hover:border-[#ff5500]/50 transition-colors">
               {a.img && (
-                <a href={`/news/${a.slug}/`} class="relative h-32 rounded overflow-hidden block">
+                <a href={`/news/${a.slug}/`} target="_blank" rel="noopener noreferrer" class="relative h-32 rounded overflow-hidden block">
                   <img src={a.img} alt={a.title} class="w-full h-full object-cover" loading="lazy" />
                   <span class="absolute top-1.5 left-1.5 bg-black/70 text-[9px] font-mono px-1.5 py-0.5 rounded text-white uppercase">NEWS</span>
                 </a>
@@ -104,7 +118,7 @@ const schemaBreadcrumb = { '@context':'https://schema.org','@type':'BreadcrumbLi
               <span class="text-[10px] font-mono text-[#ff5500]">// {String(i+2).padStart(3,'0')} · {a.readtime} MIN</span>
               <h4 class="text-sm font-bold text-white leading-snug">{a.title}</h4>
               {a.excerpt && <p class="text-xs text-white/50 line-clamp-2">{a.excerpt}</p>}
-              <a href={`/news/${a.slug}/`} class="text-xs font-mono text-[#ff5500] hover:underline block pt-1">READ ›</a>
+              <a href={`/news/${a.slug}/`} target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-[#ff5500] hover:underline block pt-1">READ ›</a>
             </article>
           ))}
         </div>
