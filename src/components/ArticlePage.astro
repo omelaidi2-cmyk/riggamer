@@ -360,7 +360,7 @@ const schemaArticle = isReview ? {
             <>
               <video class="rg-aniimo-preview-video" data-preview-src={import.meta.env.DEV ? '/__local-aniimo-preview-video/'+aniimoArticle.video : '/media/aniimo/'+aniimoArticle.video} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
               <img class="rg-aniimo-brand-preview" src="/media/aniimo/aniimo-official-logo.png" alt="" aria-hidden="true" hidden decoding="async" />
-              <button class="rg-aniimo-preview-toggle" type="button" aria-label="Pause background video" hidden>Pause video</button>
+
             </>
           )}
           <div class="rg-guide-hero__shade" aria-hidden="true"></div>
@@ -368,7 +368,7 @@ const schemaArticle = isReview ? {
             <p class="rg-guide-hero__eyebrow">{game ? `${game} · ${catLabel}` : catLabel}</p>
             <h1 id="rg-guide-hero-title">{title}</h1>
             <p class="rg-guide-hero__description">{gameGuideDescription}</p>
-            {isAniimoCluster && playUrl && <p class="rg-aniimo-paid-disclosure">Paid links: RigGamer may earn a commission.</p>}
+
             {playUrl && <a class="rg-guide-hero__cta" href={playUrl} target="_blank" rel="nofollow sponsored noopener noreferrer">
               {aniimoArticle ? aniimoArticle.cta : isEnlistedCluster ? enlistedHeroCtas[slug] : "GET STARTED FOR FREE"} <span aria-hidden="true">↗</span>
             </a>}
@@ -447,22 +447,22 @@ const schemaArticle = isReview ? {
         (() => {
           const hero = document.querySelector('.rg-aniimo-video-preview');
           if (!hero) return;
-          const video=hero.querySelector('video[data-preview-src]'), toggle=hero.querySelector('.rg-aniimo-preview-toggle'), brand=hero.querySelector('.rg-aniimo-brand-preview');
+          const video=hero.querySelector('video[data-preview-src]'), brand=hero.querySelector('.rg-aniimo-brand-preview');
           const fallback=hero.querySelector('[data-fallback-src]');
           const motion=matchMedia('(max-width:900px),(prefers-reduced-motion:reduce),(prefers-reduced-data:reduce)');
           const dataSaver=()=>Boolean(navigator.connection && navigator.connection.saveData);
           const showFallback=()=>{if(fallback && !fallback.getAttribute('src')) fallback.src=fallback.dataset.fallbackSrc;};
-          let ready=false, visible=false, paused=false, failed=false;
-          const hide=()=>{ video.pause(); hero.classList.remove('rg-aniimo-video-visible'); toggle.hidden=true; brand.hidden=true; showFallback(); };
+          let ready=false, visible=false, failed=false;
+          const hide=()=>{ video.pause(); hero.classList.remove('rg-aniimo-video-visible'); brand.hidden=true; showFallback(); };
           const sync=async()=>{
             if(failed || motion.matches || dataSaver()){hide();return;}
-            if(!ready || !visible || document.hidden || paused){video.pause();return;}
+            if(!ready || !visible || document.hidden){video.pause();return;}
             if(!video.getAttribute('src')) video.src=video.dataset.previewSrc;
             try { await video.play(); } catch (_) {failed=true;hide();}
           };
-          video.addEventListener('playing',()=>{if(!motion.matches && !dataSaver() && !failed){hero.classList.add('rg-aniimo-video-visible');toggle.hidden=false;brand.hidden=false;}});
+          video.addEventListener('playing',()=>{if(!motion.matches && !dataSaver() && !failed){hero.classList.add('rg-aniimo-video-visible');brand.hidden=false;}});
           video.addEventListener('error',()=>{failed=true;hide();});
-          toggle.addEventListener('click',()=>{paused=!paused;toggle.textContent=paused?'Play video':'Pause video';toggle.setAttribute('aria-label',paused?'Play background video':'Pause background video');sync();});
+
           document.addEventListener('visibilitychange',sync); motion.addEventListener('change',sync);
           if(navigator.connection) navigator.connection.addEventListener('change',sync);
           if(motion.matches || dataSaver()) showFallback();
@@ -502,6 +502,7 @@ const schemaArticle = isReview ? {
 
         <!-- Main content -->
         <div class="rg-article-main" id="article-content">
+
 
           <!-- Cover image — en haut de la colonne texte -->
           {img && !hasGameGuideHero && (
