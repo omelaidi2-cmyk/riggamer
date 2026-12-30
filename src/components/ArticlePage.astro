@@ -344,9 +344,6 @@ const schemaArticle = isReview ? {
           const video = hero.querySelector('video[data-preview-src]');
           const logo = hero.querySelector('img[data-preview-logo-src]');
           const toggle = hero.querySelector('.rg-enlisted-pillar-preview-toggle');
-          const motion = window.matchMedia('(min-width: 901px) and (prefers-reduced-motion: no-preference)');
-          const connection = navigator.connection;
-          const allowed = () => motion.matches && !connection?.saveData && !['slow-2g', '2g'].includes(connection?.effectiveType);
           let inView = false, userPaused = false, started = false, preparing = false, ready = false;
           let failed = false;
           video.muted = true;
@@ -357,20 +354,19 @@ const schemaArticle = isReview ? {
             toggle.hidden = true;
           };
           const showMotion = () => {
-            if (!allowed() || failed) return;
+            if (failed) return;
             hero.classList.add('rg-enlisted-pillar-video-visible');
             logo.hidden = false;
             toggle.hidden = false;
           };
           const sync = async () => {
-            if (!allowed()) { hideMotion(); return; }
             if (failed || !inView || document.hidden || userPaused || !ready) { video.pause(); return; }
             if (!started && !preparing) {
               preparing = true;
               try {
                 logo.src = logo.dataset.previewLogoSrc;
                 if (logo.decode) await logo.decode();
-                if (!allowed() || !inView || document.hidden) return;
+                if (!inView || document.hidden) return;
                 // No video URL is assigned before the critical page load, idle scheduling and visibility checks.
                 video.src = video.dataset.previewSrc;
                 started = true;
@@ -387,7 +383,6 @@ const schemaArticle = isReview ? {
             toggle.setAttribute('aria-label', userPaused ? 'Play background video' : 'Pause background video');
             if (userPaused) video.pause(); else sync();
           });
-          motion.addEventListener('change', sync);
           document.addEventListener('visibilitychange', sync);
           const prepare = () => {
             const idle = () => {
@@ -608,7 +603,7 @@ const schemaArticle = isReview ? {
 .rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-toggle{position:absolute;right:14px;bottom:14px;z-index:3;background:#101318e6;border:1px solid #bdc2cc;color:white;font:600 12px/1.4 system-ui,sans-serif;padding:8px 12px;border-radius:4px;cursor:pointer;}
 .rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-toggle:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
 .rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-toggle[hidden],.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-logo[hidden]{display:none}
-@media(max-width:900px),(prefers-reduced-motion:reduce){.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-video,.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-logo,.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-toggle{display:none!important}}
+@media(max-width:900px),(prefers-reduced-motion:reduce){.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-logo,.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-toggle{display:none!important}}
 </style>
 
 <!-- Sticky bottom CTA -->
