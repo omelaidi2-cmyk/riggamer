@@ -41,7 +41,7 @@ export const affiliateGames: AffiliateGame[] = [
 
 /** Current AFBOOSTER destinations, keyed by the canonical game slug above. */
 export const affiliateDestinations: Record<string, string> = {
-  aniimo: 'https://to.dordir.com/5C3A/2J3D9/',
+  aniimo: 'https://to.dordir.com/5C3A/2J3E0/',
   arknights: 'https://to.dordir.com/5C3A/2J3C5/',
   'arknights-endfield': 'https://to.dordir.com/5C3A/2J3C3/',
   enlisted: 'https://to.dordir.com/5C3A/2J2E8/',

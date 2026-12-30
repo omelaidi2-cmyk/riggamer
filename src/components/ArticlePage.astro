@@ -49,6 +49,16 @@ const isEnlistedCluster = gameSlug === 'enlisted' && Boolean(articleBody?.trim()
 ].includes(slug);
 // Official silent publisher clip used as the Enlisted review hero background.
 const enlistedPillarVideoPreview = isEnlistedCluster && slug === "enlisted-review";
+const aniimoAssets: Record<string,{stem:string;video:string;cta:string;alt:string}> = {
+  'aniimo-review': {stem:'aniimo-game-review',video:'aniimo-review-hero.mp4',cta:'PLAY ANIIMO FOR FREE',alt:'Official Aniimo game key art with companion creatures and game logo'},
+  'aniimo-gameplay-guide': {stem:'aniimo-gameplay-guide',video:'aniimo-gameplay-hero.mp4',cta:'START YOUR PC ADVENTURE',alt:'Official Aniimo starter creatures and their evolved forms'},
+  'aniimo-pc-download': {stem:'aniimo-pc-download',video:'aniimo-download-hero.mp4',cta:'DOWNLOAD FOR PC',alt:'Official Aniimo desktop and cross-platform gameplay artwork'},
+  'aniimo-free-to-play': {stem:'aniimo-free-to-play',video:'aniimo-free-to-play-hero.mp4',cta:'PLAY FOR FREE ON PC',alt:'Official Aniimo open-world mountain valley with creatures'},
+  'aniimo-updates': {stem:'aniimo-updates',video:'aniimo-updates-hero.mp4',cta:'EXPLORE ANIIMO ON PC',alt:'Official Aniimo icy blue creature artwork'},
+};
+const aniimoArticle = gameSlug === 'aniimo' && Boolean(articleBody?.trim()) ? aniimoAssets[slug] : undefined;
+const isAniimoCluster = Boolean(aniimoArticle);
+const aniimoVideoPreview = Boolean(aniimoArticle && import.meta.env.DEV);
 const enlistedHeroAlts: Record<string, string> = {
   "enlisted-review": "Enlisted game review 2027: official winter key art with game logo and a squad in a snowy setting.",
   "enlisted-beginner-squad-guide": "Enlisted gameplay guide 2027: official Berlin artwork with squad characters, vehicles and game logo.",
@@ -78,12 +88,14 @@ const enlistedHeroCtas: Record<string, string> = {
   'enlisted-update-air': 'EXPLORE THE UPDATE',
 };
 const promoBannerImgs = gameSlug ? (BANNER_IMGS[gameSlug] ?? DEFAULT_BANNER) : DEFAULT_BANNER;
-const bannerImgs: BannerSet = isEnlistedCluster
+const bannerImgs: BannerSet = aniimoArticle
+  ? {wide: '/media/aniimo/'+aniimoArticle.stem+({'aniimo-review':'-body-02.jpg','aniimo-gameplay-guide':'-body-04.jpg','aniimo-pc-download':'-body-03.jpg','aniimo-free-to-play':'-body-03.jpg','aniimo-updates':'-body-04.jpg'}[slug] ?? '-body-01.jpg'), box:'/media/aniimo/'+aniimoArticle.stem+'-banner-square.jpg', overlay:true, alt:'Official Aniimo promotional artwork; original frame preserved'}
+  : isEnlistedCluster
   ? { wide: '/media/enlisted-cluster/enlisted-banner-wide.gif', box: '/media/enlisted-cluster/enlisted-banner-square.gif', overlay: true, alt: 'Enlisted official game artwork rotating through three scenes' }
   : isGuide && game && img
   ? { wide: img, box: img, overlay: true, alt: `${title} — ${game} guide artwork.` }
   : promoBannerImgs;
-const neutralDescription = isGuide && !isEnlistedCluster
+const neutralDescription = isGuide && !isEnlistedCluster && !isAniimoCluster
   ? excerpt.replace(/\binstall(?:ing)?\b/gi, 'try').replace(/\bplay for free\b/gi, 'explore the game').replace(/\bget started\b/gi, 'read this guide')
   : excerpt;
 
@@ -105,7 +117,7 @@ const isNews = cat === 'news';
 const hasGameGuideHero = Boolean(img);
 const gameGuideDescription = neutralDescription;
 const tocLabel = isNews ? 'In this report' : isGuide ? 'In this guide' : 'In this article';
-const imageAlt = isEnlistedCluster ? (enlistedHeroAlts[slug] ?? title) : isNews ? getNewsImageAlt(slug, title) : title;
+const imageAlt = aniimoArticle ? aniimoArticle.alt : isEnlistedCluster ? (enlistedHeroAlts[slug] ?? title) : isNews ? getNewsImageAlt(slug, title) : title;
 const imageSrcSet = isNews ? getNewsImageSrcSet(img) : undefined;
 
 // Build a usable contents list from the article headings. Add anchor IDs where older
@@ -137,7 +149,7 @@ const tocItems = bodyTocItems;
 const bodyAuthorMatch = articleBody
   ? articleBody.match(/"@type":\s*"Person",\s*"name":\s*"([^"]+)"/)
   : null;
-const authorName = isEnlistedCluster ? 'Owen Nash' : editor ?? (bodyAuthorMatch ? bodyAuthorMatch[1] : 'RigGamer Desk');
+const authorName = isAniimoCluster ? 'Ethan Tan' : isEnlistedCluster ? 'Owen Nash' : editor ?? (bodyAuthorMatch ? bodyAuthorMatch[1] : 'RigGamer Desk');
 const authorInitials = authorName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
 
 let headingIndex = 0;
@@ -163,7 +175,11 @@ function limitEditorialInternalLinks(html: string) {
   );
   return { html: limitedHtml, count };
 }
-const bodyWithoutDisclosure = bodyWithHeadingIds?.replace(/<p[^>]*class="disclosure"[^>]*>[\s\S]*?<\/p>/gi, '');
+const bodyWithoutGenericDisclosure = bodyWithHeadingIds?.replace(/<p[^>]*class="disclosure"[^>]*>[\s\S]*?<\/p>/gi, '');
+const bodyWithoutDisclosure = isAniimoCluster && bodyWithoutGenericDisclosure
+  ? bodyWithoutGenericDisclosure.replace(/<p\b[^>]*>\s*(?:<em>)?RigGamer may earn a commission through qualifying affiliate links\.\s*(?:<\/em>)?\s*<\/p>/gi, '')
+    .replace(/<p\b[^>]*>\s*(?:<em>)?This article contains affiliate links\. RigGamer may earn a commission when you use them, at no additional cost to you\.\s*((?:Update information|Information) checked December 30, 2026\.)\s*(?:<\/em>)?\s*<\/p>/gi, '<p><em>$1</em></p>')
+  : bodyWithoutGenericDisclosure;
 function normalizeAffiliateCtas(html: string) {
   return html.replace(/<a\b([^>]*?)href=(["'])(https?:\/\/(?:www\.)?riggamer\.com)?(\/play\/[^"']+)\2([^>]*)>[\s\S]*?<\/a>/gi,
     (_full, _before: string, _quote: string, _origin: string, path: string) =>
@@ -171,10 +187,10 @@ function normalizeAffiliateCtas(html: string) {
   );
 }
 // Enlisted has carefully placed and written contextual text links, not stand-alone generic buttons.
-const bodyWithAffiliateCtas = bodyWithoutDisclosure ? (isEnlistedCluster ? bodyWithoutDisclosure : normalizeAffiliateCtas(bodyWithoutDisclosure)) : null;
+const bodyWithAffiliateCtas = bodyWithoutDisclosure ? (isEnlistedCluster || isAniimoCluster ? bodyWithoutDisclosure : normalizeAffiliateCtas(bodyWithoutDisclosure)) : null;
 function extractInternalLinkParagraphs(html: string) {
   const links: { href: string; title: string }[] = [];
-  if (!isGuide || isEnlistedCluster || !/<h2\b/i.test(html)) return { html, links };
+  if (!isGuide || isEnlistedCluster || isAniimoCluster || !/<h2\b/i.test(html)) return { html, links };
   const stripped = html.replace(/<p\b[^>]*>[\s\S]*?<\/p>/gi, (paragraph) => {
     const matches = [...paragraph.matchAll(/<a\b[^>]*href=(["'])(\/(?:guides|reviews|news|setup)\/[^"']+)\1[^>]*>([\s\S]*?)<\/a>/gi)];
     if (!matches.length) return paragraph;
@@ -195,7 +211,7 @@ const movedInternalLinks = extractedBodyLinks?.links ?? [];
 const relatedLinkLimit = Math.max(0, MAX_EDITORIAL_INTERNAL_LINKS - inlineInternalLinkCount - movedInternalLinks.length);
 const movedSlugs = movedInternalLinks.map((link) => link.href.split('/').filter(Boolean).at(-1) ?? '');
 const seenRelatedSlugs = new Set([slug, ...movedSlugs]);
-const relatedArticles = (crossLinks.length > 0 ? crossLinks : readNext)
+const relatedArticles = (isAniimoCluster ? [] : (crossLinks.length > 0 ? crossLinks : readNext))
   .filter((item) => {
     if (seenRelatedSlugs.has(item.slug)) return false;
     seenRelatedSlugs.add(item.slug);
@@ -225,22 +241,36 @@ const distributedGuideLinks = [
   ...movedInternalLinks,
   ...relatedArticles.map((item) => ({ href: `/${item.cat}/${item.slug}/`, title: item.title })),
 ];
-if (isGuide && !isEnlistedCluster && cleanBody) cleanBody = distributeRelatedLinks(cleanBody, distributedGuideLinks);
+if (isGuide && !isEnlistedCluster && !isAniimoCluster && cleanBody) cleanBody = distributeRelatedLinks(cleanBody, distributedGuideLinks);
 const hasArticleBody = Boolean(cleanBody?.trim());
 function visualArticleBody(html: string | null | undefined) {
   if (!html || !playUrl || !bannerImgs.wide || /class=["'][^"']*(?:cta-banner|rg-inline-visual)/i.test(html)) return html;
   const headCount = (html.match(/<h2\b/gi) || []).length;
   if (headCount < 3) return html;
-  const positions = new Set(headCount >= 7 ? [3, 5, 7] : headCount >= 5 ? [3, 5] : [2]);
+  const positions = new Set(isAniimoCluster ? [Math.ceil(headCount / 2)] : headCount >= 7 ? [3, 5, 7] : headCount >= 5 ? [3, 5] : [2]);
   const escape = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const ctas = ['GET STARTED FOR FREE', 'PLAY ON PC', 'EXPLORE THE GAME'];
   let heading = 0, cta = 0;
-  return html.replace(/<h2\b/gi, (tag) => {
+  const bannerBody = html.replace(/<h2\b/gi, (tag) => {
     heading++;
     if (!positions.has(heading)) return tag;
     const label = ctas[cta++ % ctas.length];
+    if (isAniimoCluster) return `<a class="rg-inline-visual rg-aniimo-inline" href="${escape(playUrl)}" target="_blank" rel="nofollow sponsored noopener noreferrer" aria-label="Aniimo - ${label}"><img class="rg-aniimo-inline-art" src="${escape(bannerImgs.wide!)}" alt="Official Aniimo gameplay artwork" loading="lazy" decoding="async"><img class="rg-aniimo-inline-logo" src="/media/aniimo/aniimo-official-logo.png" alt="Aniimo" width="298" height="126" loading="lazy" decoding="async"><span class="rg-aniimo-inline-copy"><span>${label}</span></span></a>${tag}`;
     return `<a class="rg-inline-visual cta-banner" href="${escape(playUrl)}" target="_blank" rel="nofollow sponsored noopener noreferrer" aria-label="${escape((game || 'Game') + ' - ' + label)}"><img src="${escape(bannerImgs.wide!)}" alt="" loading="lazy" decoding="async"><span class="rg-inline-visual-copy"><b>${escape(game || '')}</b><span>${label}</span></span></a>${tag}`;
   });
+  if (isAniimoCluster) {
+    const banner = /<a class="rg-inline-visual rg-aniimo-inline"[^>]*>[\s\S]*?<\/a>/.exec(bannerBody);
+    if (banner) {
+      const before = bannerBody.slice(0, banner.index);
+      const images = Array.from(before.matchAll(/<figure\b[^>]*>[\s\S]*?<\/figure>|<p\b[^>]*>\s*<img\b[^>]*>\s*<\/p>/gi));
+      const image = images[images.length - 1];
+      if (image && image.index !== undefined) {
+        // Keep the original midpoint content and move only the offer above its preceding illustration.
+        return before.slice(0, image.index) + banner[0] + before.slice(image.index) + bannerBody.slice(banner.index + banner[0].length);
+      }
+    }
+  }
+  return bannerBody;
 }
 
 const relatedHeading = crossLinks.length > 0
@@ -272,7 +302,7 @@ const schemaArticle = isReview ? {
   image: imgAbsolute,
   ...(isoDate && { datePublished: isoDate }),
   ...(isEnlistedCluster && { dateModified: '2026-12-29' }),
-  author: { '@type': 'Person', name: authorName },
+  author: { '@type': isAniimoCluster ? 'Organization' : 'Person', name: isAniimoCluster ? 'RigGamer Editorial Desk' : authorName },
   publisher: { '@type': 'Organization', name: 'RigGamer', url: base },
   itemReviewed: { '@type': 'VideoGame', name: game ?? title },
   ...(scoreNum && {
@@ -287,12 +317,12 @@ const schemaArticle = isReview ? {
   image: imgAbsolute,
   ...(isoDate && { datePublished: isoDate }),
   ...(isEnlistedCluster && { dateModified: '2026-12-29' }),
-  author: { '@type': 'Person', name: authorName },
+  author: { '@type': isAniimoCluster ? 'Organization' : 'Person', name: isAniimoCluster ? 'RigGamer Editorial Desk' : authorName },
   publisher: { '@type': 'Organization', name: 'RigGamer', url: base },
 };
 ---
 
-<Base title={isEnlistedCluster ? (enlistedSeoTitles[slug] ?? `${title} — RigGamer`) : gameSlug === 'war-thunder' ? (warThunderSeoTitles[slug] ?? `${title} — RigGamer`) : `${title} — RigGamer`} description={neutralDescription} preloadImg={img} schema={[schemaBreadcrumb, schemaArticle]} noindex={!hasArticleBody} noNav={true}>
+<Base title={isEnlistedCluster ? (enlistedSeoTitles[slug] ?? `${title} — RigGamer`) : gameSlug === 'war-thunder' ? (warThunderSeoTitles[slug] ?? `${title} — RigGamer`) : `${title} — RigGamer`} description={neutralDescription} preloadImg={aniimoVideoPreview ? undefined : img} schema={[schemaBreadcrumb, schemaArticle]} noindex={!hasArticleBody || (isAniimoCluster && import.meta.env.DEV)} image={isAniimoCluster ? img : undefined} noNav={true}>
   <div class="local-header"><NavBar /></div>
 
   <div class="rg-article-wrap rg-unified-article">
@@ -308,8 +338,10 @@ const schemaArticle = isReview ? {
       </nav>
 
       {hasGameGuideHero && (
-        <section class:list={["rg-guide-hero", isEnlistedCluster && "rg-enlisted-hero", enlistedPillarVideoPreview && "rg-enlisted-pillar-video-preview", isEnlistedCluster && slug === "enlisted-free-to-play" && "rg-enlisted-hero--logo-left"]} aria-labelledby="rg-guide-hero-title">
-          {imageSrcSet ? (
+        <section class:list={["rg-guide-hero", isEnlistedCluster && "rg-enlisted-hero", isAniimoCluster && "rg-aniimo-hero", aniimoVideoPreview && "rg-aniimo-video-preview", enlistedPillarVideoPreview && "rg-enlisted-pillar-video-preview", isEnlistedCluster && slug === "enlisted-free-to-play" && "rg-enlisted-hero--logo-left"]} aria-labelledby="rg-guide-hero-title">
+          {aniimoVideoPreview ? (
+            <img class="rg-guide-hero__media rg-aniimo-lazy-fallback" data-fallback-src={img} width={slug === 'aniimo-review' ? 1920 : 1200} height={slug === 'aniimo-review' ? 1080 : 628} alt={imageAlt} decoding="async" />
+          ) : imageSrcSet ? (
             <picture class="rg-guide-hero__media">
               <source srcset={imageSrcSet} sizes="(max-width: 768px) 100vw, 1200px" type="image/webp" />
               <img src={img} alt={imageAlt} loading="eager" fetchpriority="high" decoding="async" />
@@ -324,13 +356,21 @@ const schemaArticle = isReview ? {
               <button class="rg-enlisted-pillar-preview-toggle" type="button" aria-label="Pause background video" hidden>Pause video</button>
             </>
           )}
+          {aniimoVideoPreview && aniimoArticle && (
+            <>
+              <video class="rg-aniimo-preview-video" data-preview-src={'/__local-aniimo-preview-video/'+aniimoArticle.video} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <img class="rg-aniimo-brand-preview" src="/media/aniimo/aniimo-official-logo.png" alt="" aria-hidden="true" hidden decoding="async" />
+              <button class="rg-aniimo-preview-toggle" type="button" aria-label="Pause background video" hidden>Pause video</button>
+            </>
+          )}
           <div class="rg-guide-hero__shade" aria-hidden="true"></div>
           <div class="rg-guide-hero__content">
             <p class="rg-guide-hero__eyebrow">{game ? `${game} · ${catLabel}` : catLabel}</p>
             <h1 id="rg-guide-hero-title">{title}</h1>
             <p class="rg-guide-hero__description">{gameGuideDescription}</p>
+            {isAniimoCluster && playUrl && <p class="rg-aniimo-paid-disclosure">Paid links: RigGamer may earn a commission.</p>}
             {playUrl && <a class="rg-guide-hero__cta" href={playUrl} target="_blank" rel="nofollow sponsored noopener noreferrer">
-              {isEnlistedCluster ? enlistedHeroCtas[slug] : "GET STARTED FOR FREE"} <span aria-hidden="true">↗</span>
+              {aniimoArticle ? aniimoArticle.cta : isEnlistedCluster ? enlistedHeroCtas[slug] : "GET STARTED FOR FREE"} <span aria-hidden="true">↗</span>
             </a>}
             {score && <p class="rg-unified-score">{score} / 10</p>}
           </div>
@@ -403,6 +443,36 @@ const schemaArticle = isReview ? {
       </script>}
 
       <!-- Article head — pleine largeur -->
+      {aniimoVideoPreview && <script is:inline>
+        (() => {
+          const hero = document.querySelector('.rg-aniimo-video-preview');
+          if (!hero) return;
+          const video=hero.querySelector('video[data-preview-src]'), toggle=hero.querySelector('.rg-aniimo-preview-toggle'), brand=hero.querySelector('.rg-aniimo-brand-preview');
+          const fallback=hero.querySelector('[data-fallback-src]');
+          const motion=matchMedia('(max-width:900px),(prefers-reduced-motion:reduce),(prefers-reduced-data:reduce)');
+          const dataSaver=()=>Boolean(navigator.connection && navigator.connection.saveData);
+          const showFallback=()=>{if(fallback && !fallback.getAttribute('src')) fallback.src=fallback.dataset.fallbackSrc;};
+          let ready=false, visible=false, paused=false, failed=false;
+          const hide=()=>{ video.pause(); hero.classList.remove('rg-aniimo-video-visible'); toggle.hidden=true; brand.hidden=true; showFallback(); };
+          const sync=async()=>{
+            if(failed || motion.matches || dataSaver()){hide();return;}
+            if(!ready || !visible || document.hidden || paused){video.pause();return;}
+            if(!video.getAttribute('src')) video.src=video.dataset.previewSrc;
+            try { await video.play(); } catch (_) {failed=true;hide();}
+          };
+          video.addEventListener('playing',()=>{if(!motion.matches && !dataSaver() && !failed){hero.classList.add('rg-aniimo-video-visible');toggle.hidden=false;brand.hidden=false;}});
+          video.addEventListener('error',()=>{failed=true;hide();});
+          toggle.addEventListener('click',()=>{paused=!paused;toggle.textContent=paused?'Play video':'Pause video';toggle.setAttribute('aria-label',paused?'Play background video':'Pause background video');sync();});
+          document.addEventListener('visibilitychange',sync); motion.addEventListener('change',sync);
+          if(navigator.connection) navigator.connection.addEventListener('change',sync);
+          if(motion.matches || dataSaver()) showFallback();
+          const afterLoad=()=>{
+            const begin=()=>{ready=true;if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);sync();},{threshold:.15}).observe(hero);else{visible=true;sync();}};
+            if('requestIdleCallback' in window) requestIdleCallback(begin,{timeout:1500}); else setTimeout(begin,500);
+          };
+          if(document.readyState==='complete') afterLoad(); else window.addEventListener('load',afterLoad,{once:true});
+        })();
+      </script>}
       {!hasGameGuideHero && <div class="rg-article-head">
         <div class="rg-head-tags">
           <span class={`badge ${badgeCls}`}>{catLabel}</span>
@@ -485,7 +555,8 @@ const schemaArticle = isReview ? {
             <div class="rg-author-end-av">{authorInitials}</div>
             <div class="rg-author-end-info">
               <div class="rg-author-end-name">{authorName}</div>
-              <div class="rg-author-end-role">{isEnlistedCluster ? 'Enlisted editorial desk' : isNews ? 'News desk' : isGuide ? 'Guide desk' : 'Editorial team'} · RigGamer</div>
+              <div class="rg-author-end-role">{isAniimoCluster ? 'RigGamer editorial pen name · Aniimo coverage' : (isEnlistedCluster ? 'Enlisted editorial desk' : isNews ? 'News desk' : isGuide ? 'Guide desk' : 'Editorial team') + ' · RigGamer'}</div>
+              {isAniimoCluster && <p class="rg-author-end-bio">Game guides and coverage based on documented publisher information. Editorial credit: RigGamer.</p>}
               {isEnlistedCluster && <p class="rg-author-end-bio">PC game guides, features and progression coverage based on documented publisher information. Updated December 29, 2026.</p>}
             </div>
           </div>
@@ -499,12 +570,12 @@ const schemaArticle = isReview ? {
             size="box"
             href={playUrl ?? undefined}
             img={bannerImgs.box}
-            imgW={bannerImgs.box?.endsWith('.gif') || bannerImgs.box?.endsWith('-b.webp') ? 300 : 1200}
-            imgH={bannerImgs.box?.endsWith('.gif') || bannerImgs.box?.endsWith('-b.webp') ? 250 : 630}
+            imgW={isAniimoCluster ? 1080 : bannerImgs.box?.endsWith('.gif') || bannerImgs.box?.endsWith('-b.webp') ? 300 : 1200}
+            imgH={isAniimoCluster ? 1080 : bannerImgs.box?.endsWith('.gif') || bannerImgs.box?.endsWith('-b.webp') ? 250 : 630}
             alt={bannerImgs.alt ?? `${game ?? 'Game'} promotional banner`}
             gameName={game ?? undefined}
             overlay={Boolean(bannerImgs.overlay)}
-            videoVariants={Boolean(bannerImgs.video)}
+            videoVariants={Boolean(bannerImgs.video)} preserveArtwork={isAniimoCluster}
             ctaText="PLAY FREE NOW"
           />}
           {tocItems.length > 1 && (
@@ -604,6 +675,30 @@ const schemaArticle = isReview ? {
 .rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-toggle:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
 .rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-toggle[hidden],.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-logo[hidden]{display:none}
 @media(max-width:900px),(prefers-reduced-motion:reduce){.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-logo,.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-toggle{display:none!important}}
+/* Aniimo: preserve official entire artwork and logo, and keep motion entirely local. */
+.rg-unified-article .rg-aniimo-hero{display:block;aspect-ratio:auto;min-height:0}
+.rg-unified-article .rg-aniimo-hero .rg-guide-hero__media{position:relative;inset:auto;display:block;width:100%;height:auto;object-fit:contain;object-position:center;z-index:-2}
+.rg-unified-article .rg-aniimo-hero .rg-guide-hero__content{position:absolute;bottom:0;top:auto;left:0;transform:none;width:min(77%,740px);padding:clamp(16px,3vw,44px)}
+.rg-unified-article .rg-aniimo-hero .rg-aniimo-paid-disclosure{display:block;font-size:12px;line-height:1.45;color:#fff;margin:4px 0 8px;text-shadow:0 1px 4px #000;max-width:100%}
+.rg-unified-article .rg-aniimo-hero .rg-guide-hero__shade{background:linear-gradient(0deg,#08090beb 0%,#08090b60 50%,transparent 83%)}
+.rg-unified-article .rg-aniimo-preview-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-1;pointer-events:none;visibility:hidden}
+.rg-unified-article .rg-aniimo-video-visible .rg-aniimo-preview-video{visibility:visible}
+.rg-unified-article .rg-aniimo-lazy-fallback:not([src]),.rg-unified-article .rg-aniimo-video-visible .rg-aniimo-lazy-fallback{visibility:hidden}
+.rg-unified-article .rg-aniimo-video-visible .rg-guide-hero__shade{z-index:0}
+.rg-unified-article .rg-aniimo-brand-preview{position:absolute;right:14px;top:14px;width:clamp(120px,19%,220px);height:auto;z-index:1;background:#ffffffde;border-radius:6px;padding:8px;pointer-events:none}
+.rg-unified-article .rg-aniimo-preview-toggle{position:absolute;right:14px;bottom:14px;z-index:3;background:#101318e6;color:white;border:1px solid #bdc2cc;font:600 12px/1.4 system-ui,sans-serif;border-radius:4px;padding:8px 12px;cursor:pointer}
+.rg-unified-article .rg-aniimo-preview-toggle:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
+.rg-unified-article .rg-aniimo-preview-toggle[hidden],.rg-unified-article .rg-aniimo-brand-preview[hidden]{display:none}
+.rg-inline-visual.rg-aniimo-inline{position:relative;display:block;aspect-ratio:728/146;min-height:0;overflow:hidden;isolation:isolate}
+.rg-inline-visual.rg-aniimo-inline::after{display:block;content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,13,21,.2),transparent 35%,transparent 65%,rgba(8,13,21,.32));pointer-events:none;z-index:1}
+.rg-inline-visual.rg-aniimo-inline>.rg-aniimo-inline-art{position:absolute;inset:0;display:block;height:100%;width:100%;max-width:100%;max-height:100%;object-fit:cover;object-position:center;z-index:0;margin:0}
+.rg-inline-visual.rg-aniimo-inline>.rg-aniimo-inline-logo{position:absolute;left:3%;right:auto;top:50%;bottom:auto;transform:translateY(-50%);width:21%;height:auto;max-height:70%;object-fit:contain;background:rgba(255,255,255,.94);border-radius:5px;padding:5px 7px;box-sizing:border-box;margin:0;z-index:2}
+.rg-aniimo-inline-copy{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:block;color:#fff;z-index:2;text-align:center}
+.rg-aniimo-inline-copy small{display:block;font-size:10px;font-weight:600;line-height:1.25;margin-top:2px}
+.rg-aniimo-inline-copy>span{display:block;background:#ff5500;color:#fff;border-radius:4px;box-shadow:0 2px 9px #0008;font-size:11px;font-weight:800;padding:9px 13px;white-space:nowrap}
+@media(max-width:900px){.rg-unified-article .rg-aniimo-hero .rg-guide-hero__media{z-index:0}.rg-unified-article .rg-aniimo-hero .rg-guide-hero__content{position:relative;bottom:auto;top:auto;left:auto;right:auto;width:100%;background:#101318;padding:16px}.rg-unified-article .rg-aniimo-hero .rg-guide-hero__shade{display:none}.rg-unified-article .rg-aniimo-preview-video,.rg-unified-article .rg-aniimo-preview-toggle,.rg-unified-article .rg-aniimo-brand-preview{display:none!important}}
+@media(prefers-reduced-motion:reduce){.rg-unified-article .rg-aniimo-preview-video,.rg-unified-article .rg-aniimo-preview-toggle,.rg-unified-article .rg-aniimo-brand-preview{display:none!important}}
+@media(max-width:650px){.rg-aniimo-inline-copy{font-size:10px;padding:4px;gap:4px}.rg-aniimo-inline-copy>span{font-size:9px;padding:5px 6px}}
 </style>
 
 <!-- Sticky bottom CTA -->
@@ -618,11 +713,11 @@ const schemaArticle = isReview ? {
           href={playUrl ?? undefined}
           img={bannerImgs.wide}
           imgW={bannerImgs.wide.endsWith('.gif') ? 728 : 1200}
-          imgH={bannerImgs.wide.endsWith('.gif') ? 146 : 630}
+          imgH={isAniimoCluster ? 628 : bannerImgs.wide.endsWith('.gif') ? 146 : 630}
           alt={bannerImgs.alt ?? `${game ?? 'Game'} promotional banner`}
           gameName={game ?? undefined}
           overlay={Boolean(bannerImgs.overlay)}
-          videoVariants={Boolean(bannerImgs.video)}
+          videoVariants={Boolean(bannerImgs.video)} preserveArtwork={isAniimoCluster}
           ctaText="PLAY FREE NOW"
         />
       </span>
@@ -636,12 +731,18 @@ const schemaArticle = isReview ? {
     if (!el) return;
     const hero = document.querySelector('.rg-guide-hero,.rg-hero-col,.rg-article-head');
     const footer = document.querySelector('footer');
+    // Aniimo inline offers replace the fixed offer while visible, not overlap it.
+    const aniimoInline = Array.from(document.querySelectorAll('.rg-inline-visual.rg-aniimo-inline'));
     let dismissed = false;
     const sync = () => {
       const headerHeight = document.querySelector('.local-header')?.getBoundingClientRect().height || 65;
       const afterHero = !hero || hero.getBoundingClientRect().bottom <= headerHeight;
       const nearFooter = Boolean(footer && footer.getBoundingClientRect().top <= innerHeight + 146);
-      const visible = !dismissed && window.scrollY > 0 && afterHero && !nearFooter && !document.getElementById('rg-cookies');
+      const inlineVisible = aniimoInline.some(banner => {
+        const rect = banner.getBoundingClientRect();
+        return Math.min(rect.bottom, innerHeight) - Math.max(rect.top, headerHeight) > 20;
+      });
+      const visible = !dismissed && window.scrollY > 0 && afterHero && !nearFooter && !inlineVisible && !document.getElementById('rg-cookies');
       el.classList.toggle('visible', visible);
       el.toggleAttribute('inert', !visible);
     };

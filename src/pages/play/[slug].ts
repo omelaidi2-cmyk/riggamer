@@ -22,7 +22,7 @@ const REDIRECTS: Record<string, string> = {
 // Tracking links confirmed against the current AFBOOSTER campaign inventory.
 const MARKET_TRACKING_BY_OFFER: Record<string, string> = {
   '20330': 'https://to.dordir.com/5C3A/2J3C0/',
-  '20350': 'https://to.dordir.com/5C3A/2J3D9/',
+  '20350': 'https://to.dordir.com/5C3A/2J3E0/',
   '20333': 'https://to.dordir.com/5C3A/2J3C3/',
   '20331': 'https://to.dordir.com/5C3A/2J3C1/',
   '20335': 'https://to.dordir.com/5C3A/2J3C5/',
@@ -104,6 +104,16 @@ export const GET: APIRoute = ({ params, request }) => {
     const location = windowsDesktop && (marketEligible || localWithoutCountry) ? expected : returnToArticle;
     return new Response(null, { status: 302, headers: {
       'Location': location,
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+    }});
+  }
+
+  // Aniimo #20350: verified Windows desktop non-Steam offer, explicit GEOs.
+  if (slug === 'aniimo') {
+    const eligibleCountries = new Set(['US','AU','CA','DE','GB','NZ','FR','ID','MY','PH','SG','TH','VN']);
+    const desktop = isWindows && !/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent);
+    return new Response(null, { status: 302, headers: {
+      Location: desktop && eligibleCountries.has(country) ? affiliateDestinations.aniimo : returnToArticle,
       'Cache-Control': 'no-store, no-cache, must-revalidate',
     }});
   }

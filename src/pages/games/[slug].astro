@@ -25,6 +25,7 @@ const establishedHubClusterOrders: Record<string, HubClusterArticle[]> = {
   "genshin-impact": [["Pillar","genshin-impact-review"],["S1","genshin-impact-beginner-guide"],["S2","genshin-impact-free-to-play"],["S3","genshin-impact-system-requirements"],["S4","genshin-impact-pc-setup"]],
   "zenless-zone-zero": [["Pillar","zenless-zone-zero-review"],["S1","zenless-zone-zero-pc-requirements"],["S2","zenless-zone-zero-beginner-guide"],["S3","is-zenless-zone-zero-free-to-play"],["S4","zenless-zone-zero-vs-genshin-impact"]],
   "war-thunder": [["Pillar","war-thunder-review"],["S1","war-thunder-best-nation"],["S2","war-thunder-beginner-guide"],["S3","war-thunder-system-requirements"],["S4","war-thunder-new-vehicles"]],
+  "aniimo": [["Pillar","aniimo-review"],["S1","aniimo-gameplay-guide"],["S2","aniimo-pc-download"],["S3","aniimo-free-to-play"],["S4","aniimo-updates"]],
   "enlisted": [["Pillar","enlisted-review"],["S1","enlisted-beginner-squad-guide"],["S2","enlisted-download-pc"],["S3","enlisted-free-to-play"],["S4","enlisted-update-air"]],
   "star-trek-fleet-command": [["Pillar","star-trek-fleet-command-review"],["S1","star-trek-fleet-command-tier-list"],["S2","star-trek-fleet-command-worth-playing-2026"],["S3","star-trek-fleet-command-f2p-guide-2026"],["S4","star-trek-fleet-command-beginners-guide-2026"]],
   "arknights-endfield": [["Pillar","arknights-endfield-review"],["S1","arknights-endfield-tier-list"],["S3","arknights-endfield-f2p-guide"],["S4","arknights-endfield-beginners-guide"],["Additional","arknights-endfield-best-operators"]],
@@ -49,8 +50,8 @@ const categoryLabel: Record<string, string> = { guides: 'Guide', news: 'News', r
 const gameCard = selectedGame?.slug === 'raid-shadow-legends' ? '/media/raid-shadow-legends-guides.webp'
   : selectedGame && selectedGame.slug !== 'world-of-tanks' ? '/media/game-cards/' + selectedGame.slug + '.webp' : undefined;
 // Dedicated game artwork, independent of any Pillar or other article.
-const overviewImage = gameCard;
-const offerPlatform = selectedGame?.slug === 'top-games' ? 'Offer: Windows PC · availability varies by region' : selectedGame?.slug === 'war-thunder' ? 'Offer: Windows · macOS' : selectedGame ? 'Game platforms: ' + selectedGame.platforms : undefined;
+const overviewImage = selectedGame?.slug === 'aniimo' ? '/media/aniimo/aniimo-game-review-hero-poster.jpg' : gameCard;
+const offerPlatform = selectedGame?.slug === 'enlisted' ? 'Offer: Windows PC' : selectedGame?.slug === 'aniimo' ? 'Offer: Windows PC (official launcher, non-Steam)' : selectedGame?.slug === 'top-games' ? 'Offer: Windows PC · availability varies by region' : selectedGame?.slug === 'war-thunder' ? 'Offer: Windows · macOS' : selectedGame ? 'Game platforms: ' + selectedGame.platforms : undefined;
 
 if (!selectedGame) Astro.response.status = 404;
 ---
@@ -65,7 +66,7 @@ if (!selectedGame) Astro.response.status = 404;
       {(
         <section class="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8" data-game-overview>
           <div class="overflow-hidden rounded-lg border border-white/10 bg-[#111318]">
-            <div class="group relative isolate flex min-h-[230px] items-center overflow-hidden" data-game-brand-banner>
+            <div class:list={["group relative isolate flex min-h-[230px] items-center overflow-hidden", selectedGame.slug === "aniimo" && "aniimo-hub-banner"]} data-game-brand-banner>
               {overviewImage && <>
                 <img src={overviewImage} alt="" aria-hidden="true" class="game-banner-atmosphere" loading="eager" />
                 <img src={overviewImage} alt="" class="game-banner-brand-art" loading="eager" fetchpriority="high" />
@@ -146,4 +147,10 @@ if (!selectedGame) Astro.response.status = 404;
     .game-banner-brand-art{width:100%;object-position:center 22%;mask-image:none;opacity:.7}
     .game-banner-shade{background:linear-gradient(90deg,#08090bf2,#08090b80 78%,#08090b60)}
   }
+.aniimo-hub-banner{display:block;min-height:0}
+.aniimo-hub-banner .game-banner-brand-art{position:relative;inset:auto;display:block;width:100%;height:auto;object-fit:contain;object-position:center;mask-image:none;opacity:1}
+.aniimo-hub-banner .game-banner-atmosphere{display:none}
+.aniimo-hub-banner .game-banner-shade{background:linear-gradient(0deg,#08090bf5 0%,#08090bc0 36%,transparent 73%)}
+.aniimo-hub-banner .game-banner-content{position:absolute;left:0;bottom:0;max-width:72%;padding:clamp(16px,4vw,52px)}
+@media(max-width:767px){.aniimo-hub-banner .game-banner-shade{display:none}.aniimo-hub-banner .game-banner-content{position:relative;top:auto;left:auto;bottom:auto;background:#101318;max-width:100%;padding:16px}}
 </style>

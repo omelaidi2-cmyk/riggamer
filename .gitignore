@@ -7,3 +7,4 @@ dist/
 *.log
 .astro/
 # package-lock.json tracked intentionally — pins exact versions for Cloudflare Pages CI
+.local-aniimo-preview-video/

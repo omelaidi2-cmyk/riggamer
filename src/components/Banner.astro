@@ -11,9 +11,10 @@ export interface Props {
   ctaText?: string;
   href?: string;
   videoVariants?: boolean;
+  preserveArtwork?: boolean;
 }
 
-const { slug, size = 'wide', img, imgW, imgH, alt = '', gameName = '', overlay = false, ctaText = 'GET STARTED FOR FREE', href, videoVariants = false } = Astro.props;
+const { slug, size = 'wide', img, imgW, imgH, alt = '', gameName = '', overlay = false, ctaText = 'GET STARTED FOR FREE', href, videoVariants = false, preserveArtwork = false } = Astro.props;
 const destination = href ?? `/play/${slug}`;
 const isAffiliateLink = destination.startsWith('/play/');
 
@@ -35,7 +36,13 @@ const mp4  = isGif ? img!.replace('.gif', '.mp4')  : '';
 <div class={`blassa ${cls}${img ? ' filled' : ''}`}>
   {img ? (
     <a href={destination} target={isAffiliateLink ? '_blank' : undefined} rel={isAffiliateLink ? 'nofollow sponsored noopener noreferrer' : undefined} aria-label={`${gameName || slug} — ${ctaText}`} style="display:block;line-height:0;">
-      {useVideo ? (
+      {preserveArtwork ? (
+        <span class={`blassa-preserve blassa-preserve--${size}`}>
+          <img class="blassa-preserve__art" src={img} alt={alt} width={imgW} height={imgH} loading="lazy" decoding="async" />
+          {size === 'wide' && <img class="blassa-preserve__logo" src="/media/aniimo/aniimo-official-logo.png" alt="Aniimo" width="298" height="126" loading="lazy" decoding="async" />}
+          <span class="blassa-preserve__panel"><span>{ctaText}</span></span>
+        </span>
+      ) : useVideo ? (
         /* Placeholder div — vidéo injectée par JS pour éviter l'indexation Google */
         <div
           class="blassa-vid"
@@ -69,6 +76,20 @@ const mp4  = isGif ? img!.replace('.gif', '.mp4')  : '';
 </div>
 
 <style>
+  .blassa-preserve{position:relative;display:block;width:100%;overflow:hidden;color:white;line-height:normal;isolation:isolate}
+  .blassa-preserve.blassa-preserve--wide{aspect-ratio:728/146}
+  .blassa-preserve.blassa-preserve--box{aspect-ratio:1}
+  .blassa-preserve>.blassa-preserve__art{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;object-position:center;margin:0;z-index:0}
+  .blassa-preserve.blassa-preserve--wide::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,13,21,.2),transparent 35%,transparent 65%,rgba(8,13,21,.32));pointer-events:none;z-index:1}
+  .blassa-preserve>.blassa-preserve__logo{position:absolute;left:3%;top:50%;transform:translateY(-50%);width:21%;height:auto;max-height:70%;object-fit:contain;background:rgba(255,255,255,.94);border-radius:5px;padding:5px 7px;box-sizing:border-box;margin:0;z-index:2}
+  .blassa-preserve__panel{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:block;color:#fff;z-index:2}
+  .blassa-preserve--box>.blassa-preserve__panel{top:auto;bottom:5%;left:4%;right:auto;transform:none}
+  .blassa-preserve--box:has(img[src*='free-to-play'])>.blassa-preserve__panel,.blassa-preserve--box:has(img[src*='updates'])>.blassa-preserve__panel{left:auto;right:4%}
+  .blassa-preserve--box:has(img[src*='gameplay-guide'])>.blassa-preserve__panel,.blassa-preserve--box:has(img[src*='pc-download'])>.blassa-preserve__panel{left:50%;right:auto;transform:translateX(-50%)}
+  .blassa-preserve__panel small{display:block;font-size:10px;font-weight:600;line-height:1.25;margin-top:2px}
+  .blassa-preserve__panel>span{display:block;background:#ff5500;color:#fff;border-radius:4px;box-shadow:0 2px 9px #0008;padding:9px 13px;font-size:11px;font-weight:800;white-space:nowrap}
+  @media(max-width:650px){.blassa-preserve__panel>span{font-size:9px;padding:5px 7px}.blassa-preserve>.blassa-preserve__logo{padding:3px 5px}}
+
   .blassa-art {
     position: relative;
     display: block;

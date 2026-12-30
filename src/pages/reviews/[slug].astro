@@ -14,7 +14,7 @@ const db = Astro.locals.runtime.env.DB;
 const article = await getArticleBySlug(db, slug!);
 // The canonical Enlisted cluster is under localhost review. Prevent stale browser
 // representations only in DEV; the production cache policy stays unchanged.
-if (import.meta.env.DEV && article?.game === 'Enlisted') {
+if (import.meta.env.DEV && ['Enlisted','Aniimo'].includes(article?.game ?? '')) {
   Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
   Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 }
