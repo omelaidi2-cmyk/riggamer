@@ -47,8 +47,8 @@ const isEnlistedCluster = gameSlug === 'enlisted' && Boolean(articleBody?.trim()
   'enlisted-review', 'enlisted-beginner-squad-guide', 'enlisted-download-pc',
   'enlisted-free-to-play', 'enlisted-update-air',
 ].includes(slug);
-// DEV-only technical preview from the official silent publisher clip; advertiser approval required before any live use.
-const enlistedPillarVideoPreview = import.meta.env.DEV && isEnlistedCluster && slug === "enlisted-review";
+// Official silent publisher clip used as the Enlisted review hero background.
+const enlistedPillarVideoPreview = isEnlistedCluster && slug === "enlisted-review";
 const enlistedHeroAlts: Record<string, string> = {
   "enlisted-review": "Enlisted game review 2027: official winter key art with game logo and a squad in a snowy setting.",
   "enlisted-beginner-squad-guide": "Enlisted gameplay guide 2027: official Berlin artwork with squad characters, vehicles and game logo.",
@@ -319,8 +319,8 @@ const schemaArticle = isReview ? {
           )}
           {enlistedPillarVideoPreview && (
             <>
-              <video class="rg-enlisted-pillar-preview-video" data-preview-src="/local-review-assets/enlisted-review-video/hero-preview-7s.mp4" muted autoplay loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-              <img class="rg-enlisted-pillar-preview-logo" data-preview-logo-src="/local-review-assets/enlisted-review-video/official-enlisted-logo.png" width="4096" height="2908" alt="" aria-hidden="true" hidden decoding="async" />
+              <video class="rg-enlisted-pillar-preview-video" data-preview-src="/media/enlisted-review-video/hero-preview-7s.mp4" muted autoplay loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <img class="rg-enlisted-pillar-preview-logo" data-preview-logo-src="/media/enlisted-review-video/official-enlisted-logo.png" width="4096" height="2908" alt="" aria-hidden="true" hidden decoding="async" />
               <button class="rg-enlisted-pillar-preview-toggle" type="button" aria-label="Pause background video" hidden>Pause video</button>
             </>
           )}
