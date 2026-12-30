@@ -3,6 +3,7 @@ const linksByDestination = new Map(Object.entries({
   'genshin-impact': affiliateDestinations['genshin-impact'],
   'zenless-zone-zero': affiliateDestinations['zenless-zone-zero'],
   'war-thunder': affiliateDestinations['war-thunder'],
+  'where-winds-meet': affiliateDestinations['where-winds-meet'],
   'top-games': 'https://to.dordir.com/5C3A/2J3E1/',
 }).map(([slug,url])=>[url,`/play/${slug}`]));
 export function gatedOfferLink(href: string) {

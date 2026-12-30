@@ -12,9 +12,10 @@ export interface Props {
   href?: string;
   videoVariants?: boolean;
   preserveArtwork?: boolean;
+  rotationFrames?: string[];
 }
 
-const { slug, size = 'wide', img, imgW, imgH, alt = '', gameName = '', overlay = false, ctaText = 'GET STARTED FOR FREE', href, videoVariants = false, preserveArtwork = false } = Astro.props;
+const { slug, size = 'wide', img, imgW, imgH, alt = '', gameName = '', overlay = false, ctaText = 'GET STARTED FOR FREE', href, videoVariants = false, preserveArtwork = false, rotationFrames = [] } = Astro.props;
 const destination = href ?? `/play/${slug}`;
 const isAffiliateLink = destination.startsWith('/play/');
 
@@ -57,7 +58,7 @@ const mp4  = isGif ? img!.replace('.gif', '.mp4')  : '';
       ) : (!isGif || slug === 'enlisted') && overlay && gameName ? (
         <span class={`blassa-art blassa-art--${size}`} style={`aspect-ratio:${slotAspect};`}>
           <img src={img} alt={alt} title={`${gameName} banner — ${ctaText}`} width={imgW ?? 1200} height={imgH ?? 630}
-            class="blassa-art__image" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
+            class="blassa-art__image" data-rotation-frames={rotationFrames.length > 1 ? JSON.stringify(rotationFrames) : undefined} referrerpolicy="no-referrer" loading="lazy" decoding="async" />
           <span class="blassa-art__shade" aria-hidden="true"></span>
           <span class="blassa-art__content">
             <span class="blassa-art__game">{gameName}</span>
@@ -197,7 +198,19 @@ const mp4  = isGif ? img!.replace('.gif', '.mp4')  : '';
 </style>
 
 <script>
+  function mountWwmBannerRotations(){
+    document.querySelectorAll<HTMLImageElement>('img[data-rotation-frames]:not([data-rotation-mounted])').forEach(im=>{
+      im.dataset.rotationMounted='1';
+      const frames=JSON.parse(im.dataset.rotationFrames||'[]') as string[];
+      let i=0,vis=false,timer:number|undefined;
+      const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+      const sync=()=>{if(vis&&!document.hidden&&!reduce.matches){if(timer===undefined)timer=window.setInterval(()=>{i=(i+1)%frames.length;im.src=frames[i]},2000)}else if(timer!==undefined){window.clearInterval(timer);timer=undefined}};
+      new IntersectionObserver(entries=>{vis=entries[0].isIntersecting;sync()},{threshold:.15}).observe(im);
+      document.addEventListener('visibilitychange',sync);reduce.addEventListener('change',sync);
+    })
+  }
   function mountBannerVideos() {
+    mountWwmBannerRotations();
     document.querySelectorAll<HTMLElement>('.blassa-vid:not([data-mounted])').forEach(el => {
       const webm = el.dataset.webm;
       const mp4  = el.dataset.mp4;

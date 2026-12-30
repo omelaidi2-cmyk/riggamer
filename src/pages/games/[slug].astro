@@ -32,7 +32,7 @@ const establishedHubClusterOrders: Record<string, HubClusterArticle[]> = {
   "neverness-to-everness": [["Pillar","neverness-to-everness-steam"],["S1","neverness-to-everness-tier-list"],["S2","neverness-to-everness-f2p-guide"],["S3","neverness-to-everness-review-2026"],["S4","neverness-to-everness-worth-playing-2026"]],
   "project-entropy": [["Pillar","project-entropy-review"],["Guide","project-entropy-beginner-guide"],["News","project-entropy-global-launch"]],
   "rise-of-kingdoms": [["Pillar","rise-of-kingdoms-review"],["Guide","rise-of-kingdoms-beginner"],["News","rise-of-kingdoms-kvk"]],
-  "where-winds-meet": [["Pillar","where-winds-meet-review"],["Guide","where-winds-meet-weapons"],["News","where-winds-meet-ps5-launch"]],
+  "where-winds-meet": [["Pillar","where-winds-meet-review"],["S1","where-winds-meet-weapons"],["S2","where-winds-meet-pc-download"],["S3","where-winds-meet-free-to-play"],["S4","where-winds-meet-ps5-launch"]],
 };
 const hubRoleRank: Record<HubArticleRole, number> = { Pillar: 0, S1: 1, S2: 2, S3: 3, S4: 4, Guide: 5, Additional: 6, News: 7 };
 const clusterOrder = selectedGame ? establishedHubClusterOrders[selectedGame.slug] : undefined;
@@ -51,7 +51,7 @@ const gameCard = selectedGame?.slug === 'raid-shadow-legends' ? '/media/raid-sha
   : selectedGame && selectedGame.slug !== 'world-of-tanks' ? '/media/game-cards/' + selectedGame.slug + '.webp' : undefined;
 // Dedicated game artwork, independent of any Pillar or other article.
 const overviewImage = selectedGame?.slug === 'aniimo' ? '/media/aniimo/aniimo-game-review-hero-poster.jpg' : gameCard;
-const offerPlatform = selectedGame?.slug === 'enlisted' ? 'Offer: Windows PC' : selectedGame?.slug === 'aniimo' ? 'Offer: Windows PC (official launcher, non-Steam)' : selectedGame?.slug === 'top-games' ? 'Offer: Windows PC · availability varies by region' : selectedGame?.slug === 'war-thunder' ? 'Offer: Windows · macOS' : selectedGame ? 'Game platforms: ' + selectedGame.platforms : undefined;
+const offerPlatform = selectedGame?.slug === 'where-winds-meet' ? 'Offer: Windows PC (Steam)' : selectedGame?.slug === 'enlisted' ? 'Offer: Windows PC' : selectedGame?.slug === 'aniimo' ? 'Offer: Windows PC (official launcher, non-Steam)' : selectedGame?.slug === 'top-games' ? 'Offer: Windows PC · availability varies by region' : selectedGame?.slug === 'war-thunder' ? 'Offer: Windows · macOS' : selectedGame ? 'Game platforms: ' + selectedGame.platforms : undefined;
 
 if (!selectedGame) Astro.response.status = 404;
 ---

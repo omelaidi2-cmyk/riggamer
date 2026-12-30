@@ -58,6 +58,117 @@ const aniimoAssets: Record<string,{stem:string;video:string;cta:string;alt:strin
 };
 const aniimoArticle = gameSlug === 'aniimo' && Boolean(articleBody?.trim()) ? aniimoAssets[slug] : undefined;
 const isAniimoCluster = Boolean(aniimoArticle);
+const wwmAssets: Record<string,{hero:{poster:string;video:string;alt:string;cta:string};wide:string;box:string;wideFrames:string[];boxFrames:string[]}> = {
+  "where-winds-meet-review": {
+    "hero": {
+      "poster": "/media/where-winds-meet-v4/where-winds-meet-review/hero.webp",
+      "video": "/media/where-winds-meet-v4/where-winds-meet-review/hero.mp4",
+      "alt": "Official December Where Winds Meet trailer: horseback exploration",
+      "cta": "PLAY FOR FREE ON PC"
+    },
+    "wide": "/media/where-winds-meet-v4/where-winds-meet-review/sticky-1.webp",
+    "box": "/media/where-winds-meet-v4/where-winds-meet-review/sidebar-1.webp",
+    "wideFrames": [
+      "/media/where-winds-meet-v4/where-winds-meet-review/sticky-1.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-review/sticky-2.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-review/sticky-3.webp"
+    ],
+    "boxFrames": [
+      "/media/where-winds-meet-v4/where-winds-meet-review/sidebar-1.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-review/sidebar-2.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-review/sidebar-3.webp"
+    ]
+  },
+  "where-winds-meet-weapons": {
+    "hero": {
+      "poster": "/media/where-winds-meet-v4/where-winds-meet-weapons/hero.webp",
+      "video": "/media/where-winds-meet-v4/where-winds-meet-weapons/hero.mp4",
+      "alt": "Official Where Winds Meet combat creative",
+      "cta": "MASTER THE MARTIAL ARTS"
+    },
+    "wide": "/media/where-winds-meet-v4/where-winds-meet-weapons/sticky-1.webp",
+    "box": "/media/where-winds-meet-v4/where-winds-meet-weapons/sidebar-1.webp",
+    "wideFrames": [
+      "/media/where-winds-meet-v4/where-winds-meet-weapons/sticky-1.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-weapons/sticky-2.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-weapons/sticky-3.webp"
+    ],
+    "boxFrames": [
+      "/media/where-winds-meet-v4/where-winds-meet-weapons/sidebar-1.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-weapons/sidebar-2.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-weapons/sidebar-3.webp"
+    ]
+  },
+  "where-winds-meet-pc-download": {
+    "hero": {
+      "poster": "/media/where-winds-meet-v4/where-winds-meet-pc-download/hero.webp",
+      "video": "/media/where-winds-meet-v4/where-winds-meet-pc-download/hero.mp4",
+      "alt": "Official Where Winds Meet Mystic Arts demonstration, illustrative footage rather than a PC benchmark",
+      "cta": "GET STARTED ON STEAM"
+    },
+    "wide": "/media/where-winds-meet-v4/where-winds-meet-pc-download/sticky-1.webp",
+    "box": "/media/where-winds-meet-v4/where-winds-meet-pc-download/sidebar-1.webp",
+    "wideFrames": [
+      "/media/where-winds-meet-v4/where-winds-meet-pc-download/sticky-1.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-pc-download/sticky-2.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-pc-download/sticky-3.webp"
+    ],
+    "boxFrames": [
+      "/media/where-winds-meet-v4/where-winds-meet-pc-download/sidebar-1.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-pc-download/sidebar-2.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-pc-download/sidebar-3.webp"
+    ]
+  },
+  "where-winds-meet-free-to-play": {
+    "hero": {
+      "poster": "/media/where-winds-meet-v4/where-winds-meet-free-to-play/hero.webp",
+      "video": "/media/where-winds-meet-v4/where-winds-meet-free-to-play/hero.mp4",
+      "alt": "Official Where Winds Meet costume showcase",
+      "cta": "PLAY FOR FREE"
+    },
+    "wide": "/media/where-winds-meet-v4/where-winds-meet-free-to-play/sticky-1.webp",
+    "box": "/media/where-winds-meet-v4/where-winds-meet-free-to-play/sidebar-1.webp",
+    "wideFrames": [
+      "/media/where-winds-meet-v4/where-winds-meet-free-to-play/sticky-1.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-free-to-play/sticky-2.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-free-to-play/sticky-3.webp"
+    ],
+    "boxFrames": [
+      "/media/where-winds-meet-v4/where-winds-meet-free-to-play/sidebar-1.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-free-to-play/sidebar-2.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-free-to-play/sidebar-3.webp"
+    ]
+  },
+  "where-winds-meet-ps5-launch": {
+    "hero": {
+      "poster": "/media/where-winds-meet-v4/where-winds-meet-ps5-launch/hero.webp",
+      "video": "/media/where-winds-meet-v4/where-winds-meet-ps5-launch/hero.mp4",
+      "alt": "Official December Where Winds Meet catch-up trailer; not platform-specific footage",
+      "cta": "EXPLORE WHERE WINDS MEET"
+    },
+    "wide": "/media/where-winds-meet-v4/where-winds-meet-ps5-launch/sticky-1.webp",
+    "box": "/media/where-winds-meet-v4/where-winds-meet-ps5-launch/sidebar-1.webp",
+    "wideFrames": [
+      "/media/where-winds-meet-v4/where-winds-meet-ps5-launch/sticky-1.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-ps5-launch/sticky-2.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-ps5-launch/sticky-3.webp"
+    ],
+    "boxFrames": [
+      "/media/where-winds-meet-v4/where-winds-meet-ps5-launch/sidebar-1.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-ps5-launch/sidebar-2.webp",
+      "/media/where-winds-meet-v4/where-winds-meet-ps5-launch/sidebar-3.webp"
+    ]
+  }
+};
+const wwmArticle = gameSlug === 'where-winds-meet' && Boolean(articleBody?.trim()) ? wwmAssets[slug] : undefined;
+const isWwmCluster = Boolean(wwmArticle);
+const wwmSeoTitles: Record<string,string> = {
+  "where-winds-meet-review": "Where Winds Meet Review 2027: Worth Playing? | RigGamer",
+  "where-winds-meet-weapons": "Where Winds Meet Beginner Guide: Weapons & Builds",
+  "where-winds-meet-pc-download": "Where Winds Meet PC Download & Steam Requirements",
+  "where-winds-meet-free-to-play": "Is Where Winds Meet Free to Play or Pay to Win?",
+  "where-winds-meet-ps5-launch": "Where Winds Meet PS5: Cross-Save & Jiangnan Update"
+};
 const aniimoVideoPreview = Boolean(aniimoArticle && (import.meta.env.DEV || (import.meta.env.PROD && slug === 'aniimo-review')));
 const enlistedHeroAlts: Record<string, string> = {
   "enlisted-review": "Enlisted game review 2027: official winter key art with game logo and a squad in a snowy setting.",
@@ -88,14 +199,14 @@ const enlistedHeroCtas: Record<string, string> = {
   'enlisted-update-air': 'EXPLORE THE UPDATE',
 };
 const promoBannerImgs = gameSlug ? (BANNER_IMGS[gameSlug] ?? DEFAULT_BANNER) : DEFAULT_BANNER;
-const bannerImgs: BannerSet = aniimoArticle
+const bannerImgs: BannerSet = wwmArticle ? {wide:wwmArticle.wide, box:wwmArticle.box, overlay:true, alt:"Official Where Winds Meet promotional artwork"} : aniimoArticle
   ? {wide: '/media/aniimo/'+aniimoArticle.stem+({'aniimo-review':'-body-02.jpg','aniimo-gameplay-guide':'-body-04.jpg','aniimo-pc-download':'-body-03.jpg','aniimo-free-to-play':'-body-03.jpg','aniimo-updates':'-body-04.jpg'}[slug] ?? '-body-01.jpg'), box:'/media/aniimo/'+aniimoArticle.stem+'-banner-square.jpg', overlay:true, alt:'Official Aniimo promotional artwork; original frame preserved'}
   : isEnlistedCluster
   ? { wide: '/media/enlisted-cluster/enlisted-banner-wide.gif', box: '/media/enlisted-cluster/enlisted-banner-square.gif', overlay: true, alt: 'Enlisted official game artwork rotating through three scenes' }
   : isGuide && game && img
   ? { wide: img, box: img, overlay: true, alt: `${title} — ${game} guide artwork.` }
   : promoBannerImgs;
-const neutralDescription = isGuide && !isEnlistedCluster && !isAniimoCluster
+const neutralDescription = isGuide && !isEnlistedCluster && !isAniimoCluster && !isWwmCluster
   ? excerpt.replace(/\binstall(?:ing)?\b/gi, 'try').replace(/\bplay for free\b/gi, 'explore the game').replace(/\bget started\b/gi, 'read this guide')
   : excerpt;
 
@@ -117,7 +228,7 @@ const isNews = cat === 'news';
 const hasGameGuideHero = Boolean(img);
 const gameGuideDescription = neutralDescription;
 const tocLabel = isNews ? 'In this report' : isGuide ? 'In this guide' : 'In this article';
-const imageAlt = aniimoArticle ? aniimoArticle.alt : isEnlistedCluster ? (enlistedHeroAlts[slug] ?? title) : isNews ? getNewsImageAlt(slug, title) : title;
+const imageAlt = wwmArticle ? wwmArticle.hero.alt : aniimoArticle ? aniimoArticle.alt : isEnlistedCluster ? (enlistedHeroAlts[slug] ?? title) : isNews ? getNewsImageAlt(slug, title) : title;
 const imageSrcSet = isNews ? getNewsImageSrcSet(img) : undefined;
 
 // Build a usable contents list from the article headings. Add anchor IDs where older
@@ -149,7 +260,7 @@ const tocItems = bodyTocItems;
 const bodyAuthorMatch = articleBody
   ? articleBody.match(/"@type":\s*"Person",\s*"name":\s*"([^"]+)"/)
   : null;
-const authorName = isAniimoCluster ? 'Ethan Tan' : isEnlistedCluster ? 'Owen Nash' : editor ?? (bodyAuthorMatch ? bodyAuthorMatch[1] : 'RigGamer Desk');
+const authorName = isWwmCluster ? 'Jianghu Quill' : isAniimoCluster ? 'Ethan Tan' : isEnlistedCluster ? 'Owen Nash' : editor ?? (bodyAuthorMatch ? bodyAuthorMatch[1] : 'RigGamer Desk');
 const authorInitials = authorName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
 
 let headingIndex = 0;
@@ -187,10 +298,10 @@ function normalizeAffiliateCtas(html: string) {
   );
 }
 // Enlisted has carefully placed and written contextual text links, not stand-alone generic buttons.
-const bodyWithAffiliateCtas = bodyWithoutDisclosure ? (isEnlistedCluster || isAniimoCluster ? bodyWithoutDisclosure : normalizeAffiliateCtas(bodyWithoutDisclosure)) : null;
+const bodyWithAffiliateCtas = bodyWithoutDisclosure ? (isEnlistedCluster || isAniimoCluster || isWwmCluster ? bodyWithoutDisclosure : normalizeAffiliateCtas(bodyWithoutDisclosure)) : null;
 function extractInternalLinkParagraphs(html: string) {
   const links: { href: string; title: string }[] = [];
-  if (!isGuide || isEnlistedCluster || isAniimoCluster || !/<h2\b/i.test(html)) return { html, links };
+  if (!isGuide || isEnlistedCluster || isAniimoCluster || isWwmCluster || !/<h2\b/i.test(html)) return { html, links };
   const stripped = html.replace(/<p\b[^>]*>[\s\S]*?<\/p>/gi, (paragraph) => {
     const matches = [...paragraph.matchAll(/<a\b[^>]*href=(["'])(\/(?:guides|reviews|news|setup)\/[^"']+)\1[^>]*>([\s\S]*?)<\/a>/gi)];
     if (!matches.length) return paragraph;
@@ -211,7 +322,7 @@ const movedInternalLinks = extractedBodyLinks?.links ?? [];
 const relatedLinkLimit = Math.max(0, MAX_EDITORIAL_INTERNAL_LINKS - inlineInternalLinkCount - movedInternalLinks.length);
 const movedSlugs = movedInternalLinks.map((link) => link.href.split('/').filter(Boolean).at(-1) ?? '');
 const seenRelatedSlugs = new Set([slug, ...movedSlugs]);
-const relatedArticles = (isAniimoCluster ? [] : (crossLinks.length > 0 ? crossLinks : readNext))
+const relatedArticles = (isAniimoCluster || isWwmCluster ? [] : (crossLinks.length > 0 ? crossLinks : readNext))
   .filter((item) => {
     if (seenRelatedSlugs.has(item.slug)) return false;
     seenRelatedSlugs.add(item.slug);
@@ -241,13 +352,13 @@ const distributedGuideLinks = [
   ...movedInternalLinks,
   ...relatedArticles.map((item) => ({ href: `/${item.cat}/${item.slug}/`, title: item.title })),
 ];
-if (isGuide && !isEnlistedCluster && !isAniimoCluster && cleanBody) cleanBody = distributeRelatedLinks(cleanBody, distributedGuideLinks);
+if (isGuide && !isEnlistedCluster && !isAniimoCluster && !isWwmCluster && cleanBody) cleanBody = distributeRelatedLinks(cleanBody, distributedGuideLinks);
 const hasArticleBody = Boolean(cleanBody?.trim());
 function visualArticleBody(html: string | null | undefined) {
   if (!html || !playUrl || !bannerImgs.wide || /class=["'][^"']*(?:cta-banner|rg-inline-visual)/i.test(html)) return html;
   const headCount = (html.match(/<h2\b/gi) || []).length;
   if (headCount < 3) return html;
-  const positions = new Set(isAniimoCluster ? [Math.ceil(headCount / 2)] : headCount >= 7 ? [3, 5, 7] : headCount >= 5 ? [3, 5] : [2]);
+  const positions = new Set(isAniimoCluster || isWwmCluster ? [Math.ceil(headCount / 2)] : headCount >= 7 ? [3, 5, 7] : headCount >= 5 ? [3, 5] : [2]);
   const escape = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const ctas = ['GET STARTED FOR FREE', 'PLAY ON PC', 'EXPLORE THE GAME'];
   let heading = 0, cta = 0;
@@ -282,6 +393,10 @@ const articleUrl = `${base}/${cat}/${slug}/`;
 const imgAbsolute = img ? (img.startsWith('http') ? img : `${base}${img}`) : `${base}/media/hero-battlefield.png`;
 
 const isoDate = toIsoDate(date);
+const wwmImageSchema = wwmArticle ? [
+  {'@context':'https://schema.org','@type':'ImageObject',contentUrl:base+wwmArticle.hero.poster,name:title,description:wwmArticle.hero.alt,width:1280,height:720},
+  ...Array.from((cleanBody || '').matchAll(/<img\b[^>]*src="([^"]+)"[^>]*alt="([^"]+)"[^>]*>/g)).filter(m=>m[1].includes('/where-winds-meet-v4/')).map(m=>({'@context':'https://schema.org','@type':'ImageObject',contentUrl:base+m[1],name:title,description:m[2],width:1200,height:630}))
+] : [];
 
 const schemaBreadcrumb = {
   '@context': 'https://schema.org',
@@ -302,7 +417,8 @@ const schemaArticle = isReview ? {
   image: imgAbsolute,
   ...(isoDate && { datePublished: isoDate }),
   ...(isEnlistedCluster && { dateModified: '2026-12-29' }),
-  author: { '@type': isAniimoCluster ? 'Organization' : 'Person', name: isAniimoCluster ? 'RigGamer Editorial Desk' : authorName },
+  ...(isWwmCluster && { dateModified: '2026-12-30' }),
+  author: { '@type': isAniimoCluster || isWwmCluster ? 'Organization' : 'Person', name: isAniimoCluster || isWwmCluster ? 'RigGamer Editorial Desk' : authorName },
   publisher: { '@type': 'Organization', name: 'RigGamer', url: base },
   itemReviewed: { '@type': 'VideoGame', name: game ?? title },
   ...(scoreNum && {
@@ -317,12 +433,13 @@ const schemaArticle = isReview ? {
   image: imgAbsolute,
   ...(isoDate && { datePublished: isoDate }),
   ...(isEnlistedCluster && { dateModified: '2026-12-29' }),
-  author: { '@type': isAniimoCluster ? 'Organization' : 'Person', name: isAniimoCluster ? 'RigGamer Editorial Desk' : authorName },
+  ...(isWwmCluster && { dateModified: '2026-12-30' }),
+  author: { '@type': isAniimoCluster || isWwmCluster ? 'Organization' : 'Person', name: isAniimoCluster || isWwmCluster ? 'RigGamer Editorial Desk' : authorName },
   publisher: { '@type': 'Organization', name: 'RigGamer', url: base },
 };
 ---
 
-<Base title={isEnlistedCluster ? (enlistedSeoTitles[slug] ?? `${title} — RigGamer`) : gameSlug === 'war-thunder' ? (warThunderSeoTitles[slug] ?? `${title} — RigGamer`) : `${title} — RigGamer`} description={neutralDescription} preloadImg={aniimoVideoPreview ? undefined : img} schema={[schemaBreadcrumb, schemaArticle]} noindex={!hasArticleBody || (isAniimoCluster && import.meta.env.DEV)} image={isAniimoCluster ? img : undefined} noNav={true}>
+<Base title={isWwmCluster ? wwmSeoTitles[slug] : isEnlistedCluster ? (enlistedSeoTitles[slug] ?? `${title} — RigGamer`) : gameSlug === 'war-thunder' ? (warThunderSeoTitles[slug] ?? `${title} — RigGamer`) : `${title} — RigGamer`} description={neutralDescription} preloadImg={aniimoVideoPreview ? undefined : img} schema={[schemaBreadcrumb, schemaArticle, ...wwmImageSchema]} noindex={!hasArticleBody || ((isAniimoCluster || isWwmCluster) && import.meta.env.DEV)} image={isAniimoCluster || isWwmCluster ? img : undefined} noNav={true}>
   <div class="local-header"><NavBar /></div>
 
   <div class="rg-article-wrap rg-unified-article">
@@ -338,8 +455,8 @@ const schemaArticle = isReview ? {
       </nav>
 
       {hasGameGuideHero && (
-        <section class:list={["rg-guide-hero", isEnlistedCluster && "rg-enlisted-hero", isAniimoCluster && "rg-aniimo-hero", aniimoVideoPreview && "rg-aniimo-video-preview", enlistedPillarVideoPreview && "rg-enlisted-pillar-video-preview", isEnlistedCluster && slug === "enlisted-free-to-play" && "rg-enlisted-hero--logo-left"]} aria-labelledby="rg-guide-hero-title">
-          {aniimoVideoPreview ? (
+        <section class:list={["rg-guide-hero", isWwmCluster && "rg-wwm-hero", isEnlistedCluster && "rg-enlisted-hero", isAniimoCluster && "rg-aniimo-hero", aniimoVideoPreview && "rg-aniimo-video-preview", enlistedPillarVideoPreview && "rg-enlisted-pillar-video-preview", isEnlistedCluster && slug === "enlisted-free-to-play" && "rg-enlisted-hero--logo-left"]} aria-labelledby="rg-guide-hero-title">
+          {wwmArticle ? (<video class="rg-guide-hero__media rg-wwm-video" data-wwm-src={wwmArticle.hero.video} poster={wwmArticle.hero.poster} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>) : aniimoVideoPreview ? (
             <img class="rg-guide-hero__media rg-aniimo-lazy-fallback" data-fallback-src={img} width={slug === 'aniimo-review' ? 1920 : 1200} height={slug === 'aniimo-review' ? 1080 : 628} alt={imageAlt} decoding="async" />
           ) : imageSrcSet ? (
             <picture class="rg-guide-hero__media">
@@ -370,7 +487,7 @@ const schemaArticle = isReview ? {
             <p class="rg-guide-hero__description">{gameGuideDescription}</p>
 
             {playUrl && <a class="rg-guide-hero__cta" href={playUrl} target="_blank" rel="nofollow sponsored noopener noreferrer">
-              {aniimoArticle ? aniimoArticle.cta : isEnlistedCluster ? enlistedHeroCtas[slug] : "GET STARTED FOR FREE"} <span aria-hidden="true">↗</span>
+              {wwmArticle ? wwmArticle.hero.cta : aniimoArticle ? aniimoArticle.cta : isEnlistedCluster ? enlistedHeroCtas[slug] : "GET STARTED FOR FREE"} <span aria-hidden="true">↗</span>
             </a>}
             {score && <p class="rg-unified-score">{score} / 10</p>}
           </div>
@@ -442,6 +559,17 @@ const schemaArticle = isReview ? {
         })();
       </script>}
 
+      {isWwmCluster && <script is:inline>
+        (() => {
+          const hero=document.querySelector('.rg-wwm-hero'),v=hero?.querySelector('video[data-wwm-src]');
+          if(!v) return;
+          const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+          let visible=false;
+          const sync=()=>{if(reduce.matches||document.hidden||!visible||navigator.connection?.saveData){v.pause();return;}if(!v.getAttribute('src'))v.src=v.dataset.wwmSrc;v.play().catch(()=>{});};
+          new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{threshold:.15}).observe(hero);
+          document.addEventListener('visibilitychange',sync);reduce.addEventListener('change',sync);
+        })();
+      </script>}
       <!-- Article head — pleine largeur -->
       {aniimoVideoPreview && <script is:inline>
         (() => {
@@ -556,7 +684,8 @@ const schemaArticle = isReview ? {
             <div class="rg-author-end-av">{authorInitials}</div>
             <div class="rg-author-end-info">
               <div class="rg-author-end-name">{authorName}</div>
-              <div class="rg-author-end-role">{isAniimoCluster ? 'RigGamer editorial pen name · Aniimo coverage' : (isEnlistedCluster ? 'Enlisted editorial desk' : isNews ? 'News desk' : isGuide ? 'Guide desk' : 'Editorial team') + ' · RigGamer'}</div>
+              <div class="rg-author-end-role">{isWwmCluster ? 'Wuxia & open-world RPG editorial specialist · RigGamer' : isAniimoCluster ? 'RigGamer editorial pen name · Aniimo coverage' : (isEnlistedCluster ? 'Enlisted editorial desk' : isNews ? 'News desk' : isGuide ? 'Guide desk' : 'Editorial team') + ' · RigGamer'}</div>
+              {isWwmCluster && <p class="rg-author-end-bio">Jianghu Quill is RigGamer's editorial pen name for Where Winds Meet coverage, focusing on martial arts, weapon builds, exploration, PC requirements and progression. Guides draw on official publisher information and documented player feedback.</p>}
               {isAniimoCluster && <p class="rg-author-end-bio">Game guides and coverage based on documented publisher information. Editorial credit: RigGamer.</p>}
               {isEnlistedCluster && <p class="rg-author-end-bio">PC game guides, features and progression coverage based on documented publisher information. Updated December 29, 2026.</p>}
             </div>
@@ -571,8 +700,9 @@ const schemaArticle = isReview ? {
             size="box"
             href={playUrl ?? undefined}
             img={bannerImgs.box}
-            imgW={isAniimoCluster ? 1080 : bannerImgs.box?.endsWith('.gif') || bannerImgs.box?.endsWith('-b.webp') ? 300 : 1200}
-            imgH={isAniimoCluster ? 1080 : bannerImgs.box?.endsWith('.gif') || bannerImgs.box?.endsWith('-b.webp') ? 250 : 630}
+            rotationFrames={wwmArticle?.boxFrames}
+            imgW={isWwmCluster ? 600 : isAniimoCluster ? 1080 : bannerImgs.box?.endsWith('.gif') || bannerImgs.box?.endsWith('-b.webp') ? 300 : 1200}
+            imgH={isWwmCluster ? 500 : isAniimoCluster ? 1080 : bannerImgs.box?.endsWith('.gif') || bannerImgs.box?.endsWith('-b.webp') ? 250 : 630}
             alt={bannerImgs.alt ?? `${game ?? 'Game'} promotional banner`}
             gameName={game ?? undefined}
             overlay={Boolean(bannerImgs.overlay)}
@@ -700,7 +830,9 @@ const schemaArticle = isReview ? {
 @media(max-width:900px){.rg-unified-article .rg-aniimo-hero .rg-guide-hero__media{z-index:0}.rg-unified-article .rg-aniimo-hero .rg-guide-hero__content{position:relative;bottom:auto;top:auto;left:auto;right:auto;width:100%;background:#101318;padding:16px}.rg-unified-article .rg-aniimo-hero .rg-guide-hero__shade{display:none}.rg-unified-article .rg-aniimo-preview-video,.rg-unified-article .rg-aniimo-preview-toggle,.rg-unified-article .rg-aniimo-brand-preview{display:none!important}}
 @media(prefers-reduced-motion:reduce){.rg-unified-article .rg-aniimo-preview-video,.rg-unified-article .rg-aniimo-preview-toggle,.rg-unified-article .rg-aniimo-brand-preview{display:none!important}}
 @media(max-width:650px){.rg-aniimo-inline-copy{font-size:10px;padding:4px;gap:4px}.rg-aniimo-inline-copy>span{font-size:9px;padding:5px 6px}}
-</style>
+ .rg-unified-article .rg-wwm-hero .rg-wwm-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;z-index:-2}
+ .rg-unified-article .rg-wwm-hero{isolation:isolate;background:#101318}
+ </style>
 
 <!-- Sticky bottom CTA -->
 {playUrl && bannerImgs.wide && <div class="sticky-cta rg-unified-sticky" id="sticky-cta">
@@ -713,8 +845,9 @@ const schemaArticle = isReview ? {
           size="wide"
           href={playUrl ?? undefined}
           img={bannerImgs.wide}
+          rotationFrames={wwmArticle?.wideFrames}
           imgW={bannerImgs.wide.endsWith('.gif') ? 728 : 1200}
-          imgH={isAniimoCluster ? 628 : bannerImgs.wide.endsWith('.gif') ? 146 : 630}
+          imgH={isWwmCluster ? 240 : isAniimoCluster ? 628 : bannerImgs.wide.endsWith('.gif') ? 146 : 630}
           alt={bannerImgs.alt ?? `${game ?? 'Game'} promotional banner`}
           gameName={game ?? undefined}
           overlay={Boolean(bannerImgs.overlay)}
