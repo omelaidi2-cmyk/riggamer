@@ -58,7 +58,7 @@ const aniimoAssets: Record<string,{stem:string;video:string;cta:string;alt:strin
 };
 const aniimoArticle = gameSlug === 'aniimo' && Boolean(articleBody?.trim()) ? aniimoAssets[slug] : undefined;
 const isAniimoCluster = Boolean(aniimoArticle);
-const aniimoVideoPreview = Boolean(aniimoArticle && import.meta.env.DEV);
+const aniimoVideoPreview = Boolean(aniimoArticle && (import.meta.env.DEV || (import.meta.env.PROD && slug === 'aniimo-review')));
 const enlistedHeroAlts: Record<string, string> = {
   "enlisted-review": "Enlisted game review 2027: official winter key art with game logo and a squad in a snowy setting.",
   "enlisted-beginner-squad-guide": "Enlisted gameplay guide 2027: official Berlin artwork with squad characters, vehicles and game logo.",
@@ -358,7 +358,7 @@ const schemaArticle = isReview ? {
           )}
           {aniimoVideoPreview && aniimoArticle && (
             <>
-              <video class="rg-aniimo-preview-video" data-preview-src={'/__local-aniimo-preview-video/'+aniimoArticle.video} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <video class="rg-aniimo-preview-video" data-preview-src={import.meta.env.DEV ? '/__local-aniimo-preview-video/'+aniimoArticle.video : '/media/aniimo/'+aniimoArticle.video} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
               <img class="rg-aniimo-brand-preview" src="/media/aniimo/aniimo-official-logo.png" alt="" aria-hidden="true" hidden decoding="async" />
               <button class="rg-aniimo-preview-toggle" type="button" aria-label="Pause background video" hidden>Pause video</button>
             </>
