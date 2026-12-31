@@ -1,0 +1,33 @@
+name: RigGamer R2 connection check
+on:
+  push:
+    branches:
+      - 'david/d1-connection-check'
+    paths:
+      - '.github/workflows/r2-connection-check.yml'
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify scoped R2 bucket access without writes
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_EC2_METADATA_DISABLED: 'true'
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          AWS_PAGER: ''
+        shell: bash
+        run: |
+          if [[ -z "$AWS_ACCESS_KEY_ID" || -z "$AWS_SECRET_ACCESS_KEY" || ! "$CF_ACCOUNT" =~ ^[0-9a-fA-F]{32}$ ]]; then
+            echo "Missing or invalid configured secret."
+            exit 1
+          fi
+          if aws s3api list-objects-v2 --bucket riggamer-media --max-keys 1 --query KeyCount --output text --endpoint-url "https://${CF_ACCOUNT}.r2.cloudflarestorage.com" >/dev/null 2>&1; then
+            echo "R2 connection verified: scoped bucket list succeeded. No objects were written or deleted."
+          else
+            echo "R2 connection could not be verified. No credentials or bucket contents printed."
+            exit 1
+          fi
