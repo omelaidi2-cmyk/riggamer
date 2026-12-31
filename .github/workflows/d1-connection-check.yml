@@ -1,0 +1,40 @@
+name: RigGamer D1 connection check
+on:
+  push:
+    branches:
+      - 'david/d1-connection-check'
+    paths:
+      - '.github/workflows/d1-connection-check.yml'
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify D1 with a read-only query
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_D1_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request, urllib.error, sys
+          account = os.environ.get("CF_ACCOUNT", "")
+          token = os.environ.get("CF_TOKEN", "")
+          if not re.fullmatch(r"[0-9a-fA-F]{32}", account) or not token:
+              sys.exit("Missing or invalid configured secret.")
+          database = "0c4ec55d-d64f-4496-8e44-ed780130dc9d"
+          url = f"https://api.cloudflare.com/client/v4/accounts/{account}/d1/database/{database}/query"
+          request = urllib.request.Request(url, data=json.dumps({"sql":"SELECT 1 AS ok"}).encode(), headers={"Authorization":f"Bearer {token}", "Content-Type":"application/json"}, method="POST")
+          try:
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  data = json.load(response)
+          except urllib.error.HTTPError as error:
+              sys.exit(f"D1 API returned HTTP {error.code}; no database data or credentials printed.")
+          except Exception:
+              sys.exit("D1 connection failed; no database data or credentials printed.")
+          result = data.get("result", [])
+          if not data.get("success") or not result or not result[0].get("success") or result[0].get("results") != [{"ok":1}]:
+              sys.exit("D1 read-only check did not return the expected result.")
+          print("D1 connection verified: SELECT 1 succeeded. No changes were made.")
+          PY
