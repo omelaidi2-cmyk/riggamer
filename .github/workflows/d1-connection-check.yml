@@ -26,13 +26,23 @@ jobs:
           database = "0c4ec55d-d64f-4496-8e44-ed780130dc9d"
           url = f"https://api.cloudflare.com/client/v4/accounts/{account}/d1/database/{database}/query"
           request = urllib.request.Request(url, data=json.dumps({"sql":"SELECT 1 AS ok"}).encode(), headers={"Authorization":f"Bearer {token}", "Content-Type":"application/json"}, method="POST")
-          try:
-              with urllib.request.urlopen(request, timeout=30) as response:
-                  data = json.load(response)
-          except urllib.error.HTTPError as error:
-              sys.exit(f"D1 API returned HTTP {error.code}; no database data or credentials printed.")
-          except Exception:
-              sys.exit("D1 connection failed; no database data or credentials printed.")
+          def cloudflare_call(request, label):
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      return json.load(response)
+              except urllib.error.HTTPError as error:
+                  try:
+                      codes = [str(x.get("code")) for x in json.load(error).get("errors", []) if isinstance(x.get("code"), int)]
+                  except Exception:
+                      codes = []
+                  sys.exit(f"{label}: HTTP {error.code}; error codes: {','.join(codes)}. No credentials printed.")
+              except Exception:
+                  sys.exit(f"{label}: connection failed.")
+          verified = cloudflare_call(urllib.request.Request("https://api.cloudflare.com/client/v4/user/tokens/verify",headers={"Authorization": f"Bearer {token}"}), "Token verification")
+          if not verified.get("success") or verified.get("result", {}).get("status") != "active":
+              sys.exit("Token verification did not confirm an active token.")
+          print("Cloudflare token status: active.")
+          data = cloudflare_call(request, "D1 query")
           result = data.get("result", [])
           if not data.get("success") or not result or not result[0].get("success") or result[0].get("results") != [{"ok":1}]:
               sys.exit("D1 read-only check did not return the expected result.")
