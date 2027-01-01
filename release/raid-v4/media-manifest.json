@@ -1,0 +1,37 @@
+{
+  "raid-shadow-legends-alure-champion.webp": {
+    "size": 45104,
+    "sha256": "b406de99d1d27e9d4184f5ca433d8129777927347912cbe17d41b780d193d3b2",
+    "mime": "image/webp"
+  },
+  "raid-shadow-legends-bad-el-kazar.webp": {
+    "size": 67196,
+    "sha256": "d3ff1c04baae433992daccb0ab5d1b893464f75e6b35701b43b47960dae6ed50",
+    "mime": "image/webp"
+  },
+  "raid-shadow-legends-dragon-boss.webp": {
+    "size": 78726,
+    "sha256": "68d095a933617fb5f0d9bbfe9ce40f12f78f97440bc09c73eae5fed325c06892",
+    "mime": "image/webp"
+  },
+  "raid-shadow-legends-hydra-clan-boss.webp": {
+    "size": 81172,
+    "sha256": "617e381baf939fa796e05da2f7761ec51e616bb2bc923017cf5352a561c686c5",
+    "mime": "image/webp"
+  },
+  "raid-shadow-legends-martyr-champion.webp": {
+    "size": 67888,
+    "sha256": "fd6400323f9fbb3c8e65823b12625bd68f0fc22f061da2e7e1680e0122c0dbf6",
+    "mime": "image/webp"
+  },
+  "raid-shadow-legends-pc-iron-twins-gameplay.mp4": {
+    "size": 591314,
+    "sha256": "9d116287c2c334eb2262335eaf215c55827452cafadb59e5ed06b1a2ccc50789",
+    "mime": "video/mp4"
+  },
+  "raid-shadow-legends-review-poster.webp": {
+    "size": 70082,
+    "sha256": "bf5f8dc8c95e9c786d89d3a2331d3db8a875d9c17be4be4c333d82a1330824f7",
+    "mime": "image/webp"
+  }
+}
