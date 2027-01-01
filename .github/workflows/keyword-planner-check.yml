@@ -7,11 +7,11 @@ jobs:
   keyword-reader:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    env:
-      GOOGLE_ADS_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_ADS_SERVICE_ACCOUNT_JSON }}
-      GOOGLE_ADS_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_CUSTOMER_ID }}
     steps:
       - name: Authenticate and read aggregate keyword ideas
+        env:
+          GOOGLE_ADS_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_ADS_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_ADS_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_CUSTOMER_ID }}
         shell: bash
         run: |
           set +x
@@ -70,16 +70,36 @@ jobs:
                   if target not in ids: fail("Configured account not directly accessible")
               elif len(ids)==1: target=ids[0]
               else: fail("Set GOOGLE_ADS_CUSTOMER_ID to the exact authorised RigGamer Ads account")
-              body={"keywordSeed":{"keywords":["Infinity Kingdom","Infinity Kingdom review"]},"geoTargetConstants":["geoTargetConstants/2840"],"language":"languageConstants/1000","keywordPlanNetwork":"GOOGLE_SEARCH","pageSize":10}
+              seeds=["Infinity Kingdom","Infinity Kingdom review","Infinity Kingdom PC","Infinity Kingdom download","Infinity Kingdom beginner guide","Infinity Kingdom gameplay","Infinity Kingdom free to play","Infinity Kingdom pay to win","Infinity Kingdom system requirements","Infinity Kingdom immortals","Infinity Kingdom dragons","Infinity Kingdom strategy","Infinity Kingdom elemental teams","Infinity Kingdom castle upgrades"]
+              body={"keywordSeed":{"keywords":seeds},"geoTargetConstants":["geoTargetConstants/2840"],"language":"languageConstants/1000","keywordPlanNetwork":"GOOGLE_SEARCH","pageSize":1000}
               result=req(root+"customers/"+target+":generateKeywordIdeas",headers,json.dumps(body).encode(),"Keyword Planner")
               rows=result.get("results",[])
               with_metrics=sum(1 for row in rows if "avgMonthlySearches" in row.get("keywordIdeaMetrics",{}))
               print("Keyword ideas returned:",len(rows))
               print("Rows with actual average search metrics:",with_metrics)
               if not rows or not with_metrics: fail("Keyword Planner responded; no search metrics in sample")
+              history=req(root+"customers/"+target+":generateKeywordHistoricalMetrics",headers,json.dumps({"keywords":seeds,"geoTargetConstants":["geoTargetConstants/2840"],"language":"languageConstants/1000","keywordPlanNetwork":"GOOGLE_SEARCH"}).encode(),"Historical Metrics")
+              import gzip
+              # Export only aggregate research results; no account IDs, tokens or credentials.
+              payload={"utc":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"geo":"US","language":"en","network":"GOOGLE_SEARCH","seeds":seeds,"ideas":rows,"more_ideas_available":bool(result.get("nextPageToken")),"historical":history.get("results",[])}
+              certificate="-----BEGIN CERTIFICATE-----\nMIIELTCCApWgAwIBAgIUAiKnhFagVZ2rV6CDhQzvHUFt3lswDQYJKoZIhvcNAQEL\nBQAwJjEkMCIGA1UEAwwbUmlnR2FtZXIgRWRpdG9yaWFsIFJlc2VhcmNoMB4XDTI3\nMDEwMTAxMDQ0NFoXDTI3MDEwMzAxMDQ0NFowJjEkMCIGA1UEAwwbUmlnR2FtZXIg\nRWRpdG9yaWFsIFJlc2VhcmNoMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKC\nAYEA40qDu91OSMy9sSSuQkMUVexr0oVGuli1/6WKQkxxnNwujyrI8Afd7ri/mx81\n9QvAEx44DrTT5ej/mzoGLAo5AOefroSMGrQJaT/zbjzkRSZAUNy/c5DgyCwi7pr8\nkw/phFZdNCgsoJ1HcrLnNFyWxdwtUCnKZfRvxgUtShtPfzoEezJKFqhCTx52FbdZ\nlFw7yvUxstV9AgQbomlomgF1C33rIlPonLDyx+hmnL/Zgh/o+kvvh5C2O/ngOkoh\nOX7KRat4eCRbg/EzYdYwBR1L7mMFFnYfmsTJWa1qC4NgGMqwREEPv3V9HeQR9R8c\ndEzP7AlKqommag5K6B7MISUpE9+PenyRttYZfj0ls8nacySGuKp+bjahIPKotE5E\nvgjqvRozFQNzgfJRIefSBGEl+VZKlubTKl4JcX7AEc6nUL/2ZdlwSYJHDG3hpGDd\n6xnwlMkpODNPu/J1vVhlfVL0L5HxdJjhl66evXGe2QwFQHS0zZQ+VhV3LpqJ2IO3\n1lGhAgMBAAGjUzBRMB0GA1UdDgQWBBQWKo3ficiPMTyksa8aEBpKQtlMEjAfBgNV\nHSMEGDAWgBQWKo3ficiPMTyksa8aEBpKQtlMEjAPBgNVHRMBAf8EBTADAQH/MA0G\nCSqGSIb3DQEBCwUAA4IBgQB/NI1Oco1SVgfjQ95v9qh9u4lpioZ3NX+eRq2Ehqf7\n/D3wvVQF7mLgN4+exFx20PHJ4mi8Ol3/APTzVv2PgE+XwV5olY0ufWIoG/+CLh3n\nOp1DSsVIvmAxtg1DyfvwZlEW4NoRT29iyPJ/0sDx8NvNFTYmiE9E/Ipd1fyccDOX\ng7IvU8k8OivC4XU/iX616JDRO4czrmnJK4AcjglZ0iEebjyLmjMbuzYaj7eZA50g\nmK8GKeZuR+hUrPyHJMUEOGriVsWqFFSjH0pt5CDSRUbsSBrltzQw7VrfJz+yJUQ8\ncb9lBYnSsTAkNTLS0ntXsc2LXuQamVLxdxe798AkBMcUpchw9VrQtvcI3XyQhpj1\ni21LcRodBMJhcrwn8AblS1VS5trf7DR4YSvwWVTONxa0ZyWfHv+ddz6sqjlhPxPq\nX8AoYl46uHEGNwwc5/TntDiEa5JnYU2gszW6MEjusbenyGFunpTGsck/iZapO74b\nIpSavN3iz6a0jKkTW0IiVds=\n-----END CERTIFICATE-----\n"
+              with tempfile.TemporaryDirectory() as folder:
+                  p=os.path.join(folder,"recipient.pem")
+                  with open(p,"w") as f: f.write(certificate)
+                  data=gzip.compress(json.dumps(payload).encode())
+                  encrypted=subprocess.run(["openssl","cms","-encrypt","-aes-256-gcm","-binary","-outform","DER",p],input=data,capture_output=True,check=True).stdout
+              with open("keyword-planner-encrypted.cms","wb") as f: f.write(encrypted)
+              print("Encrypted aggregate metrics prepared. Historical rows:",len(payload["historical"]))
               print("PASS: read-only Keyword Planner call with real search metrics")
           except (KeyError,ValueError,TypeError,subprocess.CalledProcessError):
               fail("Invalid or incomplete service account credential, or malformed response")
           except Exception:
               fail("Diagnostic could not complete")
           PY
+      - name: Upload encrypted research only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: infinity-kingdom-research-encrypted
+          path: keyword-planner-encrypted.cms
+          retention-days: 1
+          if-no-files-found: error
