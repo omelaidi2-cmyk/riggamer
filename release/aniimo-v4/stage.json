@@ -1,5 +1,1 @@
-{
-  "mode": "preflight",
-  "expected_slug": "aniimo-gameplay-guide",
-  "offer_id": "20350"
-}
+{"mode":"publish","expected_slug":"aniimo-gameplay-guide","offer_id":"20350","prior_sha256":"4e0f9acba020451f6d3f13714ac34588df4f7a285d41cea4d01693d67acf5533","backup_verified":true,"approved_slot":"2027-01-01T21:00:00Z"}
