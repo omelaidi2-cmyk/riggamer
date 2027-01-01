@@ -1,7 +1,1 @@
-{
-  "mode": "publish",
-  "expected_slug": "raid-shadow-legends-review",
-  "offer_id": "20330",
-  "prior_sha256": "31fa499e4455f1f2bd6612d7dbe646d20371408e98d1293c5c29de2b79ebe080",
-  "backup_verified": true
-}
+{"mode":"preflight","expected_slug":"raid-shadow-legends-champion-guide","offer_id":"20330"}
