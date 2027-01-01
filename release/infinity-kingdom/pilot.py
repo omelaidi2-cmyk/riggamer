@@ -1,0 +1,117 @@
+import json,os,sys,hashlib,subprocess,time,re,urllib.request,urllib.error
+from pathlib import Path
+from html.parser import HTMLParser
+HERE=Path(__file__).resolve().parent
+BASE="https://riggamer.com"
+DB="0c4ec55d-d64f-4496-8e44-ed780130dc9d"
+BUCKET="riggamer-media"
+PREFIX="published/infinity-kingdom/"
+def fail(msg): print("FAIL:",msg);sys.exit(1)
+def req(url,method="GET",data=None,headers=None,timeout=30):
+ h={"User-Agent":"RigGamer Editorial QA","Cache-Control":"no-cache"};h.update(headers or {})
+ try:
+  with urllib.request.urlopen(urllib.request.Request(url,data=data,headers=h,method=method),timeout=timeout) as r:
+   return r.status,r.headers,r.read()
+ except urllib.error.HTTPError as e:
+  return e.code,e.headers,e.read()
+ except Exception:fail("HTTP connection failed")
+def cf(sql,params=[]):
+ aid=os.environ.get("CLOUDFLARE_ACCOUNT_ID");token=os.environ.get("CLOUDFLARE_D1_API_TOKEN")
+ if not aid or not token:fail("Missing configured D1 credentials")
+ url=f"https://api.cloudflare.com/client/v4/accounts/{aid}/d1/database/{DB}/query"
+ status,_,raw=req(url,"POST",json.dumps({"sql":sql,"params":params}).encode(),{"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+ try: obj=json.loads(raw)
+ except Exception: fail("D1 response parse failed")
+ if status!=200 or not obj.get("success") or not obj.get("result") or not obj["result"][0].get("success"):fail(f"D1 operation failed HTTP {status}")
+ return obj["result"][0]
+def aws(*args,allow_missing=False):
+ endpoint="https://"+os.environ["CLOUDFLARE_ACCOUNT_ID"]+".r2.cloudflarestorage.com"
+ cmd=["aws","--no-cli-pager","--endpoint-url",endpoint,"s3api",*args]
+ p=subprocess.run(cmd,text=True,capture_output=True)
+ if p.returncode:
+  if allow_missing and ("404" in p.stderr or "Not Found" in p.stderr):return None
+  fail("R2 operation failed: "+args[0])
+ return json.loads(p.stdout) if p.stdout.strip() else {}
+def exists(slug):return cf("SELECT slug,title,cat,game,published,length(body) as body_len FROM articles WHERE slug = ?",[slug]).get("results",[])
+def public_asset(name,info):
+ status,headers,data=req(BASE+"/rg-media/infinity-kingdom/"+name,headers={"Accept":"*/*"})
+ return status==200 and headers.get("Content-Type","").split(";")[0]==info["mime"] and hashlib.sha256(data).hexdigest()==info["sha256"]
+def public_article(a):
+ status,headers,data=req(BASE+"/"+a["cat"]+"/"+a["slug"]+"/",headers={"Accept":"text/html"})
+ if status!=200:return False
+ text=data.decode(errors="replace")
+ return a["title"] in text and "Original RigGamer editorial illustration" in text and "/play/infinity-kingdom" in text and a["body"].split("</p>")[0].strip()[:80] in text
+def validate(a,m,stage):
+ if a["slug"] not in ["infinity-kingdom-review","infinity-kingdom-beginner-guide"] or a["slug"]!=stage["expected_slug"] or stage["offer_id"]!="20111" or a["game"]!="Infinity Kingdom":fail("Pilot scope mismatch")
+ if a["cat"]!=("reviews" if a["slug"].endswith("-review") else "guides"):fail("Category mismatch")
+ if len(a["title"])>60 or len(a["excerpt"])>155 or len(a["body"])<10000:fail("Editorial length check")
+ if re.search(r'<h1\b',a["body"],re.I):fail("Unexpected body H1")
+ if a["slug"].endswith("-review") and len(re.findall(r'href=["\x27]/play/infinity-kingdom["\x27]',a["body"]))!=3:fail("Pillar contextual links")
+ if a["slug"].endswith("-guide") and len(re.findall(r'href=["\x27]/reviews/infinity-kingdom-review/["\x27]',a["body"]))!=3:fail("S1 contextual links")
+ if len(m)!=7:fail("Seven scoped media assets expected")
+ for n,info in m.items():
+  if not re.fullmatch(r'infinity-kingdom-[a-z0-9-]+\.(webp|mp4)',n):fail("Invalid media file")
+  b=(HERE/"media"/n).read_bytes()
+  if len(b)!=info["size"] or hashlib.sha256(b).hexdigest()!=info["sha256"]:fail("Asset hash mismatch")
+  if n.endswith(".mp4") and len(b)>1000000:fail("Video weight")
+  if n.endswith(".mp4") and info["mime"]!="video/mp4":fail("Video MIME")
+  if n.endswith(".webp") and info["mime"]!="image/webp":fail("Image MIME")
+ if a["img"].split("/")[-1] not in m:fail("Missing cover")
+ print("Content, contextual links and media hashes verified")
+def main():
+ a=json.loads((HERE/"article.json").read_text());m=json.loads((HERE/"media-manifest.json").read_text());stage=json.loads((HERE/"stage.json").read_text())
+ validate(a,m,stage)
+ columns={r["name"] for r in cf("PRAGMA table_info(articles)").get("results",[])}
+ expected={"slug","title","excerpt","cat","date","readtime","img","score","game","editor","body","published"}
+ if not expected.issubset(columns):fail("Production D1 schema differs")
+ prior=exists(a["slug"])
+ if prior:
+  if len(prior)==1 and prior[0]["published"]==1 and prior[0]["title"]==a["title"] and public_article(a):
+   print("Already published and publicly verified; no duplicate");return
+  fail("Slug exists; do not overwrite")
+ aws("list-objects-v2","--bucket",BUCKET,"--prefix",PREFIX,"--max-keys","1")
+ print("Production D1 schema and R2 read connectivity verified; target slug absent")
+ if stage["mode"]=="preflight":
+  print("PASS READ-ONLY preflight, no production writes");return
+ if stage["mode"]!="publish":fail("Unknown mode")
+ # Live S1 only after observed Pillar publication plus one hour, supplied recorded UTC timestamp.
+ if a["slug"].endswith("-guide"):
+  observed=stage.get("pillar_verified_epoch")
+  if not isinstance(observed,(int,float)) or time.time()-observed < 3600:fail("One-hour spacing gate")
+  pillar=exists("infinity-kingdom-review")
+  if not pillar or pillar[0].get("published")!=1:fail("Pillar not published")
+ # Upload only immutable original, approved images/videos to the private bucket's allowed prefix.
+ for name,info in m.items():
+  key=PREFIX+name
+  head=aws("head-object","--bucket",BUCKET,"--key",key,allow_missing=True)
+  if head is None:
+   aws("put-object","--bucket",BUCKET,"--key",key,"--body",str(HERE/"media"/name),"--content-type",info["mime"],"--metadata","visibility=published,sha256="+info["sha256"])
+   head=aws("head-object","--bucket",BUCKET,"--key",key)
+  md=head.get("Metadata",{})
+  if head.get("ContentLength")!=info["size"] or md.get("visibility")!="published" or md.get("sha256")!=info["sha256"]:fail("Existing R2 asset conflict, no overwrite")
+ # Actual public R2 route checks verify main/prior worker is deployed, before any DB mutation.
+ for attempt in range(8):
+  if all(public_asset(n,i) for n,i in m.items()):break
+  time.sleep(12)
+ else:fail("Public R2 route/byte check pending; no article inserted")
+ for name,info in m.items():
+  if name.endswith(".mp4"):
+   status,h,data=req(BASE+"/rg-media/infinity-kingdom/"+name,headers={"Range":"bytes=0-99"})
+   if status!=206 or len(data)!=100:fail("Public video byte range failed")
+ if exists(a["slug"]):fail("Slug appeared; no overwrite")
+ cols=["slug","title","excerpt","cat","date","readtime","img","score","game","editor","body"]
+ values=[a[c] for c in cols]
+ sql="INSERT INTO articles ("+",".join(cols)+",published) SELECT "+",".join("?" for _ in cols)+",1 WHERE NOT EXISTS(SELECT 1 FROM articles WHERE slug=?)"
+ inserted=cf(sql,values+[a["slug"]])
+ if inserted.get("meta",{}).get("changes")!=1:fail("D1 insert not exactly one row")
+ row=exists(a["slug"])
+ if len(row)!=1 or row[0]["published"]!=1 or row[0]["body_len"]<10000:fail("D1 postcheck failed")
+ print("D1 target inserted exactly once; checking actual public article")
+ for _ in range(12):
+  if public_article(a):print("PASS PUBLIC ARTICLE VERIFIED:",a["slug"]);return
+  time.sleep(10)
+ fail("D1 inserted; public verification pending; do not insert again")
+if __name__=="__main__":
+ try: main()
+ except SystemExit:raise
+ except Exception as e:fail("Unexpected scoped release exception "+type(e).__name__)

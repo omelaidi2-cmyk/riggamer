@@ -1,0 +1,38 @@
+name: Infinity Kingdom bounded pilot release
+on:
+  push:
+    branches: [david/infinity-kingdom-release-draft]
+    paths:
+      - 'release/infinity-kingdom/**'
+      - '.github/workflows/infinity-pilot-release.yml'
+      - 'src/components/ArticlePage.astro'
+      - 'src/pages/play/[slug].ts'
+      - 'src/pages/rg-media/infinity-kingdom/[file].ts'
+permissions:
+  contents: read
+concurrency:
+  group: infinity-kingdom-bounded-pilot
+  cancel-in-progress: false
+jobs:
+  qualified-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify Cloudflare production build
+        run: |
+          npm ci --no-audit --no-fund
+          ASTRO_TELEMETRY_DISABLED=1 WRANGLER_SEND_METRICS=false npm run build
+      - name: Scoped release gate
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_API_TOKEN }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          set +x
+          python3 release/infinity-kingdom/pilot.py

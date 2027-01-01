@@ -1,0 +1,37 @@
+{
+  "infinity-kingdom-review-poster.webp": {
+    "size": 129108,
+    "sha256": "abb7ddd37636ff3ca6b618bb8bf6ab42bd563d1069b3ca7db401ea77e0c8c7ba",
+    "mime": "image/webp"
+  },
+  "infinity-kingdom-review-motion.mp4": {
+    "size": 363795,
+    "sha256": "c883367a364165d18ee035e6309e920360280a19af9011a2f43236b8d85f7510",
+    "mime": "video/mp4"
+  },
+  "infinity-kingdom-review.webp": {
+    "size": 42528,
+    "sha256": "d65df9c5d520d6de06108a4a7b08e6e61a281fd1fcc6dc9d767cfb201f1264cd",
+    "mime": "image/webp"
+  },
+  "infinity-kingdom-strategy.webp": {
+    "size": 43974,
+    "sha256": "9b5f2d0b85740f53a217921819b13494b3263243c3e5b7e43ba51192e4dd66b0",
+    "mime": "image/webp"
+  },
+  "infinity-kingdom-immortals.webp": {
+    "size": 46270,
+    "sha256": "e2d1957d76548b24c6956bc205a52d149793fe5adeb38efb0eafc127e20aeec2",
+    "mime": "image/webp"
+  },
+  "infinity-kingdom-alliances.webp": {
+    "size": 41382,
+    "sha256": "d015f10278ce95ec200ee236e6ec1d988571f7d7b1309d4ce89901f6f925bc3b",
+    "mime": "image/webp"
+  },
+  "infinity-kingdom-pc.webp": {
+    "size": 36504,
+    "sha256": "bcf4ae1613c7430e5bea77041635525d6e8bfd6727e5fc9b727627e555f0b365",
+    "mime": "image/webp"
+  }
+}
