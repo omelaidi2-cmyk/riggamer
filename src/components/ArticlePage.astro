@@ -162,6 +162,17 @@ const wwmAssets: Record<string,{hero:{poster:string;video:string;alt:string;cta:
 };
 const wwmArticle = gameSlug === 'where-winds-meet' && Boolean(articleBody?.trim()) ? wwmAssets[slug] : undefined;
 const isWwmCluster = Boolean(wwmArticle);
+// Infinity Kingdom pilot: original independent editorial art, never presented as gameplay.
+// Explicit slug allowlist keeps all existing articles and unrelated games unchanged.
+const infinityAsset = gameSlug === 'infinity-kingdom' && Boolean(articleBody?.trim())
+  ? ({
+      'infinity-kingdom-review': {poster:'infinity-kingdom-review-poster.webp',video:'infinity-kingdom-review-motion.mp4',banner:'infinity-kingdom-pc.webp'},
+      'infinity-kingdom-beginner-guide': {poster:'infinity-kingdom-beginner-poster.webp',video:'infinity-kingdom-beginner-motion.mp4',banner:'infinity-kingdom-strategy.webp'}
+    } as Record<string,{poster:string;video:string;banner:string}>)[slug]
+  : undefined;
+const isInfinityCluster = Boolean(infinityAsset);
+const infinityMediaPath = '/rg-media/infinity-kingdom/';
+
 const wwmSeoTitles: Record<string,string> = {
   "where-winds-meet-review": "Where Winds Meet Review 2027: Worth Playing? | RigGamer",
   "where-winds-meet-weapons": "Where Winds Meet Beginner Guide: Weapons & Builds",
@@ -199,14 +210,14 @@ const enlistedHeroCtas: Record<string, string> = {
   'enlisted-update-air': 'EXPLORE THE UPDATE',
 };
 const promoBannerImgs = gameSlug ? (BANNER_IMGS[gameSlug] ?? DEFAULT_BANNER) : DEFAULT_BANNER;
-const bannerImgs: BannerSet = wwmArticle ? {wide:wwmArticle.wide, box:wwmArticle.box, overlay:true, alt:"Official Where Winds Meet promotional artwork"} : aniimoArticle
+const bannerImgs: BannerSet = infinityAsset ? {wide:infinityMediaPath+infinityAsset.banner, box:infinityMediaPath+infinityAsset.banner, overlay:true, alt:'Original RigGamer editorial illustration, not gameplay'} : wwmArticle ? {wide:wwmArticle.wide, box:wwmArticle.box, overlay:true, alt:"Official Where Winds Meet promotional artwork"} : aniimoArticle
   ? {wide: '/media/aniimo/'+aniimoArticle.stem+({'aniimo-review':'-body-02.jpg','aniimo-gameplay-guide':'-body-04.jpg','aniimo-pc-download':'-body-03.jpg','aniimo-free-to-play':'-body-03.jpg','aniimo-updates':'-body-04.jpg'}[slug] ?? '-body-01.jpg'), box:'/media/aniimo/'+aniimoArticle.stem+'-banner-square.jpg', overlay:true, alt:'Official Aniimo promotional artwork; original frame preserved'}
   : isEnlistedCluster
   ? { wide: '/media/enlisted-cluster/enlisted-banner-wide.gif', box: '/media/enlisted-cluster/enlisted-banner-square.gif', overlay: true, alt: 'Enlisted official game artwork rotating through three scenes' }
   : isGuide && game && img
   ? { wide: img, box: img, overlay: true, alt: `${title} — ${game} guide artwork.` }
   : promoBannerImgs;
-const neutralDescription = isGuide && !isEnlistedCluster && !isAniimoCluster && !isWwmCluster
+const neutralDescription = isGuide && !isEnlistedCluster && !isAniimoCluster && !isWwmCluster && !isInfinityCluster
   ? excerpt.replace(/\binstall(?:ing)?\b/gi, 'try').replace(/\bplay for free\b/gi, 'explore the game').replace(/\bget started\b/gi, 'read this guide')
   : excerpt;
 
@@ -260,7 +271,7 @@ const tocItems = bodyTocItems;
 const bodyAuthorMatch = articleBody
   ? articleBody.match(/"@type":\s*"Person",\s*"name":\s*"([^"]+)"/)
   : null;
-const authorName = isWwmCluster ? 'Jianghu Quill' : isAniimoCluster ? 'Ethan Tan' : isEnlistedCluster ? 'Owen Nash' : editor ?? (bodyAuthorMatch ? bodyAuthorMatch[1] : 'RigGamer Desk');
+const authorName = isInfinityCluster ? 'RigGamer Editorial Desk' : isWwmCluster ? 'Jianghu Quill' : isAniimoCluster ? 'Ethan Tan' : isEnlistedCluster ? 'Owen Nash' : editor ?? (bodyAuthorMatch ? bodyAuthorMatch[1] : 'RigGamer Desk');
 const authorInitials = authorName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
 
 let headingIndex = 0;
@@ -298,10 +309,10 @@ function normalizeAffiliateCtas(html: string) {
   );
 }
 // Enlisted has carefully placed and written contextual text links, not stand-alone generic buttons.
-const bodyWithAffiliateCtas = bodyWithoutDisclosure ? (isEnlistedCluster || isAniimoCluster || isWwmCluster ? bodyWithoutDisclosure : normalizeAffiliateCtas(bodyWithoutDisclosure)) : null;
+const bodyWithAffiliateCtas = bodyWithoutDisclosure ? (isEnlistedCluster || isAniimoCluster || isWwmCluster || isInfinityCluster ? bodyWithoutDisclosure : normalizeAffiliateCtas(bodyWithoutDisclosure)) : null;
 function extractInternalLinkParagraphs(html: string) {
   const links: { href: string; title: string }[] = [];
-  if (!isGuide || isEnlistedCluster || isAniimoCluster || isWwmCluster || !/<h2\b/i.test(html)) return { html, links };
+  if (!isGuide || isEnlistedCluster || isAniimoCluster || isWwmCluster || isInfinityCluster || !/<h2\b/i.test(html)) return { html, links };
   const stripped = html.replace(/<p\b[^>]*>[\s\S]*?<\/p>/gi, (paragraph) => {
     const matches = [...paragraph.matchAll(/<a\b[^>]*href=(["'])(\/(?:guides|reviews|news|setup)\/[^"']+)\1[^>]*>([\s\S]*?)<\/a>/gi)];
     if (!matches.length) return paragraph;
@@ -322,7 +333,7 @@ const movedInternalLinks = extractedBodyLinks?.links ?? [];
 const relatedLinkLimit = Math.max(0, MAX_EDITORIAL_INTERNAL_LINKS - inlineInternalLinkCount - movedInternalLinks.length);
 const movedSlugs = movedInternalLinks.map((link) => link.href.split('/').filter(Boolean).at(-1) ?? '');
 const seenRelatedSlugs = new Set([slug, ...movedSlugs]);
-const relatedArticles = (isAniimoCluster || isWwmCluster ? [] : (crossLinks.length > 0 ? crossLinks : readNext))
+const relatedArticles = (isAniimoCluster || isWwmCluster || isInfinityCluster ? [] : (crossLinks.length > 0 ? crossLinks : readNext))
   .filter((item) => {
     if (seenRelatedSlugs.has(item.slug)) return false;
     seenRelatedSlugs.add(item.slug);
@@ -352,13 +363,13 @@ const distributedGuideLinks = [
   ...movedInternalLinks,
   ...relatedArticles.map((item) => ({ href: `/${item.cat}/${item.slug}/`, title: item.title })),
 ];
-if (isGuide && !isEnlistedCluster && !isAniimoCluster && !isWwmCluster && cleanBody) cleanBody = distributeRelatedLinks(cleanBody, distributedGuideLinks);
+if (isGuide && !isEnlistedCluster && !isAniimoCluster && !isWwmCluster && !isInfinityCluster && cleanBody) cleanBody = distributeRelatedLinks(cleanBody, distributedGuideLinks);
 const hasArticleBody = Boolean(cleanBody?.trim());
 function visualArticleBody(html: string | null | undefined) {
   if (!html || !playUrl || !bannerImgs.wide || /class=["'][^"']*(?:cta-banner|rg-inline-visual)/i.test(html)) return html;
   const headCount = (html.match(/<h2\b/gi) || []).length;
   if (headCount < 3) return html;
-  const positions = new Set(isAniimoCluster || isWwmCluster ? [Math.ceil(headCount / 2)] : headCount >= 7 ? [3, 5, 7] : headCount >= 5 ? [3, 5] : [2]);
+  const positions = new Set(isAniimoCluster || isWwmCluster || isInfinityCluster ? [Math.ceil(headCount / 2)] : headCount >= 7 ? [3, 5, 7] : headCount >= 5 ? [3, 5] : [2]);
   const escape = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const ctas = ['GET STARTED FOR FREE', 'PLAY ON PC', 'EXPLORE THE GAME'];
   let heading = 0, cta = 0;
@@ -418,7 +429,7 @@ const schemaArticle = isReview ? {
   ...(isoDate && { datePublished: isoDate }),
   ...(isEnlistedCluster && { dateModified: '2026-12-29' }),
   ...(isWwmCluster && { dateModified: '2026-12-30' }),
-  author: { '@type': isAniimoCluster || isWwmCluster ? 'Organization' : 'Person', name: isAniimoCluster || isWwmCluster ? 'RigGamer Editorial Desk' : authorName },
+  author: { '@type': isAniimoCluster || isWwmCluster || isInfinityCluster ? 'Organization' : 'Person', name: isAniimoCluster || isWwmCluster || isInfinityCluster ? 'RigGamer Editorial Desk' : authorName },
   publisher: { '@type': 'Organization', name: 'RigGamer', url: base },
   itemReviewed: { '@type': 'VideoGame', name: game ?? title },
   ...(scoreNum && {
@@ -434,12 +445,12 @@ const schemaArticle = isReview ? {
   ...(isoDate && { datePublished: isoDate }),
   ...(isEnlistedCluster && { dateModified: '2026-12-29' }),
   ...(isWwmCluster && { dateModified: '2026-12-30' }),
-  author: { '@type': isAniimoCluster || isWwmCluster ? 'Organization' : 'Person', name: isAniimoCluster || isWwmCluster ? 'RigGamer Editorial Desk' : authorName },
+  author: { '@type': isAniimoCluster || isWwmCluster || isInfinityCluster ? 'Organization' : 'Person', name: isAniimoCluster || isWwmCluster || isInfinityCluster ? 'RigGamer Editorial Desk' : authorName },
   publisher: { '@type': 'Organization', name: 'RigGamer', url: base },
 };
 ---
 
-<Base title={isWwmCluster ? wwmSeoTitles[slug] : isEnlistedCluster ? (enlistedSeoTitles[slug] ?? `${title} — RigGamer`) : gameSlug === 'war-thunder' ? (warThunderSeoTitles[slug] ?? `${title} — RigGamer`) : `${title} — RigGamer`} description={neutralDescription} preloadImg={aniimoVideoPreview ? undefined : img} schema={[schemaBreadcrumb, schemaArticle, ...wwmImageSchema]} noindex={!hasArticleBody || ((isAniimoCluster || isWwmCluster) && import.meta.env.DEV)} image={isAniimoCluster || isWwmCluster ? img : undefined} noNav={true}>
+<Base title={isInfinityCluster ? title : isWwmCluster ? wwmSeoTitles[slug] : isEnlistedCluster ? (enlistedSeoTitles[slug] ?? `${title} — RigGamer`) : gameSlug === 'war-thunder' ? (warThunderSeoTitles[slug] ?? `${title} — RigGamer`) : `${title} — RigGamer`} description={neutralDescription} preloadImg={aniimoVideoPreview ? undefined : img} schema={[schemaBreadcrumb, schemaArticle, ...wwmImageSchema, ...(infinityAsset ? [{'@context':'https://schema.org','@type':'ImageObject', contentUrl:base+infinityMediaPath+infinityAsset.poster,name:title,description:'Original RigGamer editorial illustration (not gameplay)',width:1200,height:675}] : [])]} noindex={!hasArticleBody || ((isAniimoCluster || isWwmCluster || isInfinityCluster) && import.meta.env.DEV)} image={isAniimoCluster || isWwmCluster || isInfinityCluster ? img : undefined} noNav={true}>
   <div class="local-header"><NavBar /></div>
 
   <div class="rg-article-wrap rg-unified-article">
@@ -455,8 +466,13 @@ const schemaArticle = isReview ? {
       </nav>
 
       {hasGameGuideHero && (
-        <section class:list={["rg-guide-hero", isWwmCluster && "rg-wwm-hero", isEnlistedCluster && "rg-enlisted-hero", isAniimoCluster && "rg-aniimo-hero", aniimoVideoPreview && "rg-aniimo-video-preview", enlistedPillarVideoPreview && "rg-enlisted-pillar-video-preview", isEnlistedCluster && slug === "enlisted-free-to-play" && "rg-enlisted-hero--logo-left"]} aria-labelledby="rg-guide-hero-title">
-          {wwmArticle ? (<video class="rg-guide-hero__media rg-wwm-video" data-wwm-src={wwmArticle.hero.video} poster={wwmArticle.hero.poster} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>) : aniimoVideoPreview ? (
+        <section class:list={["rg-guide-hero", isInfinityCluster && "rg-infinity-hero", isWwmCluster && "rg-wwm-hero", isEnlistedCluster && "rg-enlisted-hero", isAniimoCluster && "rg-aniimo-hero", aniimoVideoPreview && "rg-aniimo-video-preview", enlistedPillarVideoPreview && "rg-enlisted-pillar-video-preview", isEnlistedCluster && slug === "enlisted-free-to-play" && "rg-enlisted-hero--logo-left"]} aria-labelledby="rg-guide-hero-title">
+          {infinityAsset ? (
+            <div class="rg-infinity-visual">
+              <img class="rg-infinity-poster" src={infinityMediaPath+infinityAsset.poster} alt="Original RigGamer editorial illustration, not gameplay" width="1200" height="675" fetchpriority="high" />
+              <video class="rg-infinity-motion" data-infinity-src={infinityMediaPath+infinityAsset.video} poster={infinityMediaPath+infinityAsset.poster} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+            </div>
+          ) : wwmArticle ? (<video class="rg-guide-hero__media rg-wwm-video" data-wwm-src={wwmArticle.hero.video} poster={wwmArticle.hero.poster} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>) : aniimoVideoPreview ? (
             <img class="rg-guide-hero__media rg-aniimo-lazy-fallback" data-fallback-src={img} width={slug === 'aniimo-review' ? 1920 : 1200} height={slug === 'aniimo-review' ? 1080 : 628} alt={imageAlt} decoding="async" />
           ) : imageSrcSet ? (
             <picture class="rg-guide-hero__media">
@@ -485,15 +501,37 @@ const schemaArticle = isReview ? {
             <p class="rg-guide-hero__eyebrow">{game ? `${game} · ${catLabel}` : catLabel}</p>
             <h1 id="rg-guide-hero-title">{title}</h1>
             <p class="rg-guide-hero__description">{gameGuideDescription}</p>
+            {infinityAsset && <p class="rg-infinity-provenance">Original RigGamer editorial illustration · Not gameplay</p>}
 
             {playUrl && <a class="rg-guide-hero__cta" href={playUrl} target="_blank" rel="nofollow sponsored noopener noreferrer">
-              {wwmArticle ? wwmArticle.hero.cta : aniimoArticle ? aniimoArticle.cta : isEnlistedCluster ? enlistedHeroCtas[slug] : "GET STARTED FOR FREE"} <span aria-hidden="true">↗</span>
+              {infinityAsset ? "PLAY ON PC" : wwmArticle ? wwmArticle.hero.cta : aniimoArticle ? aniimoArticle.cta : isEnlistedCluster ? enlistedHeroCtas[slug] : "GET STARTED FOR FREE"} <span aria-hidden="true">↗</span>
             </a>}
             {score && <p class="rg-unified-score">{score} / 10</p>}
           </div>
         </section>
       )}
 
+      {infinityAsset && <script is:inline>
+        (() => {
+          const hero = document.querySelector('.rg-infinity-hero');
+          const video = hero?.querySelector('video[data-infinity-src]');
+          if (!hero || !video) return;
+          const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+          let visible = true;
+          const sync = () => {
+            if (reduced.matches || navigator.connection?.saveData || document.hidden || !visible) { video.pause(); return; }
+            if (!video.src) video.src = video.dataset.infinitySrc;
+            video.muted = true;
+            video.play().catch(() => hero.classList.remove('rg-infinity-playing'));
+          };
+          video.addEventListener('playing', () => hero.classList.add('rg-infinity-playing'));
+          video.addEventListener('error', () => hero.classList.remove('rg-infinity-playing'));
+          reduced.addEventListener('change', () => { if (reduced.matches) hero.classList.remove('rg-infinity-playing'); sync(); });
+          document.addEventListener('visibilitychange', sync);
+          if ('IntersectionObserver' in window) new IntersectionObserver(e=>{visible=e[0].isIntersecting;sync();},{threshold:0.12}).observe(hero);
+          else sync();
+        })();
+      </script>}
       {enlistedPillarVideoPreview && <script is:inline>
         (() => {
           const hero = document.querySelector('.rg-enlisted-pillar-video-preview');
@@ -832,7 +870,27 @@ const schemaArticle = isReview ? {
 @media(max-width:650px){.rg-aniimo-inline-copy{font-size:10px;padding:4px;gap:4px}.rg-aniimo-inline-copy>span{font-size:9px;padding:5px 6px}}
  .rg-unified-article .rg-wwm-hero .rg-wwm-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;z-index:-2}
  .rg-unified-article .rg-wwm-hero{isolation:isolate;background:#101318}
- </style>
+
+/* Infinity Kingdom private pilot: artwork contains no official game UI, provenance stays visible. */
+.rg-unified-article .rg-infinity-hero{display:block;aspect-ratio:auto;min-height:0;position:relative;isolation:isolate}
+.rg-unified-article .rg-infinity-visual{position:relative;display:block;aspect-ratio:16/9;width:100%;overflow:hidden;background:#111318}
+.rg-unified-article .rg-infinity-poster,.rg-unified-article .rg-infinity-motion{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.rg-unified-article .rg-infinity-motion{visibility:hidden}
+.rg-unified-article .rg-infinity-playing .rg-infinity-motion{visibility:visible}
+.rg-unified-article .rg-infinity-hero .rg-guide-hero__content{z-index:2;position:absolute;left:0;top:50%;transform:translateY(-50%);width:min(73%,760px)}
+.rg-unified-article .rg-infinity-hero .rg-guide-hero__shade{z-index:1;background:linear-gradient(90deg,#08090bea,#08090b7a 54%,transparent)}
+.rg-unified-article .rg-infinity-provenance{font:600 12px/1.4 system-ui,sans-serif;color:#f7e5d1;margin:0 0 12px}
+@media(max-width:900px){
+ .rg-unified-article .rg-infinity-hero{aspect-ratio:auto;min-height:0}
+ .rg-unified-article .rg-infinity-hero .rg-guide-hero__shade{display:none}
+ .rg-unified-article .rg-infinity-hero .rg-guide-hero__content{position:relative;left:auto;top:auto;transform:none;width:100%;padding:16px;background:#101318}
+ .rg-unified-article .rg-infinity-hero .rg-guide-hero__content h1{font:800 clamp(23px,6.5vw,36px)/1.13 system-ui,sans-serif}
+ .rg-unified-article .rg-infinity-hero .rg-guide-hero__cta{display:inline-flex;align-items:center;min-height:44px}
+ .rg-unified-article .rg-infinity-provenance{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.rg-unified-article .rg-infinity-motion{visibility:hidden!important}}
+
+</style>
 
 <!-- Sticky bottom CTA -->
 {playUrl && bannerImgs.wide && <div class="sticky-cta rg-unified-sticky" id="sticky-cta">

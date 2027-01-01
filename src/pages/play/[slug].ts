@@ -118,6 +118,20 @@ export const GET: APIRoute = ({ params, request }) => {
     }});
   }
 
+  // Infinity Kingdom #20111: only the assigned Windows desktop offer,
+  // verified AF Booster GEOs DE, DK and US. Never use the Morocco fallback.
+  if (slug === 'infinity-kingdom') {
+    const desktop = isWindows && !/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent);
+    const eligibleCountries = new Set(['DE', 'DK', 'US']);
+    const eligible = desktop && eligibleCountries.has(country)
+      && marketGame?.offerId === '20111'
+      && marketUrl === affiliateDestinations['infinity-kingdom'];
+    return new Response(null, { status: 302, headers: {
+      Location: eligible ? affiliateDestinations['infinity-kingdom'] : returnToArticle,
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+    }});
+  }
+
   const destination = country === 'MA'
     ? (marketGame ? (marketUrl && isWindows ? marketUrl : returnToArticle) : (url && isWindows ? url : returnToArticle))
     : (marketUrl && isWindows ? marketUrl : returnToArticle);
