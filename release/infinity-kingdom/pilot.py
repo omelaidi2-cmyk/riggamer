@@ -63,7 +63,10 @@ def main():
  validate(a,m,stage)
  columns={r["name"] for r in cf("PRAGMA table_info(articles)").get("results",[])}
  expected={"slug","title","excerpt","cat","date","readtime","img","score","game","editor","body","published"}
- if not expected.issubset(columns):\n  print("Schema columns:", ",".join(sorted(x for x in columns if isinstance(x,str) and re.fullmatch(r"[a-z_]+",x))))\n  print("Missing expected columns:", ",".join(sorted(expected-columns)))\n  fail("Production D1 schema differs")
+ if not expected.issubset(columns):
+  print("Schema columns:", ",".join(sorted(x for x in columns if isinstance(x,str) and re.fullmatch(r"[a-z_]+",x))))
+  print("Missing expected columns:", ",".join(sorted(expected-columns)))
+  fail("Production D1 schema differs")
  prior=exists(a["slug"])
  if prior:
   if len(prior)==1 and prior[0]["published"]==1 and prior[0]["title"]==a["title"] and public_article(a):
