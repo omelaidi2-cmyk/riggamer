@@ -1,37 +1,37 @@
 {
-  "infinity-kingdom-review-poster.webp": {
-    "size": 129108,
-    "sha256": "abb7ddd37636ff3ca6b618bb8bf6ab42bd563d1069b3ca7db401ea77e0c8c7ba",
+  "infinity-kingdom-beginner-poster.webp": {
+    "size": 284580,
+    "sha256": "5a363693d58f8248c95717e146aecbfa475d0f64acd98b149402b9f1efa9fcca",
     "mime": "image/webp"
   },
-  "infinity-kingdom-review-motion.mp4": {
-    "size": 363795,
-    "sha256": "c883367a364165d18ee035e6309e920360280a19af9011a2f43236b8d85f7510",
+  "infinity-kingdom-beginner-motion.mp4": {
+    "size": 733035,
+    "sha256": "9b0eb171ea2647709eb1881c79a95547682b9e30384f4a6e85b7da2a6c69e916",
     "mime": "video/mp4"
   },
-  "infinity-kingdom-review.webp": {
-    "size": 42528,
-    "sha256": "d65df9c5d520d6de06108a4a7b08e6e61a281fd1fcc6dc9d767cfb201f1264cd",
+  "infinity-kingdom-beginner-guide.webp": {
+    "size": 47328,
+    "sha256": "1461cd7f9a305e3008f81134bd25eb96e1ca43d9a2cd5bc55e8ca0b1fae87f9a",
     "mime": "image/webp"
   },
-  "infinity-kingdom-strategy.webp": {
-    "size": 43974,
-    "sha256": "9b5f2d0b85740f53a217921819b13494b3263243c3e5b7e43ba51192e4dd66b0",
+  "infinity-kingdom-castle-guide.webp": {
+    "size": 43810,
+    "sha256": "fb3eb38f8f487a09d2368ed4f83622ac90d3cf2fe8afe4617b882e3de2f2de22",
     "mime": "image/webp"
   },
-  "infinity-kingdom-immortals.webp": {
-    "size": 46270,
-    "sha256": "e2d1957d76548b24c6956bc205a52d149793fe5adeb38efb0eafc127e20aeec2",
+  "infinity-kingdom-resources.webp": {
+    "size": 41310,
+    "sha256": "0758c90cef1185c62e63ab47dd7f2b1afdb829281a9a4ed52ca7464626b1c392",
     "mime": "image/webp"
   },
-  "infinity-kingdom-alliances.webp": {
-    "size": 41382,
-    "sha256": "d015f10278ce95ec200ee236e6ec1d988571f7d7b1309d4ce89901f6f925bc3b",
+  "infinity-kingdom-combat.webp": {
+    "size": 42202,
+    "sha256": "3a5dad8bc0c7f4ea5904585a1d187b80e59a6ed0f80c426dc641368652ba6c78",
     "mime": "image/webp"
   },
-  "infinity-kingdom-pc.webp": {
-    "size": 36504,
-    "sha256": "bcf4ae1613c7430e5bea77041635525d6e8bfd6727e5fc9b727627e555f0b365",
+  "infinity-kingdom-exploration.webp": {
+    "size": 40554,
+    "sha256": "67fd46d1ba2adcccd94b64694683748676aec243936e38f842b107a8861c963a",
     "mime": "image/webp"
   }
 }
