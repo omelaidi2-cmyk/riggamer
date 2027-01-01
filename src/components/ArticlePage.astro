@@ -489,9 +489,30 @@ const schemaArticle = isReview ? {
             <div class="rg-infinity-visual">
               <img class="rg-infinity-poster" src={motionMediaPath+motionAsset.poster} alt={motionProvenance} width={isRaidCluster?960:1200} height={isRaidCluster?540:675} fetchpriority="high" />
               <video class="rg-infinity-motion" data-infinity-src={motionMediaPath+motionAsset.video} poster={motionMediaPath+motionAsset.poster} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <button type="button" class="rg-hero-video-toggle" data-video-toggle aria-label="Play background video">Play video</button>
             </div>
-          ) : wwmArticle ? (<video class="rg-guide-hero__media rg-wwm-video" data-wwm-src={wwmArticle.hero.video} poster={wwmArticle.hero.poster} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>) : aniimoVideoPreview ? (
-            <img class="rg-guide-hero__media rg-aniimo-lazy-fallback" data-fallback-src={img} width={slug === 'aniimo-review' ? 1920 : 1200} height={slug === 'aniimo-review' ? 1080 : 628} alt={imageAlt} decoding="async" />
+          ) : wwmArticle ? (
+            <div class="rg-hero-motion-frame rg-wwm-motion-frame">
+              <img class="rg-guide-hero__media" src={wwmArticle.hero.poster} alt={wwmArticle.hero.alt} width="1280" height="720" fetchpriority="high" />
+              <video class="rg-wwm-video" data-wwm-src={'/rg-video'+wwmArticle.hero.video} poster={wwmArticle.hero.poster} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <button type="button" class="rg-hero-video-toggle" data-video-toggle aria-label="Play background video">Play video</button>
+            </div>
+          ) : aniimoVideoPreview && aniimoArticle ? (
+            <div class="rg-hero-motion-frame">
+              <img class="rg-guide-hero__media rg-aniimo-lazy-fallback" src={img} width={slug === 'aniimo-review' ? 1920 : 1200} height={slug === 'aniimo-review' ? 1080 : 628} alt={imageAlt} fetchpriority="high" decoding="async" />
+              <video class="rg-aniimo-preview-video" data-preview-src={import.meta.env.DEV ? '/__local-aniimo-preview-video/'+aniimoArticle.video : '/rg-video/media/aniimo/'+aniimoArticle.video} poster={img} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <img class="rg-aniimo-brand-preview" src="/media/aniimo/aniimo-official-logo.png" alt="" aria-hidden="true" hidden decoding="async" />
+              <button type="button" class="rg-hero-video-toggle" data-video-toggle aria-label="Play background video">Play video</button>
+            </div>
+          ) : enlistedPillarVideoPreview ? (
+            <div class="rg-hero-motion-frame">
+              {imageSrcSet ? (
+                <picture class="rg-guide-hero__media"><source srcset={imageSrcSet} sizes="(max-width: 768px) 100vw, 1200px" type="image/webp" /><img src={img} alt={imageAlt} loading="eager" fetchpriority="high" decoding="async" /></picture>
+              ) : <img class="rg-guide-hero__media" src={img} alt={imageAlt} loading="eager" fetchpriority="high" decoding="async" />}
+              <video class="rg-enlisted-pillar-preview-video" data-preview-src="/rg-video/media/enlisted-review-video/hero-preview-7s.mp4" poster={img} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <img class="rg-enlisted-pillar-preview-logo" data-preview-logo-src="/media/enlisted-review-video/official-enlisted-logo.png" width="4096" height="2908" alt="" aria-hidden="true" hidden decoding="async" />
+              <button type="button" class="rg-hero-video-toggle" data-video-toggle aria-label="Play background video">Play video</button>
+            </div>
           ) : imageSrcSet ? (
             <picture class="rg-guide-hero__media">
               <source srcset={imageSrcSet} sizes="(max-width: 768px) 100vw, 1200px" type="image/webp" />
@@ -499,20 +520,6 @@ const schemaArticle = isReview ? {
             </picture>
           ) : (
             <img class="rg-guide-hero__media" src={img} alt={imageAlt} loading="eager" fetchpriority="high" decoding="async" />
-          )}
-          {enlistedPillarVideoPreview && (
-            <>
-              <video class="rg-enlisted-pillar-preview-video" data-preview-src="/media/enlisted-review-video/hero-preview-7s.mp4" muted autoplay loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-              <img class="rg-enlisted-pillar-preview-logo" data-preview-logo-src="/media/enlisted-review-video/official-enlisted-logo.png" width="4096" height="2908" alt="" aria-hidden="true" hidden decoding="async" />
-              <button class="rg-enlisted-pillar-preview-toggle" type="button" aria-label="Pause background video" hidden>Pause video</button>
-            </>
-          )}
-          {aniimoVideoPreview && aniimoArticle && (
-            <>
-              <video class="rg-aniimo-preview-video" data-preview-src={import.meta.env.DEV ? '/__local-aniimo-preview-video/'+aniimoArticle.video : '/media/aniimo/'+aniimoArticle.video} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-              <img class="rg-aniimo-brand-preview" src="/media/aniimo/aniimo-official-logo.png" alt="" aria-hidden="true" hidden decoding="async" />
-
-            </>
           )}
           <div class="rg-guide-hero__shade" aria-hidden="true"></div>
           <div class="rg-guide-hero__content">
@@ -529,132 +536,112 @@ const schemaArticle = isReview ? {
         </section>
       )}
 
-      {motionAsset && <script is:inline>
+      {(motionAsset || wwmArticle || aniimoVideoPreview || enlistedPillarVideoPreview) && <script is:inline>
         (() => {
-          const hero = document.querySelector('.rg-infinity-hero');
-          const video = hero?.querySelector('video[data-infinity-src]');
-          if (!hero || !video) return;
-          const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-          let visible = true;
+          const hero = document.querySelector('.rg-guide-hero');
+          const video = hero?.querySelector('video[data-infinity-src],video[data-wwm-src],video[data-preview-src]');
+          const button = hero?.querySelector('[data-video-toggle]');
+          if (!hero || !video || !button) return;
+          const frame = video.parentElement;
+          const brand = frame.querySelector('.rg-aniimo-brand-preview,.rg-enlisted-pillar-preview-logo');
+          const reduced = matchMedia('(prefers-reduced-motion: reduce),(prefers-reduced-data: reduce)');
+          const saveData = () => Boolean(navigator.connection?.saveData);
+          const source = video.dataset.infinitySrc || video.dataset.wwmSrc || video.dataset.previewSrc;
+          const motionClass = video.classList.contains('rg-infinity-motion') ? 'rg-infinity-playing'
+            : video.classList.contains('rg-aniimo-preview-video') ? 'rg-aniimo-video-visible'
+            : video.classList.contains('rg-enlisted-pillar-preview-video') ? 'rg-enlisted-pillar-video-visible'
+            : 'rg-wwm-video-visible';
+          let inView = false, manual = false, userPaused = false, busy = false;
+          const label = () => {
+            const playing = !video.paused && hero.classList.contains(motionClass);
+            button.textContent = playing ? 'Pause video' : 'Play video';
+            button.setAttribute('aria-label', playing ? 'Pause background video' : 'Play background video');
+          };
+          const poster = () => {
+            hero.classList.remove(motionClass);
+            if (brand) brand.hidden = true;
+            label();
+          };
+          const allowed = () => !document.hidden && !userPaused && (manual || (!reduced.matches && !saveData()));
+          const start = () => {
+            if (!allowed() || !inView || busy) return;
+            if (video.error) { video.removeAttribute('src'); video.load(); }
+            if (!video.getAttribute('src')) video.src = source;
+            video.muted = true; video.defaultMuted = true;
+            busy = true;
+            // Call play inside the tap handler, not after an async task: mobile browsers require a user gesture.
+            Promise.resolve(video.play()).catch(poster).finally(() => { busy = false; label(); });
+          };
           const sync = () => {
-            if (reduced.matches || navigator.connection?.saveData || document.hidden || !visible) { video.pause(); return; }
-            if (!video.src) video.src = video.dataset.infinitySrc;
-            video.muted = true;
-            video.play().catch(() => hero.classList.remove('rg-infinity-playing'));
+            if (!allowed() || !inView) { video.pause(); poster(); return; }
+            start();
           };
-          video.addEventListener('playing', () => hero.classList.add('rg-infinity-playing'));
-          video.addEventListener('error', () => hero.classList.remove('rg-infinity-playing'));
-          reduced.addEventListener('change', () => { if (reduced.matches) hero.classList.remove('rg-infinity-playing'); sync(); });
-          document.addEventListener('visibilitychange', sync);
-          if ('IntersectionObserver' in window) new IntersectionObserver(e=>{visible=e[0].isIntersecting;sync();},{threshold:0.12}).observe(hero);
-          else sync();
-        })();
-      </script>}
-      {enlistedPillarVideoPreview && <script is:inline>
-        (() => {
-          const hero = document.querySelector('.rg-enlisted-pillar-video-preview');
-          if (!hero) return;
-          const video = hero.querySelector('video[data-preview-src]');
-          const logo = hero.querySelector('img[data-preview-logo-src]');
-          const toggle = hero.querySelector('.rg-enlisted-pillar-preview-toggle');
-          let inView = false, userPaused = false, started = false, preparing = false, ready = false;
-          let failed = false;
-          video.muted = true;
-          const hideMotion = () => {
-            video.pause();
-            hero.classList.remove('rg-enlisted-pillar-video-visible');
-            logo.hidden = true;
-            toggle.hidden = true;
-          };
-          const showMotion = () => {
-            if (failed) return;
-            hero.classList.add('rg-enlisted-pillar-video-visible');
-            logo.hidden = false;
-            toggle.hidden = false;
-          };
-          const sync = async () => {
-            if (failed || !inView || document.hidden || userPaused || !ready) { video.pause(); return; }
-            if (!started && !preparing) {
-              preparing = true;
-              try {
-                logo.src = logo.dataset.previewLogoSrc;
-                if (logo.decode) await logo.decode();
-                if (!inView || document.hidden) return;
-                // No video URL is assigned before the critical page load, idle scheduling and visibility checks.
-                video.src = video.dataset.previewSrc;
-                started = true;
-              } catch (_) { failed = true; hideMotion(); return; }
-              finally { preparing = false; }
+          video.addEventListener('playing', () => {
+            if (!allowed()) { video.pause(); poster(); return; }
+            hero.classList.add(motionClass);
+            if (brand) {
+              if (brand.dataset.previewLogoSrc && !brand.getAttribute('src')) brand.src = brand.dataset.previewLogoSrc;
+              brand.hidden = false;
             }
-            if (started) { try { await video.play(); } catch (_) { hideMotion(); } }
-          };
-          video.addEventListener('playing', showMotion);
-          video.addEventListener('error', () => { failed = true; hideMotion(); });
-          toggle.addEventListener('click', () => {
-            userPaused = !userPaused;
-            toggle.textContent = userPaused ? 'Play video' : 'Pause video';
-            toggle.setAttribute('aria-label', userPaused ? 'Play background video' : 'Pause background video');
-            if (userPaused) video.pause(); else sync();
+            label();
+          });
+          video.addEventListener('pause', poster);
+          video.addEventListener('error', poster);
+          button.addEventListener('click', () => {
+            if (!video.paused && hero.classList.contains(motionClass)) {
+              userPaused = true; manual = false; video.pause(); poster();
+            } else {
+              manual = true; userPaused = false; inView = true; start();
+            }
           });
           document.addEventListener('visibilitychange', sync);
-          const prepare = () => {
-            const idle = () => {
-              ready = true;
-              if ('IntersectionObserver' in window) {
-                new IntersectionObserver((entries) => {
-                  inView = entries.some(entry => entry.isIntersecting);
-                  sync();
-                }, { threshold: 0.15 }).observe(hero);
-              } else { inView = true; sync(); }
-            };
-            if ('requestIdleCallback' in window) requestIdleCallback(idle, { timeout: 1500 });
-            else setTimeout(idle, 500);
-          };
-          if (document.readyState === 'complete') prepare();
-          else window.addEventListener('load', prepare, { once: true });
+          reduced.addEventListener('change', () => { manual = false; sync(); });
+          navigator.connection?.addEventListener?.('change', () => { manual = false; sync(); });
+          if ('IntersectionObserver' in window) new IntersectionObserver(entries => {
+            inView = entries.some(entry => entry.isIntersecting);
+            sync();
+          }, {threshold: 0.15}).observe(frame);
+          else { inView = true; sync(); }
+          label();
         })();
       </script>}
-
-      {isWwmCluster && <script is:inline>
+      {articleBody?.includes('/media/nte-w.mp4') && <script is:inline>
         (() => {
-          const hero=document.querySelector('.rg-wwm-hero'),v=hero?.querySelector('video[data-wwm-src]');
-          if(!v) return;
-          const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-          let visible=false;
-          const sync=()=>{if(reduce.matches||document.hidden||!visible||navigator.connection?.saveData){v.pause();return;}if(!v.getAttribute('src'))v.src=v.dataset.wwmSrc;v.play().catch(()=>{});};
-          new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{threshold:.15}).observe(hero);
-          document.addEventListener('visibilitychange',sync);reduce.addEventListener('change',sync);
-        })();
-      </script>}
-      <!-- Article head — pleine largeur -->
-      {aniimoVideoPreview && <script is:inline>
-        (() => {
-          const hero = document.querySelector('.rg-aniimo-video-preview');
-          if (!hero) return;
-          const video=hero.querySelector('video[data-preview-src]'), brand=hero.querySelector('.rg-aniimo-brand-preview');
-          const fallback=hero.querySelector('[data-fallback-src]');
-          const motion=matchMedia('(max-width:900px),(prefers-reduced-motion:reduce),(prefers-reduced-data:reduce)');
-          const dataSaver=()=>Boolean(navigator.connection && navigator.connection.saveData);
-          const showFallback=()=>{if(fallback && !fallback.getAttribute('src')) fallback.src=fallback.dataset.fallbackSrc;};
-          let ready=false, visible=false, failed=false;
-          const hide=()=>{ video.pause(); hero.classList.remove('rg-aniimo-video-visible'); brand.hidden=true; showFallback(); };
-          const sync=async()=>{
-            if(failed || motion.matches || dataSaver()){hide();return;}
-            if(!ready || !visible || document.hidden){video.pause();return;}
-            if(!video.getAttribute('src')) video.src=video.dataset.previewSrc;
-            try { await video.play(); } catch (_) {failed=true;hide();}
-          };
-          video.addEventListener('playing',()=>{if(!motion.matches && !dataSaver() && !failed){hero.classList.add('rg-aniimo-video-visible');brand.hidden=false;}});
-          video.addEventListener('error',()=>{failed=true;hide();});
-
-          document.addEventListener('visibilitychange',sync); motion.addEventListener('change',sync);
-          if(navigator.connection) navigator.connection.addEventListener('change',sync);
-          if(motion.matches || dataSaver()) showFallback();
-          const afterLoad=()=>{
-            const begin=()=>{ready=true;if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);sync();},{threshold:.15}).observe(hero);else{visible=true;sync();}};
-            if('requestIdleCallback' in window) requestIdleCallback(begin,{timeout:1500}); else setTimeout(begin,500);
-          };
-          if(document.readyState==='complete') afterLoad(); else window.addEventListener('load',afterLoad,{once:true});
+          document.addEventListener('DOMContentLoaded', () => {
+            for (const video of document.querySelectorAll('.article .banner-affilie video,.rg-article-main .banner-affilie video')) {
+              if (!Array.from(video.querySelectorAll('source')).some(s => s.getAttribute('src') === '/media/nte-w.mp4')) continue;
+              const link = video.closest('a');
+              if (!link) continue;
+              // Keep the existing affiliate link untouched and never put the playback control inside it.
+              video.pause(); video.removeAttribute('autoplay'); video.preload = 'none'; video.muted = true;
+              video.defaultMuted = true; video.playsInline = true; video.poster = '/media/nte-w.gif';
+              for (const source of video.querySelectorAll('source')) source.remove();
+              const button = document.createElement('button');
+              button.type = 'button'; button.className = 'rg-inline-video-toggle'; button.dataset.videoToggle = '';
+              link.insertAdjacentElement('afterend', button);
+              const reduced = matchMedia('(prefers-reduced-motion: reduce),(prefers-reduced-data: reduce)');
+              let visible = false, manual = false, paused = false, busy = false;
+              const label = () => { button.textContent = video.paused ? 'Play video' : 'Pause video'; button.setAttribute('aria-label', video.paused ? 'Play promotional video' : 'Pause promotional video'); };
+              const sync = () => {
+                if (!visible || document.hidden || paused || (!manual && (reduced.matches || navigator.connection?.saveData))) {video.pause();label();return;}
+                if (busy) return;
+                if (video.error) {video.removeAttribute('src');video.load();}
+                if (!video.getAttribute('src')) video.src = '/rg-video/media/nte-w.mp4';
+                busy = true; Promise.resolve(video.play()).catch(label).finally(() => {busy = false;label();});
+              };
+              button.addEventListener('click', () => {
+                if (video.paused) {manual = true; paused = false;visible = true;sync();}
+                else {manual = false;paused = true;video.pause();label();}
+              });
+              video.addEventListener('playing',label);video.addEventListener('pause',label);video.addEventListener('error',label);
+              document.addEventListener('visibilitychange',sync);
+              reduced.addEventListener('change',()=>{manual=false;sync();});
+              navigator.connection?.addEventListener?.('change',()=>{manual=false;sync();});
+              if ('IntersectionObserver' in window) new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);sync();},{threshold:.15}).observe(video);
+              else {visible=true;sync();}
+              label();
+            }
+          }, {once:true});
         })();
       </script>}
       {!hasGameGuideHero && <div class="rg-article-head">
@@ -861,7 +848,6 @@ const schemaArticle = isReview ? {
 .rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-toggle{position:absolute;right:14px;bottom:14px;z-index:3;background:#101318e6;border:1px solid #bdc2cc;color:white;font:600 12px/1.4 system-ui,sans-serif;padding:8px 12px;border-radius:4px;cursor:pointer;}
 .rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-toggle:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
 .rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-toggle[hidden],.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-logo[hidden]{display:none}
-@media(max-width:900px),(prefers-reduced-motion:reduce){.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-logo,.rg-unified-article .rg-enlisted-pillar-video-preview .rg-enlisted-pillar-preview-toggle{display:none!important}}
 /* Aniimo: preserve official entire artwork and logo, and keep motion entirely local. */
 .rg-unified-article .rg-aniimo-hero{display:block;aspect-ratio:auto;min-height:0}
 .rg-unified-article .rg-aniimo-hero .rg-guide-hero__media{position:relative;inset:auto;display:block;width:100%;height:auto;object-fit:contain;object-position:center;z-index:-2}
@@ -883,8 +869,7 @@ const schemaArticle = isReview ? {
 .rg-aniimo-inline-copy{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:block;color:#fff;z-index:2;text-align:center}
 .rg-aniimo-inline-copy small{display:block;font-size:10px;font-weight:600;line-height:1.25;margin-top:2px}
 .rg-aniimo-inline-copy>span{display:block;background:#ff5500;color:#fff;border-radius:4px;box-shadow:0 2px 9px #0008;font-size:11px;font-weight:800;padding:9px 13px;white-space:nowrap}
-@media(max-width:900px){.rg-unified-article .rg-aniimo-hero .rg-guide-hero__media{z-index:0}.rg-unified-article .rg-aniimo-hero .rg-guide-hero__content{position:relative;bottom:auto;top:auto;left:auto;right:auto;width:100%;background:#101318;padding:16px}.rg-unified-article .rg-aniimo-hero .rg-guide-hero__shade{display:none}.rg-unified-article .rg-aniimo-preview-video,.rg-unified-article .rg-aniimo-preview-toggle,.rg-unified-article .rg-aniimo-brand-preview{display:none!important}}
-@media(prefers-reduced-motion:reduce){.rg-unified-article .rg-aniimo-preview-video,.rg-unified-article .rg-aniimo-preview-toggle,.rg-unified-article .rg-aniimo-brand-preview{display:none!important}}
+@media(max-width:900px){.rg-unified-article .rg-aniimo-hero .rg-guide-hero__media{z-index:0}.rg-unified-article .rg-aniimo-hero .rg-guide-hero__content{position:relative;bottom:auto;top:auto;left:auto;right:auto;width:100%;background:#101318;padding:16px}.rg-unified-article .rg-aniimo-hero .rg-guide-hero__shade{display:none}}
 @media(max-width:650px){.rg-aniimo-inline-copy{font-size:10px;padding:4px;gap:4px}.rg-aniimo-inline-copy>span{font-size:9px;padding:5px 6px}}
  .rg-unified-article .rg-wwm-hero .rg-wwm-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;z-index:-2}
  .rg-unified-article .rg-wwm-hero{isolation:isolate;background:#101318}
@@ -906,8 +891,45 @@ const schemaArticle = isReview ? {
  .rg-unified-article .rg-infinity-hero .rg-guide-hero__cta{display:inline-flex;align-items:center;min-height:44px}
  .rg-unified-article .rg-infinity-provenance{font-size:12px}
 }
-@media(prefers-reduced-motion:reduce){.rg-unified-article .rg-infinity-motion{visibility:hidden!important}}
 
+
+/* Playback is never disabled solely by viewport width. Keep the visual separate
+   from mobile text, with an explicit play fallback if autoplay is unavailable. */
+.rg-unified-article .rg-hero-motion-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#101318;isolation:isolate}
+.rg-unified-article .rg-hero-motion-frame .rg-guide-hero__media,
+.rg-unified-article .rg-hero-motion-frame picture.rg-guide-hero__media>img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;z-index:0}
+.rg-unified-article .rg-hero-motion-frame video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;z-index:1;visibility:hidden;pointer-events:none}
+.rg-unified-article .rg-aniimo-video-visible .rg-hero-motion-frame video,
+.rg-unified-article .rg-enlisted-pillar-video-visible .rg-hero-motion-frame video,
+.rg-unified-article .rg-wwm-video-visible .rg-hero-motion-frame video{visibility:visible}
+.rg-unified-article .rg-hero-motion-frame .rg-aniimo-brand-preview,
+.rg-unified-article .rg-hero-motion-frame .rg-enlisted-pillar-preview-logo{z-index:2}
+.rg-unified-article .rg-hero-video-toggle{position:absolute;right:10px;bottom:10px;z-index:5;min-height:44px;background:#101318ed;color:white;border:1px solid #aaa;border-radius:5px;font:600 12px/1.2 system-ui,sans-serif;padding:8px 12px;cursor:pointer}
+.rg-unified-article .rg-hero-video-toggle:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
+.rg-unified-article .rg-hero-motion-frame .rg-hero-video-toggle{z-index:5}
+.rg-unified-article .rg-aniimo-video-preview .rg-guide-hero__shade,
+.rg-unified-article .rg-enlisted-pillar-video-preview .rg-guide-hero__shade{z-index:1;pointer-events:none}
+.rg-unified-article .rg-aniimo-video-preview .rg-guide-hero__content,
+.rg-unified-article .rg-enlisted-pillar-video-preview .rg-guide-hero__content{z-index:2}
+.rg-unified-article .rg-wwm-hero .rg-wwm-motion-frame{position:absolute;inset:0;height:100%;aspect-ratio:auto;z-index:-2}
+.rg-unified-article .rg-wwm-hero .rg-guide-hero__shade{pointer-events:none}
+@media(min-width:901px){
+  .rg-unified-article .rg-hero-motion-frame,.rg-unified-article .rg-infinity-visual{isolation:auto}
+  .rg-unified-article .rg-wwm-hero .rg-wwm-motion-frame{z-index:auto;isolation:auto}
+  .rg-unified-article .rg-wwm-hero .rg-guide-hero__shade{z-index:2}
+  .rg-unified-article .rg-wwm-hero .rg-guide-hero__content{z-index:3}
+  .rg-unified-article .rg-aniimo-video-preview .rg-guide-hero__shade,
+  .rg-unified-article .rg-enlisted-pillar-video-preview .rg-guide-hero__shade{z-index:2}
+  .rg-unified-article .rg-aniimo-video-preview .rg-guide-hero__content,
+  .rg-unified-article .rg-enlisted-pillar-video-preview .rg-guide-hero__content{z-index:3}
+}
+@media(max-width:900px){
+  .rg-unified-article .rg-wwm-hero{display:block;min-height:0;aspect-ratio:auto}
+  .rg-unified-article .rg-wwm-hero .rg-wwm-motion-frame{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/9;z-index:0}
+  .rg-unified-article .rg-wwm-hero .rg-guide-hero__shade{display:none}
+  .rg-unified-article .rg-wwm-hero .rg-guide-hero__content{width:100%;position:relative;padding:16px;background:#101318}
+}
+.rg-unified-article .rg-inline-video-toggle{display:block;margin:6px auto;min-height:44px;border:1px solid #aaa;border-radius:5px;background:#101318;color:#fff;padding:6px 12px;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer}
 </style>
 
 <!-- Sticky bottom CTA -->
