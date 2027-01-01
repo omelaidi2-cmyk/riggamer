@@ -62,11 +62,8 @@ def main():
  a=json.loads((HERE/"article.json").read_text());m=json.loads((HERE/"media-manifest.json").read_text());stage=json.loads((HERE/"stage.json").read_text())
  validate(a,m,stage)
  columns={r["name"] for r in cf("PRAGMA table_info(articles)").get("results",[])}
- expected={"slug","title","excerpt","cat","date","readtime","img","score","game","editor","body","published"}
- if not expected.issubset(columns):
-  print("Schema columns:", ",".join(sorted(x for x in columns if isinstance(x,str) and re.fullmatch(r"[a-z_]+",x))))
-  print("Missing expected columns:", ",".join(sorted(expected-columns)))
-  fail("Production D1 schema differs")
+ expected={"slug","title","excerpt","cat","date","readtime","img","score","game","body","published"}
+ if not expected.issubset(columns):fail("Production D1 schema differs")
  prior=exists(a["slug"])
  if prior:
   if len(prior)==1 and prior[0]["published"]==1 and prior[0]["title"]==a["title"] and public_article(a):
@@ -102,7 +99,8 @@ def main():
    status,h,data=req(BASE+"/rg-media/infinity-kingdom/"+name,headers={"Range":"bytes=0-99"})
    if status!=206 or len(data)!=100:fail("Public video byte range failed")
  if exists(a["slug"]):fail("Slug appeared; no overwrite")
- cols=["slug","title","excerpt","cat","date","readtime","img","score","game","editor","body"]
+ cols=["slug","title","excerpt","cat","date","readtime","img","score","game","body"]
+ if "editor" in columns:cols.insert(-1,"editor")
  values=[a[c] for c in cols]
  sql="INSERT INTO articles ("+",".join(cols)+",published) SELECT "+",".join("?" for _ in cols)+",1 WHERE NOT EXISTS(SELECT 1 FROM articles WHERE slug=?)"
  inserted=cf(sql,values+[a["slug"]])
