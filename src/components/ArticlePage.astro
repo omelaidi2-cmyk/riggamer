@@ -180,9 +180,14 @@ const raidAsset = gameSlug === 'raid-shadow-legends' && articleBody?.includes('d
     'raid-shadow-legends-champion-guide': {poster:'raid-shadow-legends-champion-poster.webp',video:'raid-shadow-legends-champion-team-gameplay.mp4',banner:'raid-shadow-legends-ultimate-galek.webp'}
   } as Record<string,{poster:string;video:string;banner:string}>)[slug] : undefined;
 const isRaidCluster = Boolean(raidAsset);
-const isEditorialMotion = isInfinityCluster || isRaidCluster;
-const motionAsset = infinityAsset ?? raidAsset;
-const motionMediaPath = isRaidCluster ? '/rg-media/raid-shadow-legends/' : infinityMediaPath;
+// Aniimo S1: independent editorial visuals only; existing Aniimo pages untouched.
+const aniimoEditorialAsset = gameSlug === 'aniimo' && slug === 'aniimo-beginner-guide'
+  && articleBody?.includes('data-rg-aniimo-v4="true"')
+  ? {poster:'aniimo-beginner-poster.webp',video:'aniimo-beginner-motion.mp4',banner:'aniimo-beginner-banner.webp'} : undefined;
+const isAniimoEditorial = Boolean(aniimoEditorialAsset);
+const isEditorialMotion = isInfinityCluster || isRaidCluster || isAniimoEditorial;
+const motionAsset = infinityAsset ?? raidAsset ?? aniimoEditorialAsset;
+const motionMediaPath = isRaidCluster ? '/rg-media/raid-shadow-legends/' : isAniimoEditorial ? '/rg-media/aniimo/' : infinityMediaPath;
 const motionProvenance = isRaidCluster ? 'Official RAID promotional gameplay · Plarium' : 'Original RigGamer editorial illustration · Not gameplay';
 
 
@@ -223,7 +228,7 @@ const enlistedHeroCtas: Record<string, string> = {
   'enlisted-update-air': 'EXPLORE THE UPDATE',
 };
 const promoBannerImgs = gameSlug ? (BANNER_IMGS[gameSlug] ?? DEFAULT_BANNER) : DEFAULT_BANNER;
-const bannerImgs: BannerSet = raidAsset ? {wide:motionMediaPath+raidAsset.banner, box:motionMediaPath+raidAsset.banner, overlay:true, alt:'Official RAID promotional artwork by Plarium'} : infinityAsset ? {wide:infinityMediaPath+infinityAsset.banner, box:infinityMediaPath+infinityAsset.banner, overlay:true, alt:'Original RigGamer editorial illustration, not gameplay'} : wwmArticle ? {wide:wwmArticle.wide, box:wwmArticle.box, overlay:true, alt:"Official Where Winds Meet promotional artwork"} : aniimoArticle
+const bannerImgs: BannerSet = aniimoEditorialAsset ? {wide:motionMediaPath+aniimoEditorialAsset.banner,box:motionMediaPath+aniimoEditorialAsset.banner,overlay:true,alt:'Original RigGamer editorial illustration, not gameplay'} : raidAsset ? {wide:motionMediaPath+raidAsset.banner, box:motionMediaPath+raidAsset.banner, overlay:true, alt:'Official RAID promotional artwork by Plarium'} : infinityAsset ? {wide:infinityMediaPath+infinityAsset.banner, box:infinityMediaPath+infinityAsset.banner, overlay:true, alt:'Original RigGamer editorial illustration, not gameplay'} : wwmArticle ? {wide:wwmArticle.wide, box:wwmArticle.box, overlay:true, alt:"Official Where Winds Meet promotional artwork"} : aniimoArticle
   ? {wide: '/media/aniimo/'+aniimoArticle.stem+({'aniimo-review':'-body-02.jpg','aniimo-gameplay-guide':'-body-04.jpg','aniimo-pc-download':'-body-03.jpg','aniimo-free-to-play':'-body-03.jpg','aniimo-updates':'-body-04.jpg'}[slug] ?? '-body-01.jpg'), box:'/media/aniimo/'+aniimoArticle.stem+'-banner-square.jpg', overlay:true, alt:'Official Aniimo promotional artwork; original frame preserved'}
   : isEnlistedCluster
   ? { wide: '/media/enlisted-cluster/enlisted-banner-wide.gif', box: '/media/enlisted-cluster/enlisted-banner-square.gif', overlay: true, alt: 'Enlisted official game artwork rotating through three scenes' }

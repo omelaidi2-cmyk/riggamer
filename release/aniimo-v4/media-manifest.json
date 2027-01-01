@@ -1,0 +1,42 @@
+{
+  "aniimo-beginner-banner.webp": {
+    "size": 32732,
+    "sha256": "539042fb9b408f550fbee9022d5e09f0f441d5a3d4779a096efc9c931f774f1c",
+    "mime": "image/webp"
+  },
+  "aniimo-beginner-motion.mp4": {
+    "size": 150192,
+    "sha256": "0a4ffcc7bae7fe1b6aa1a28d8b03eea1d7c2aa94de752a02b22f9e8ac0ace552",
+    "mime": "video/mp4"
+  },
+  "aniimo-beginner-poster.webp": {
+    "size": 26338,
+    "sha256": "efd91ee59435f20aa1c9f6f87f14465ca3798b2a1d8ccec94426b3da7ebc5e07",
+    "mime": "image/webp"
+  },
+  "aniimo-capture-checklist.webp": {
+    "size": 33274,
+    "sha256": "87e0a7ca97a3ee9e88b202e18c2f36fcd8f43e65e20a429a40e4b7287c48aea4",
+    "mime": "image/webp"
+  },
+  "aniimo-command-twining.webp": {
+    "size": 28212,
+    "sha256": "a313e1a737e0fe0db325dd660360cd7eb77808d7d0296af7ce2b2896ada064b5",
+    "mime": "image/webp"
+  },
+  "aniimo-exploration-loop.webp": {
+    "size": 32278,
+    "sha256": "68a30171097447d83c1cb47c4ebc5d23c0ba4418b3a81d081dfc2828e3dadd4d",
+    "mime": "image/webp"
+  },
+  "aniimo-starter-choice.webp": {
+    "size": 26494,
+    "sha256": "38f89db6d9f43324a0003ad30cc4ed6e233799a9b44797df986b950160e74dd9",
+    "mime": "image/webp"
+  },
+  "aniimo-team-roles.webp": {
+    "size": 35778,
+    "sha256": "2eb130d5b676d8b791c0c6597a5729e7de1c502902b1618fa9e7cd74495ce49d",
+    "mime": "image/webp"
+  }
+}
