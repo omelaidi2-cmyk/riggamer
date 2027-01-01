@@ -56,7 +56,7 @@ const aniimoAssets: Record<string,{stem:string;video:string;cta:string;alt:strin
   'aniimo-free-to-play': {stem:'aniimo-free-to-play',video:'aniimo-free-to-play-hero.mp4',cta:'PLAY FOR FREE ON PC',alt:'Official Aniimo open-world mountain valley with creatures'},
   'aniimo-updates': {stem:'aniimo-updates',video:'aniimo-updates-hero.mp4',cta:'EXPLORE ANIIMO ON PC',alt:'Official Aniimo icy blue creature artwork'},
 };
-const aniimoArticle = gameSlug === 'aniimo' && Boolean(articleBody?.trim()) ? aniimoAssets[slug] : undefined;
+const aniimoArticle = gameSlug === 'aniimo' && Boolean(articleBody?.trim()) && !(slug === 'aniimo-gameplay-guide' && articleBody?.includes('data-rg-aniimo-v4="true"')) ? aniimoAssets[slug] : undefined;
 const isAniimoCluster = Boolean(aniimoArticle);
 const wwmAssets: Record<string,{hero:{poster:string;video:string;alt:string;cta:string};wide:string;box:string;wideFrames:string[];boxFrames:string[]}> = {
   "where-winds-meet-review": {
@@ -181,7 +181,7 @@ const raidAsset = gameSlug === 'raid-shadow-legends' && articleBody?.includes('d
   } as Record<string,{poster:string;video:string;banner:string}>)[slug] : undefined;
 const isRaidCluster = Boolean(raidAsset);
 // Aniimo S1: independent editorial visuals only; existing Aniimo pages untouched.
-const aniimoEditorialAsset = gameSlug === 'aniimo' && slug === 'aniimo-beginner-guide'
+const aniimoEditorialAsset = gameSlug === 'aniimo' && slug === 'aniimo-gameplay-guide'
   && articleBody?.includes('data-rg-aniimo-v4="true"')
   ? {poster:'aniimo-beginner-poster.webp',video:'aniimo-beginner-motion.mp4',banner:'aniimo-beginner-banner.webp'} : undefined;
 const isAniimoEditorial = Boolean(aniimoEditorialAsset);

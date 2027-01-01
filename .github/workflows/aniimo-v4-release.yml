@@ -36,3 +36,10 @@ jobs:
         run: |
           set +x
           python3 release/aniimo-v4/release.py
+      - name: Store encrypted legacy draft backup
+        if: ${{ success() && hashFiles('release/aniimo-v4/backup.enc') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: aniimo-v4-legacy-draft-encrypted
+          path: release/aniimo-v4/backup.enc
+          retention-days: 1
