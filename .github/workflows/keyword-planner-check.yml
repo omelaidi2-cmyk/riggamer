@@ -70,12 +70,12 @@ jobs:
                   if target not in ids: fail("Configured account not directly accessible")
               elif len(ids)==1: target=ids[0]
               else: fail("Set GOOGLE_ADS_CUSTOMER_ID to the exact authorised RigGamer Ads account")
-              groups=[["Infinity Kingdom","Infinity Kingdom immortals","Infinity Kingdom tier list"],["Infinity Kingdom","Infinity Kingdom champion tier list","Infinity Kingdom best team"],["Infinity Kingdom","Infinity Kingdom beginner guide","Infinity Kingdom castle upgrade"],["Infinity Kingdom","Infinity Kingdom PC download","Infinity Kingdom gameplay"]]
+              groups=[["Infinity Kingdom","Infinity Kingdom PC","Infinity Kingdom review","Infinity Kingdom gameplay","Infinity Kingdom download","Infinity Kingdom beginner guide","Infinity Kingdom codes","Infinity Kingdom update","Infinity Kingdom wiki"],["Infinity Kingdom best team","Infinity Kingdom immortals","Infinity Kingdom tier list","Infinity Kingdom castle upgrade requirements","Infinity Kingdom artifact guide","Infinity Kingdom dragon guide","Infinity Kingdom tower of knowledge","Infinity Kingdom water team","Infinity Kingdom earth team","Infinity Kingdom shadow team","Infinity Kingdom holy team","Infinity Kingdom lightning team","Infinity Kingdom fire team"],["Infinity Kingdom arena","Infinity Kingdom golden path","Infinity Kingdom legion of frostborne","Infinity Kingdom illusion battlefield","Infinity Kingdom space portal","Infinity Kingdom soul crystals","Infinity Kingdom wisdom palace answers","Infinity Kingdom contention of relics","Infinity Kingdom Merlin","Infinity Kingdom Empress Wu","Infinity Kingdom Hippolyta","Infinity Kingdom Genghis Khan"]]
               seeds=list(dict.fromkeys(k for group in groups for k in group))
               rows_by_term={}
               more=False
-              for url, group in zip(["https://www.pocketgamer.com/infinity-kingdom/tier-list-best-immortals/","https://saigonnova.com/en/infinity-kingdom/tier-list","https://stashgamer.com/guides/infinity-kingdom-beginner-guide","https://playonpc.gtarcade.com/ik"],groups):
-                  body={"keywordAndUrlSeed":{"keywords":group,"url":url},"geoTargetConstants":["geoTargetConstants/2840","geoTargetConstants/2276","geoTargetConstants/2208"],"language":"languageConstants/1000","keywordPlanNetwork":"GOOGLE_SEARCH","pageSize":2000}
+              for group in groups:
+                  body={"keywordSeed":{"keywords":group},"language":"languageConstants/1000","keywordPlanNetwork":"GOOGLE_SEARCH","pageSize":2000}
                   time.sleep(1.3)
                   result=req(root+"customers/"+target+":generateKeywordIdeas",headers,json.dumps(body).encode(),"Keyword Planner")
                   more=more or bool(result.get("nextPageToken"))
@@ -89,11 +89,11 @@ jobs:
               print("Rows with actual average search metrics:",with_metrics)
               if not rows or not with_metrics: fail("Keyword Planner responded; no search metrics in sample")
               time.sleep(1.3)
-              history=req(root+"customers/"+target+":generateKeywordHistoricalMetrics",headers,json.dumps({"keywords":seeds,"geoTargetConstants":["geoTargetConstants/2840","geoTargetConstants/2276","geoTargetConstants/2208"],"language":"languageConstants/1000","keywordPlanNetwork":"GOOGLE_SEARCH"}).encode(),"Historical Metrics")
+              history=req(root+"customers/"+target+":generateKeywordHistoricalMetrics",headers,json.dumps({"keywords":seeds,"language":"languageConstants/1000","keywordPlanNetwork":"GOOGLE_SEARCH"}).encode(),"Historical Metrics")
               import gzip
               # Export only aggregate research results; no account IDs, tokens or credentials.
-              payload={"utc":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"geo":"US+DE+DK (English)","language":"en","network":"GOOGLE_SEARCH","seeds":seeds,"ideas":rows,"more_ideas_available":more,"historical":history.get("results",[])}
-              certificate="-----BEGIN CERTIFICATE-----\nMIIELTCCApWgAwIBAgIUbQgZ4GMFgxQE5lQ4tA9349jtM+kwDQYJKoZIhvcNAQEL\nBQAwJjEkMCIGA1UEAwwbUmlnR2FtZXIgRWRpdG9yaWFsIFJlc2VhcmNoMB4XDTI3\nMDEwMTA5MjY0MloXDTI3MDEwMzA5MjY0MlowJjEkMCIGA1UEAwwbUmlnR2FtZXIg\nRWRpdG9yaWFsIFJlc2VhcmNoMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKC\nAYEA0wGibErZWkBijGtmPA6/JqUz/RNpl5ie3EVLOt+UfHmCbyUPpKJwHzp/bdof\ncKDt/EljFO6ua1JVLLyccY1A0Bc7syOTu0M/XNSAnCHF8IuEOXv1eVoJ/Wv44Gf+\nDwk1auqMuPOJDwysSSSSIIAN9NSPxproTP4EOUsNMv3lc6X1YsO1Adv5h06J/y7B\nxsrCC8pNPFOJk/vnbEKzrrFrRlQ3EgRjemPNzqlwrD8WQpGVwcukY7XOXk0yRP3h\n6ahohjYZmwtQv+uwZK6JPq7ggLkP1ODPN2wryimXwtWzE8uQqzake9AvVRYMgIlr\nalJ4BadxWtfO/LwLPp/Sh597lB6G1nD3kdabFji6TVY66sOYrT55iDcVrVUydwxE\nNG0CBPbc0YO2OPlkPSCiD+3rnaMWKH47DuyE/4uAfZQuCLln++5VPMhmM/UXbmWl\nBj2yzoZ9LEVDZCRPe5vyStmr6beieWlEVJB0DQ/DtlrsgdY0K6qrZHCkXA8Vuche\nH8D3AgMBAAGjUzBRMB0GA1UdDgQWBBRpIDGSTN7DRQ/CIR41W+pSf1cKcjAfBgNV\nHSMEGDAWgBRpIDGSTN7DRQ/CIR41W+pSf1cKcjAPBgNVHRMBAf8EBTADAQH/MA0G\nCSqGSIb3DQEBCwUAA4IBgQCXxPeBgvklCpZDGSLbVYIYsYN1IKsVcluYwWfFau95\no2cKCvjOl01d2Ts8OLxeNbhZmagiRVEEblbUrvdMh2SjuHTWIGlZ3u8CwiX2re2V\nworUjiDXsU8DQ9WGzwr0BUSUqee/iGnu/solzGaxTNKZ5BHjjLVjP/clafnASh9d\ns0T/+OEiKZ7fa1PyfRv4JIKGWAOcIaOgajc+E69El9yOjaPqibrBLgpWJmpL9xij\nmtBWmHc5KtOLF267LTZtj+nwjcSNpSjmh8Lo81899bmww5njNRs1K5NauY1P4lLm\nPXoVn6xzlw4a6lsCJZS7T8gk+kftui/C1BOMVoTv6gfs7Y753AALzqrd9iINv4GY\nty+/be3/hhGn1yDqzQwpuI8WmlLL5CfI+Z7GA9IT40AKvnA9jB0jeLIT75OxXA0R\nf5TR9XYjE+EdSABXHfY1aiTyMcFWrE9GQKd2doKxz6/qd2UcTXomq9Egcum3+9p1\nYkKury2N6eQHb4gSwVjS6BE=\n-----END CERTIFICATE-----\n"
+              payload={"utc":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"geo":"Worldwide (English) — supplemental, NOT eligible GEO aggregate","language":"en","network":"GOOGLE_SEARCH","seeds":seeds,"ideas":rows,"more_ideas_available":more,"historical":history.get("results",[])}
+              certificate="-----BEGIN CERTIFICATE-----\nMIIELTCCApWgAwIBAgIUFp+jxJc4JVdhSh3ICTIxLBcvfwQwDQYJKoZIhvcNAQEL\nBQAwJjEkMCIGA1UEAwwbUmlnR2FtZXIgRWRpdG9yaWFsIFJlc2VhcmNoMB4XDTI3\nMDEwMTA5MjgzM1oXDTI3MDEwMzA5MjgzM1owJjEkMCIGA1UEAwwbUmlnR2FtZXIg\nRWRpdG9yaWFsIFJlc2VhcmNoMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKC\nAYEAwOPYK8qXhOhwBf+0QEskgIEIshUFgVznSnoDb0roTZ5vM0OepvvOcfObFy6g\n2TttstyFX/nzoQMFkH1dIunBjADq/HWxLMtwqeQnFLVU2Q8qkjwWOjhUNPGW9Eh2\n9egxPZofUZlrBBljG2XC0hE6UAza0J56CQeOIvv82SUXgZi4bJuv41cOxsNai913\njr/7QmCJFHNgXwvMV1JRDoquuMo7agecY9rjA8smzG88O8L85ZCDNkrq7jXP9NDx\nf/Sj+OWFYgfxSlEhsB4mSS5KliRlAGD65OqNQUOXVAHb2vA4AIqW5EU+JP9+CDf8\nLvnV3ah3zwL0e1/aGQT8+i/0ZV26ENsV8ias8VYGKsbbi+T8tr34nlXdWCidPmQO\n6aT3wzc4SYp8ExJ751xEGUvo5+Mo4BlpxVK0MBMgtNdcEQd22yYqp1rnDp7E+mTG\nY/HDwxA3DbXE53vDpI24FPidOzKB3bAyHTP6pLnYarYAX98rdsi2hIet+ae7Dhcp\n2ebjAgMBAAGjUzBRMB0GA1UdDgQWBBRTo9ovPGckTtc2+Ii0gUQudK0sjjAfBgNV\nHSMEGDAWgBRTo9ovPGckTtc2+Ii0gUQudK0sjjAPBgNVHRMBAf8EBTADAQH/MA0G\nCSqGSIb3DQEBCwUAA4IBgQAKV1kCl9pttmjCwMIpxNPvEnWzcQEAZfkFv3iLUSuS\ncK/kiq3ataS9YTUEQNsVJH+j1KsXJMHHfzPe0VtJt5mWdKirKw/BTZi//Sm8gvUh\n2xtbncaqdxwYrKZ2cAbyo1Gg0NsUuFm1j8bStXA5eIv5p6As8Dl302sijKL7q94B\nx5bQd8zcRT+6Mu/BI/EF5UwJNAURman8zAEK9O33DP/5lCXi3RQIe51b6jC24tWc\nTzErajDqXMmOQ/9H1wgc419by1Lv9kSo9AEglHG315CTmGhqrFxYDjvS/zCBaqh1\n82Fsm0xY42M3F7BtTtuAaj7EiJo4DQ0vL8Ds16pabO6iqa6XG/i8wL/+8GepA4Fy\nFurb/Q8oGoF4mfuFJj2A4zi4zob/AvUaC4nYoBPY4n17/j4eC5PtbN1Gg+tnn0w1\nq+QsGd5kJH0MlrhAiNuWjxzNmF7JIPEGFaBvfLH88TuQ1I1aY2tfhUy35aXOoqgj\nIfjeZOH8+l9587oW28hJjgo=\n-----END CERTIFICATE-----\n"
               with tempfile.TemporaryDirectory() as folder:
                   p=os.path.join(folder,"recipient.pem")
                   with open(p,"w") as f: f.write(certificate)
@@ -110,7 +110,7 @@ jobs:
       - name: Upload encrypted research only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: infinity-kingdom-research-encrypted
+          name: infinity-kingdom-global-encrypted
           path: keyword-planner-encrypted.cms
           retention-days: 1
           if-no-files-found: error
