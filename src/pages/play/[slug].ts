@@ -132,6 +132,15 @@ export const GET: APIRoute = ({ params, request }) => {
     }});
   }
 
+  // RAID #20330: exact active AF Booster offer, Windows desktop only.
+  if (slug === 'raid-shadow-legends') {
+    const desktop = isWindows && !/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent);
+    const allowed = new Set(['CA','DE','GB','JP','KR','US']);
+    const expected = MARKET_TRACKING_BY_OFFER['20330'];
+    const eligible = desktop && allowed.has(country) && marketGame?.offerId === '20330' && marketUrl === expected;
+    return new Response(null,{ status:302, headers:{Location: eligible ? expected : returnToArticle,'Cache-Control':'no-store, no-cache, must-revalidate'} });
+  }
+
   const destination = country === 'MA'
     ? (marketGame ? (marketUrl && isWindows ? marketUrl : returnToArticle) : (url && isWindows ? url : returnToArticle))
     : (marketUrl && isWindows ? marketUrl : returnToArticle);
