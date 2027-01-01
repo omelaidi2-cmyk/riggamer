@@ -67,7 +67,9 @@ def main():
  expected={"slug","title","excerpt","cat","date","readtime","img","score","game","body","published"}
  if not expected.issubset(columns):fail("Production D1 schema differs")
  prior=exists(a["slug"])
- if exists("aniimo-gameplay-guide"):fail("Potential existing S1 canonical, no duplicate")
+ legacy=cf("SELECT slug,title,cat,game,published,length(body) as body_len,scheduled_at FROM articles WHERE slug=?",["aniimo-gameplay-guide"]).get("results",[])
+ if legacy:
+  print("Existing Aniimo S1 canonical metadata:",json.dumps(legacy,ensure_ascii=False));fail("Potential existing S1 canonical, no duplicate")
  pillar=exists("aniimo-review")
  if len(pillar)!=1 or pillar[0].get("published")!=1 or (pillar[0].get("body_len") or 0)<10000:fail("Existing Pillar is not a full published article")
  if prior:
