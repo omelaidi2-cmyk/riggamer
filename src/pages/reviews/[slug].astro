@@ -8,6 +8,8 @@ import { getArticleBySlug, getArticlesByCategory, getRelatedByGame } from '../..
 Astro.response.headers.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
 
 const { slug } = Astro.params;
+// This mobile playback correction must be revalidated rather than served stale.
+if (slug === "aniimo-review") Astro.response.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
 // DEV-only War Thunder review aliases; production article handling remains unchanged.
 const db = Astro.locals.runtime.env.DB;
 

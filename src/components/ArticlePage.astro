@@ -498,11 +498,11 @@ const schemaArticle = isReview ? {
               <button type="button" class="rg-hero-video-toggle" data-video-toggle aria-label="Play background video">Play video</button>
             </div>
           ) : aniimoVideoPreview && aniimoArticle ? (
-            <div class="rg-hero-motion-frame">
+            <div class="rg-hero-motion-frame rg-aniimo-native-frame">
               <img class="rg-guide-hero__media rg-aniimo-lazy-fallback" src={img} width={slug === 'aniimo-review' ? 1920 : 1200} height={slug === 'aniimo-review' ? 1080 : 628} alt={imageAlt} fetchpriority="high" decoding="async" />
-              <video class="rg-aniimo-preview-video" data-preview-src={import.meta.env.DEV ? '/__local-aniimo-preview-video/'+aniimoArticle.video : '/rg-video/media/aniimo/'+aniimoArticle.video} poster={img} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <video class="rg-aniimo-preview-video" data-preview-src={import.meta.env.DEV ? '/__local-aniimo-preview-video/'+aniimoArticle.video : '/rg-video/media/aniimo/'+aniimoArticle.video} src={import.meta.env.DEV ? '/__local-aniimo-preview-video/'+aniimoArticle.video : '/rg-video/media/aniimo/'+aniimoArticle.video} data-native-playback controls poster={img} muted loop playsinline preload="none" aria-label="Aniimo game preview video"></video>
               <img class="rg-aniimo-brand-preview" src="/media/aniimo/aniimo-official-logo.png" alt="" aria-hidden="true" hidden decoding="async" />
-              <button type="button" class="rg-hero-video-toggle" data-video-toggle aria-label="Play background video">Play video</button>
+              <button type="button" class="rg-hero-video-toggle" data-video-toggle hidden aria-label="Play background video">Play video</button>
             </div>
           ) : enlistedPillarVideoPreview ? (
             <div class="rg-hero-motion-frame">
@@ -543,6 +543,8 @@ const schemaArticle = isReview ? {
           const button = hero?.querySelector('[data-video-toggle]');
           if (!hero || !video || !button) return;
           const frame = video.parentElement;
+          const nativePlayback = video.hasAttribute('data-native-playback');
+          if (nativePlayback) button.hidden = false;
           const brand = frame.querySelector('.rg-aniimo-brand-preview,.rg-enlisted-pillar-preview-logo');
           const reduced = matchMedia('(prefers-reduced-motion: reduce),(prefers-reduced-data: reduce)');
           const saveData = () => Boolean(navigator.connection?.saveData);
@@ -552,8 +554,10 @@ const schemaArticle = isReview ? {
             : video.classList.contains('rg-enlisted-pillar-preview-video') ? 'rg-enlisted-pillar-video-visible'
             : 'rg-wwm-video-visible';
           let inView = false, manual = false, userPaused = false, busy = false;
+          let policyPausing = false;
           const label = () => {
             const playing = !video.paused && hero.classList.contains(motionClass);
+            if (nativePlayback) video.controls = !playing;
             button.textContent = playing ? 'Pause video' : 'Play video';
             button.setAttribute('aria-label', playing ? 'Pause background video' : 'Play background video');
           };
@@ -573,9 +577,13 @@ const schemaArticle = isReview ? {
             Promise.resolve(video.play()).catch(poster).finally(() => { busy = false; label(); });
           };
           const sync = () => {
-            if (!allowed() || !inView) { video.pause(); poster(); return; }
+            if (!allowed() || !inView) { policyPausing = !video.paused; video.pause(); poster(); return; }
             start();
           };
+          video.addEventListener('play', () => {
+            // Native controls remain usable even when JavaScript autoplay is denied.
+            if (nativePlayback && !busy) { manual = true; userPaused = false; inView = true; }
+          });
           video.addEventListener('playing', () => {
             if (!allowed()) { video.pause(); poster(); return; }
             hero.classList.add(motionClass);
@@ -585,7 +593,11 @@ const schemaArticle = isReview ? {
             }
             label();
           });
-          video.addEventListener('pause', poster);
+          video.addEventListener('pause', () => {
+            if (nativePlayback && !policyPausing && !busy) { userPaused = true; manual = false; }
+            policyPausing = false;
+            poster();
+          });
           video.addEventListener('error', poster);
           button.addEventListener('click', () => {
             if (!video.paused && hero.classList.contains(motionClass)) {
@@ -595,7 +607,9 @@ const schemaArticle = isReview ? {
             }
           });
           document.addEventListener('visibilitychange', sync);
-          reduced.addEventListener('change', () => { manual = false; sync(); });
+          const onPreferenceChange = () => { manual = false; sync(); };
+          if (reduced.addEventListener) reduced.addEventListener('change', onPreferenceChange);
+          else if (reduced.addListener) reduced.addListener(onPreferenceChange);
           navigator.connection?.addEventListener?.('change', () => { manual = false; sync(); });
           if ('IntersectionObserver' in window) new IntersectionObserver(entries => {
             inView = entries.some(entry => entry.isIntersecting);
@@ -907,6 +921,10 @@ const schemaArticle = isReview ? {
 .rg-unified-article .rg-hero-video-toggle{position:absolute;right:10px;bottom:10px;z-index:5;min-height:44px;background:#101318ed;color:white;border:1px solid #aaa;border-radius:5px;font:600 12px/1.2 system-ui,sans-serif;padding:8px 12px;cursor:pointer}
 .rg-unified-article .rg-hero-video-toggle:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
 .rg-unified-article .rg-hero-motion-frame .rg-hero-video-toggle{z-index:5}
+/* Native Aniimo fallback: the video and its own controls remain visible without JS. */
+.rg-unified-article .rg-aniimo-hero .rg-hero-motion-frame video[data-native-playback]{visibility:visible;pointer-events:auto;z-index:1}
+.rg-unified-article .rg-aniimo-hero .rg-aniimo-native-frame .rg-hero-video-toggle{bottom:52px}
+
 .rg-unified-article .rg-aniimo-video-preview .rg-guide-hero__shade,
 .rg-unified-article .rg-enlisted-pillar-video-preview .rg-guide-hero__shade{z-index:1;pointer-events:none}
 .rg-unified-article .rg-aniimo-video-preview .rg-guide-hero__content,
