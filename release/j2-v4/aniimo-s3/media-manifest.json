@@ -1,0 +1,42 @@
+{
+  "aniimo-s3-motion.mp4": {
+    "size": 85089,
+    "sha256": "4398b72f796f6f6b1e777a892c0b984132cc660b166b7c675cc722ce85fa76c6",
+    "mime": "video/mp4"
+  },
+  "aniimo-s3-banner.webp": {
+    "size": 17884,
+    "sha256": "4708041e17d3965701040704d37a7f352cfbdf23a30eaee5f6eef86fd2cd4a4f",
+    "mime": "image/webp"
+  },
+  "aniimo-s3-poster.webp": {
+    "size": 30412,
+    "sha256": "5fd64b3b9c140b4da3f9c77c097a1e99403320dfa4d7dd15edadc9c0521ba484",
+    "mime": "image/webp"
+  },
+  "aniimo-s3-week-plan.webp": {
+    "size": 29532,
+    "sha256": "ff4d2a3d68fe18f069048b4aa61e9459189b86d96b8962d0dff1078d0827dbab",
+    "mime": "image/webp"
+  },
+  "aniimo-s3-purchase-effects.webp": {
+    "size": 35088,
+    "sha256": "f775eda5da3dc1e665e3118e071c447f192a9fe56bbfa3ed50e090a64597b668",
+    "mime": "image/webp"
+  },
+  "aniimo-s3-currency.webp": {
+    "size": 31524,
+    "sha256": "8e035a3279f2354bc54e5c13cb2c11a7f794997c91af3467c83134c268952668",
+    "mime": "image/webp"
+  },
+  "aniimo-s3-no-spend.webp": {
+    "size": 30072,
+    "sha256": "1f33c63cd8cd47a3f7545a912e757ddae6240cf08c19aa7c9c2bbed24c332f2b",
+    "mime": "image/webp"
+  },
+  "aniimo-s3-entry-cost.webp": {
+    "size": 31658,
+    "sha256": "3d991e0d6c01cec03e12014887aeac35fe89e6edfd866850b84889991db6695c",
+    "mime": "image/webp"
+  }
+}

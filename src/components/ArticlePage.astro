@@ -56,7 +56,7 @@ const aniimoAssets: Record<string,{stem:string;video:string;cta:string;alt:strin
   'aniimo-free-to-play': {stem:'aniimo-free-to-play',video:'aniimo-free-to-play-hero.mp4',cta:'PLAY FOR FREE ON PC',alt:'Official Aniimo open-world mountain valley with creatures'},
   'aniimo-updates': {stem:'aniimo-updates',video:'aniimo-updates-hero.mp4',cta:'EXPLORE ANIIMO ON PC',alt:'Official Aniimo icy blue creature artwork'},
 };
-const aniimoArticle = gameSlug === 'aniimo' && Boolean(articleBody?.trim()) && !(slug === 'aniimo-gameplay-guide' && articleBody?.includes('data-rg-aniimo-v4="true"')) ? aniimoAssets[slug] : undefined;
+const aniimoArticle = gameSlug === 'aniimo' && Boolean(articleBody?.trim()) && !articleBody?.includes('data-rg-aniimo-v4="true"') ? aniimoAssets[slug] : undefined;
 const isAniimoCluster = Boolean(aniimoArticle);
 const wwmAssets: Record<string,{hero:{poster:string;video:string;alt:string;cta:string};wide:string;box:string;wideFrames:string[];boxFrames:string[]}> = {
   "where-winds-meet-review": {
@@ -177,18 +177,25 @@ const infinityMediaPath = '/rg-media/infinity-kingdom/';
 const raidAsset = gameSlug === 'raid-shadow-legends' && articleBody?.includes('data-rg-raid-v4="true"')
   ? ({
     'raid-shadow-legends-review': {poster:'raid-shadow-legends-review-poster.webp',video:'raid-shadow-legends-pc-iron-twins-gameplay.mp4',banner:'raid-shadow-legends-hydra-clan-boss.webp'},
-    'raid-shadow-legends-champion-guide': {poster:'raid-shadow-legends-champion-poster.webp',video:'raid-shadow-legends-champion-team-gameplay.mp4',banner:'raid-shadow-legends-ultimate-galek.webp'}
-  } as Record<string,{poster:string;video:string;banner:string}>)[slug] : undefined;
+    'raid-shadow-legends-champion-guide': {poster:'raid-shadow-legends-champion-poster.webp',video:'raid-shadow-legends-champion-team-gameplay.mp4',banner:'raid-shadow-legends-ultimate-galek.webp'},
+    'raid-shadow-legends-free-to-play': {poster:'raid-s3-cover.webp',video:'raid-s3-motion.mp4',banner:'raid-s3-banner.webp',width:1280,height:720,original:true},
+    'raid-shadow-legends-pc-download': {poster:'raid-s2-poster.webp',video:'raid-s2-motion.mp4',banner:'raid-s2-banner.webp',width:960,height:540,original:true}
+  } as Record<string,{poster:string;video:string;banner:string;width?:number;height?:number;original?:boolean}>)[slug] : undefined;
 const isRaidCluster = Boolean(raidAsset);
 // Aniimo S1: independent editorial visuals only; existing Aniimo pages untouched.
-const aniimoEditorialAsset = gameSlug === 'aniimo' && slug === 'aniimo-gameplay-guide'
-  && articleBody?.includes('data-rg-aniimo-v4="true"')
-  ? {poster:'aniimo-beginner-poster.webp',video:'aniimo-beginner-motion.mp4',banner:'aniimo-beginner-banner.webp'} : undefined;
+const aniimoEditorialAsset = gameSlug === 'aniimo' && articleBody?.includes('data-rg-aniimo-v4="true"')
+  ? ({
+    'aniimo-gameplay-guide': {poster:'aniimo-beginner-poster.webp',video:'aniimo-beginner-motion.mp4',banner:'aniimo-beginner-banner.webp'},
+    'aniimo-free-to-play': {poster:'aniimo-s3-poster.webp',video:'aniimo-s3-motion.mp4',banner:'aniimo-s3-banner.webp',width:960,height:540,original:true},
+    'aniimo-pc-download': {poster:'aniimo-s2-poster.webp',video:'aniimo-s2-motion.mp4',banner:'aniimo-s2-banner.webp',width:1200,height:675,original:true}
+  } as Record<string,{poster:string;video:string;banner:string;width?:number;height?:number;original?:boolean}>)[slug] : undefined;
 const isAniimoEditorial = Boolean(aniimoEditorialAsset);
 const isEditorialMotion = isInfinityCluster || isRaidCluster || isAniimoEditorial;
 const motionAsset = infinityAsset ?? raidAsset ?? aniimoEditorialAsset;
 const motionMediaPath = isRaidCluster ? '/rg-media/raid-shadow-legends/' : isAniimoEditorial ? '/rg-media/aniimo/' : infinityMediaPath;
-const motionProvenance = isRaidCluster ? 'Official RAID promotional gameplay · Plarium' : 'Original RigGamer editorial illustration · Not gameplay';
+const motionProvenance = isRaidCluster && !raidAsset?.original ? 'Official RAID promotional gameplay · Plarium' : 'Original RigGamer editorial illustration · Not gameplay';
+const motionWidth = raidAsset?.width ?? aniimoEditorialAsset?.width ?? (isRaidCluster ? 960 : 1200);
+const motionHeight = raidAsset?.height ?? aniimoEditorialAsset?.height ?? (isRaidCluster ? 540 : 675);
 
 
 const wwmSeoTitles: Record<string,string> = {
@@ -228,7 +235,7 @@ const enlistedHeroCtas: Record<string, string> = {
   'enlisted-update-air': 'EXPLORE THE UPDATE',
 };
 const promoBannerImgs = gameSlug ? (BANNER_IMGS[gameSlug] ?? DEFAULT_BANNER) : DEFAULT_BANNER;
-const bannerImgs: BannerSet = aniimoEditorialAsset ? {wide:motionMediaPath+aniimoEditorialAsset.banner,box:motionMediaPath+aniimoEditorialAsset.banner,overlay:true,alt:'Original RigGamer editorial illustration, not gameplay'} : raidAsset ? {wide:motionMediaPath+raidAsset.banner, box:motionMediaPath+raidAsset.banner, overlay:true, alt:'Official RAID promotional artwork by Plarium'} : infinityAsset ? {wide:infinityMediaPath+infinityAsset.banner, box:infinityMediaPath+infinityAsset.banner, overlay:true, alt:'Original RigGamer editorial illustration, not gameplay'} : wwmArticle ? {wide:wwmArticle.wide, box:wwmArticle.box, overlay:true, alt:"Official Where Winds Meet promotional artwork"} : aniimoArticle
+const bannerImgs: BannerSet = aniimoEditorialAsset ? {wide:motionMediaPath+aniimoEditorialAsset.banner,box:motionMediaPath+aniimoEditorialAsset.banner,overlay:true,alt:'Original RigGamer editorial illustration, not gameplay'} : raidAsset ? {wide:motionMediaPath+raidAsset.banner, box:motionMediaPath+raidAsset.banner, overlay:true, alt:raidAsset.original ? 'Original RigGamer editorial illustration, not gameplay' : 'Official RAID promotional artwork by Plarium'} : infinityAsset ? {wide:infinityMediaPath+infinityAsset.banner, box:infinityMediaPath+infinityAsset.banner, overlay:true, alt:'Original RigGamer editorial illustration, not gameplay'} : wwmArticle ? {wide:wwmArticle.wide, box:wwmArticle.box, overlay:true, alt:"Official Where Winds Meet promotional artwork"} : aniimoArticle
   ? {wide: '/media/aniimo/'+aniimoArticle.stem+({'aniimo-review':'-body-02.jpg','aniimo-gameplay-guide':'-body-04.jpg','aniimo-pc-download':'-body-03.jpg','aniimo-free-to-play':'-body-03.jpg','aniimo-updates':'-body-04.jpg'}[slug] ?? '-body-01.jpg'), box:'/media/aniimo/'+aniimoArticle.stem+'-banner-square.jpg', overlay:true, alt:'Official Aniimo promotional artwork; original frame preserved'}
   : isEnlistedCluster
   ? { wide: '/media/enlisted-cluster/enlisted-banner-wide.gif', box: '/media/enlisted-cluster/enlisted-banner-square.gif', overlay: true, alt: 'Enlisted official game artwork rotating through three scenes' }
@@ -468,7 +475,7 @@ const schemaArticle = isReview ? {
 };
 ---
 
-<Base title={isEditorialMotion ? title : isWwmCluster ? wwmSeoTitles[slug] : isEnlistedCluster ? (enlistedSeoTitles[slug] ?? `${title} — RigGamer`) : gameSlug === 'war-thunder' ? (warThunderSeoTitles[slug] ?? `${title} — RigGamer`) : `${title} — RigGamer`} description={neutralDescription} preloadImg={aniimoVideoPreview ? undefined : img} schema={[schemaBreadcrumb, schemaArticle, ...wwmImageSchema, ...(motionAsset ? [{'@context':'https://schema.org','@type':'ImageObject', contentUrl:base+motionMediaPath+motionAsset.poster,name:title,description:motionProvenance,width:isRaidCluster?960:1200,height:isRaidCluster?540:675}] : [])]} noindex={!hasArticleBody || ((isAniimoCluster || isWwmCluster || isEditorialMotion) && import.meta.env.DEV)} image={isAniimoCluster || isWwmCluster || isEditorialMotion ? img : undefined} noNav={true}>
+<Base title={isEditorialMotion ? title : isWwmCluster ? wwmSeoTitles[slug] : isEnlistedCluster ? (enlistedSeoTitles[slug] ?? `${title} — RigGamer`) : gameSlug === 'war-thunder' ? (warThunderSeoTitles[slug] ?? `${title} — RigGamer`) : `${title} — RigGamer`} description={neutralDescription} preloadImg={aniimoVideoPreview ? undefined : img} schema={[schemaBreadcrumb, schemaArticle, ...wwmImageSchema, ...(motionAsset ? [{'@context':'https://schema.org','@type':'ImageObject', contentUrl:base+motionMediaPath+motionAsset.poster,name:title,description:motionProvenance,width:motionWidth,height:motionHeight}] : [])]} noindex={!hasArticleBody || ((isAniimoCluster || isWwmCluster || isEditorialMotion) && import.meta.env.DEV)} image={isAniimoCluster || isWwmCluster || isEditorialMotion ? img : undefined} noNav={true}>
   <div class="local-header"><NavBar /></div>
 
   <div class="rg-article-wrap rg-unified-article">
@@ -487,7 +494,7 @@ const schemaArticle = isReview ? {
         <section class:list={["rg-guide-hero", isEditorialMotion && "rg-infinity-hero", isWwmCluster && "rg-wwm-hero", isEnlistedCluster && "rg-enlisted-hero", isAniimoCluster && "rg-aniimo-hero", aniimoVideoPreview && "rg-aniimo-video-preview", enlistedPillarVideoPreview && "rg-enlisted-pillar-video-preview", isEnlistedCluster && slug === "enlisted-free-to-play" && "rg-enlisted-hero--logo-left"]} aria-labelledby="rg-guide-hero-title">
           {motionAsset ? (
             <div class="rg-infinity-visual">
-              <img class="rg-infinity-poster" src={motionMediaPath+motionAsset.poster} alt={motionProvenance} width={isRaidCluster?960:1200} height={isRaidCluster?540:675} fetchpriority="high" />
+              <img class="rg-infinity-poster" src={motionMediaPath+motionAsset.poster} alt={motionProvenance} width={motionWidth} height={motionHeight} fetchpriority="high" />
               <video class="rg-infinity-motion" data-infinity-src={motionMediaPath+motionAsset.video} poster={motionMediaPath+motionAsset.poster} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
               <button type="button" class="rg-hero-video-toggle" data-video-toggle aria-label="Play background video">Play video</button>
             </div>

@@ -1,0 +1,42 @@
+{
+  "aniimo-s2-motion.mp4": {
+    "size": 47981,
+    "sha256": "98fb73036d4c7d249c9f85ec62e0ab0f8f6d2d0f6ad651e05de4553481dbfdd8",
+    "mime": "video/mp4"
+  },
+  "aniimo-s2-banner.webp": {
+    "size": 37616,
+    "sha256": "3caeb6f15bb1f0756e5783b24a1172764d801363735322a69763dd52300070ac",
+    "mime": "image/webp"
+  },
+  "aniimo-s2-poster.webp": {
+    "size": 37628,
+    "sha256": "1bba3af6d1f0786fc69be4fd9397e2a8ded3e042cad50c81045ade4746d3a508",
+    "mime": "image/webp"
+  },
+  "aniimo-s2-troubleshoot.webp": {
+    "size": 43462,
+    "sha256": "ce348af15493acf2ce1fdd48a27df55fbd7ab93ffabb86c9711160942f572aa8",
+    "mime": "image/webp"
+  },
+  "aniimo-s2-launch-sequence.webp": {
+    "size": 39518,
+    "sha256": "a3e5e943049e711db0e220c38d0da644d96c374edcebae56ce4995e63db58efd",
+    "mime": "image/webp"
+  },
+  "aniimo-s2-storage-plan.webp": {
+    "size": 39676,
+    "sha256": "2d9279c64ced483578065fc6a2492a2b7eac2378efbe5aedbd419827562c894f",
+    "mime": "image/webp"
+  },
+  "aniimo-s2-spec-check.webp": {
+    "size": 37042,
+    "sha256": "acaa7646684375f554f8e0c924628c6c30292d95a2bf2fd45f610b64ec95fb7e",
+    "mime": "image/webp"
+  },
+  "aniimo-s2-install-route.webp": {
+    "size": 46082,
+    "sha256": "6a766477ad708d02ab5aee33824c14a1b396667460bf88f3b87e7b750f174f35",
+    "mime": "image/webp"
+  }
+}

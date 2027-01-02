@@ -1,0 +1,42 @@
+{
+  "raid-s2-motion.mp4": {
+    "size": 38111,
+    "sha256": "8caf49897d237deb16283747e1766555d130bd4c6d2864d742b57857be134464",
+    "mime": "video/mp4"
+  },
+  "raid-s2-banner.webp": {
+    "size": 30732,
+    "sha256": "1efb60ffd7912f98c32874be908ca4a6d9865fda48329e91e09fb91f4821d321",
+    "mime": "image/webp"
+  },
+  "raid-s2-poster.webp": {
+    "size": 30732,
+    "sha256": "1efb60ffd7912f98c32874be908ca4a6d9865fda48329e91e09fb91f4821d321",
+    "mime": "image/webp"
+  },
+  "raid-s2-troubleshooting.webp": {
+    "size": 36094,
+    "sha256": "cc4c36e040b3cd5229f3cf45c54f925cdaa806c2540f0c7217ad3b3220ee77f1",
+    "mime": "image/webp"
+  },
+  "raid-s2-performance.webp": {
+    "size": 33086,
+    "sha256": "75c4a5ccc3e9810ce0133073309496d9ab024268b7c082268086279750e8cd1f",
+    "mime": "image/webp"
+  },
+  "raid-s2-account-sync.webp": {
+    "size": 31700,
+    "sha256": "cb383b903acfe8aaa175fe5885ce84a7f00f68330cc8b776aa405e5ac8e909c7",
+    "mime": "image/webp"
+  },
+  "raid-s2-install-flow.webp": {
+    "size": 34110,
+    "sha256": "71a793e9d484b24bcd47515cce502296639c8978e9c02f8a0002f0c2832439f2",
+    "mime": "image/webp"
+  },
+  "raid-s2-windows-check.webp": {
+    "size": 33942,
+    "sha256": "9ac3b1cc50d4eb4b3631359e232d3cb546164ba4bed75d953340d3fa3ec09ef2",
+    "mime": "image/webp"
+  }
+}

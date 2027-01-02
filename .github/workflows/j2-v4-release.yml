@@ -1,0 +1,36 @@
+name: J2 bounded editorial release
+on:
+  push:
+    branches: [david/j2-v4-release-20270102]
+    paths:
+      - 'release/j2-v4/**'
+      - '.github/workflows/j2-v4-release.yml'
+      - 'src/components/ArticlePage.astro'
+permissions:
+  contents: read
+concurrency:
+  group: riggamer-j2-20270102-bounded
+  cancel-in-progress: false
+jobs:
+  qualified-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify Cloudflare build
+        run: |
+          npm ci --no-audit --no-fund
+          ASTRO_TELEMETRY_DISABLED=1 WRANGLER_SEND_METRICS=false npm run build
+      - name: Scoped J2 stage gate
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_API_TOKEN }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          set +x
+          python3 release/j2-v4/release.py

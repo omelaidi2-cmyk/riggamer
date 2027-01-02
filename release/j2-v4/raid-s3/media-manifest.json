@@ -1,0 +1,42 @@
+{
+  "raid-s3-motion.mp4": {
+    "size": 77199,
+    "sha256": "fcbaac00540b216492cb979f52335ac0b079da99ae94548612f856d04463521a",
+    "mime": "video/mp4"
+  },
+  "raid-s3-banner.webp": {
+    "size": 40906,
+    "sha256": "bb938f9b7c4217fdb50f556e9dc806c97bcfa182aa957ceb0bdc267f8a2bb661",
+    "mime": "image/webp"
+  },
+  "raid-s3-cover.webp": {
+    "size": 40498,
+    "sha256": "2c201b276cc87c2aebdaae55c68511fdf2f336253e8ba4cc77bd4dab1c2146b5",
+    "mime": "image/webp"
+  },
+  "raid-s3-fusion-check.webp": {
+    "size": 51890,
+    "sha256": "babd5eba1ed63f3a034edea077f9441836c93e79dc9184a01a26b375fbb45c54",
+    "mime": "image/webp"
+  },
+  "raid-s3-shards.webp": {
+    "size": 42278,
+    "sha256": "bfa80ce6b76c8cb81a6db88211be1c063ba8617d965bed58d436cb84aa863fd0",
+    "mime": "image/webp"
+  },
+  "raid-s3-energy-budget.webp": {
+    "size": 45658,
+    "sha256": "5686457511507abeb87192fc206df9dae66051a2ca48ded5d9304bb168fa27eb",
+    "mime": "image/webp"
+  },
+  "raid-s3-promo-eligibility.webp": {
+    "size": 48930,
+    "sha256": "462371dd0bbcdaf14a6cd2f4230668d3c6a5e0aef5b6e7163e331d52b60d2c42",
+    "mime": "image/webp"
+  },
+  "raid-s3-f2p-loop.webp": {
+    "size": 47836,
+    "sha256": "ae99d9b9a9e51bef80f000c9d2e96abac7074231e63d58c0be6ae6603feedc48",
+    "mime": "image/webp"
+  }
+}
