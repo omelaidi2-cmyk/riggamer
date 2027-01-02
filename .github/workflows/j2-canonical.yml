@@ -1,0 +1,18 @@
+name: J2 canonical count gate (read-only)
+on:
+  push:
+    branches: [david/j2-canonical-check-20270102]
+    paths: ['release/j2-canonical/**', '.github/workflows/j2-canonical.yml']
+permissions:
+  contents: read
+jobs:
+  canonical-count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Count known routes only
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_API_TOKEN }}
+        run: python3 release/j2-canonical/count.py
